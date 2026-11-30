@@ -103,10 +103,9 @@ export const journeys: Journey[] = [
     dominio: 'geniex.jovensgenios.com',
     etapas: [
       { nome: 'Navegável da jornada', estado: 'feito' },
-      { nome: 'Mapeamento e piloto no Figma', estado: 'atual' },
-      { nome: 'Telas nas 3 larguras e sobrepostos', estado: 'proximo' },
-      { nome: 'Componentes da jornada', estado: 'proximo' },
-      { nome: 'Protótipo e handoff', estado: 'proximo' },
+      { nome: 'Telas nas 3 larguras e sobrepostos', estado: 'feito' },
+      { nome: 'Componentes da jornada', estado: 'feito' },
+      { nome: 'Protótipo e handoff', estado: 'feito' },
     ],
     links: [{ label: 'Figma da jornada', url: 'https://www.figma.com/design/RzH0ASBuIJdc5pkTI77Z7H/Flashcards' }],
     flows: [
