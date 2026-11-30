@@ -101,6 +101,14 @@ export const journeys: Journey[] = [
     status: 'navegavel',
     dispositivo: 'desktop',
     dominio: 'geniex.jovensgenios.com',
+    etapas: [
+      { nome: 'Navegável da jornada', estado: 'feito' },
+      { nome: 'Mapeamento e piloto no Figma', estado: 'atual' },
+      { nome: 'Telas nas 3 larguras e sobrepostos', estado: 'proximo' },
+      { nome: 'Componentes da jornada', estado: 'proximo' },
+      { nome: 'Protótipo e handoff', estado: 'proximo' },
+    ],
+    links: [{ label: 'Figma da jornada', url: 'https://www.figma.com/design/RzH0ASBuIJdc5pkTI77Z7H/Flashcards' }],
     flows: [
       { id: 'inicio', label: 'Página inicial', icon: './3d/house.png' },
       { id: 'landing', label: 'Entrada Flashcards', icon: './3d/sparkles.png' },
