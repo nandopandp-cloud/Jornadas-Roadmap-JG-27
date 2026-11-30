@@ -130,13 +130,42 @@ Cada seção remonta com `K.montar(fmt, '<seção>', K.SEC<n>)`. Depois de remon
 - **Tablet com sidebar recolhida**, no padrão GenieX. O navegável usa barra superior nessa largura.
 - **Filosofia usa o ícone de lâmpada:** a Untitled UI não tem ícone de cérebro.
 
-## Pendências (handoff, seção 0)
+## PRD e requisitos por tela
 
-- Como a IA gera os cards e quanto tempo a geração leva.
-- A regra de repetição de "Revisar depois".
-- O limite de cards por grupo.
-- O efeito de "Reiniciar progresso" no histórico.
-- Se favoritar um grupo tem tela própria.
+O texto original está em [`PRD.md`](PRD.md) (PRD — Flashcards, Geniex, status "Em definição"). O handoff (página 10) traz em cada seção a nota "PRD · requisitos nesta tela" e as regras de comportamento detalhadas.
+
+| Seção do Figma | Requisitos e regras do PRD |
+| --- | --- |
+| 1 · Entrada | RF01, RF02, RF03, RN08 |
+| 2 · Criar flashcards | RF04–RF09, RF11, RF12, RN01, RN02, RN09, item 9.1 |
+| 3 · Meus grupos | RF09, RF13, RN04, RN10, item 9.2, Q&A 14 |
+| 4 · Estudar grupo | RF10, RF14–RF21, RN05, RN07, item 9.3 |
+| 5 · Sessão concluída | RF22, jornada (passo 12), RN07 |
+| 6 · Favoritos | RF03, RF21, RF23–RF27, RN05, item 9.4, Q&A 10, 12 e 13 |
+| 7 · Histórico | Não previsto no PRD (depende de Q&A 14 e 15) |
+| 8 · Engenharia | RN03–RN06, RN09, RN10, RN12; indicadores (seção 12); critérios de aceite (seção 15) |
+
+### Divergências entre o PRD e o Figma/navegável (a decidir)
+
+- **Autoavaliação:** o PRD prevê só **"Rever"** e **"Entendi"**, e só depois de revelar a resposta (RF19, RN07). O Figma e o navegável têm três opções ("Não sei", "Revisar depois" e "Eu sei"), visíveis já na pergunta.
+  - Se valer o PRD, mudam os botões, a lista de cards, a Sessão concluída, o Desempenho e o Histórico (some "Erros").
+- **Rótulo da ação de revelar:** o PRD pede "Mostrar resposta" (RF16); a tela usa "Toque para virar".
+- **Áudio:** o PRD pede reprodução em áudio do texto do card quando houver suporte (RF15). Ainda não foi desenhada.
+- **Estados que faltam desenhar:**
+  - falha total e falha parcial da geração, com nova tentativa (RF12, Q&A 16);
+  - favoritos vazios, sem nenhum card salvo (item 9.4);
+  - card cujo conteúdo de origem ficou indisponível (RN11);
+  - grupo sem cards gerados.
+- **Extensões do navegável que não estão no PRD:** tópicos por disciplina, abas Resumo e Desempenho, Histórico, favoritar, excluir e reiniciar grupo.
+  - O Desempenho por tópico pode esbarrar em "estatísticas avançadas de domínio por assunto", que está fora de escopo.
+
+## Pendências do PRD (seção 17)
+
+- **Quantidade de cards por grupo** (Q&A 06): o protótipo usa de 18 a 30.
+- **Fontes de conteúdo usadas na geração** (Q&A 21) e **critérios de qualidade das respostas** (Q&A 22).
+- **Histórico dos grupos** (Q&A 14) e **progresso salvo** (Q&A 15): o protótipo assume que sim.
+- **Edição dos cards** (Q&A 07): fora do escopo mínimo.
+- **Falhas parciais, conteúdos indisponíveis e conclusão em cursos e trilhas (Fase 2).**
 
 ## Estrutura
 
