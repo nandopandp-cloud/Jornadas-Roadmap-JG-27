@@ -2,17 +2,17 @@
 
 Protótipo da **Plataforma Educadores** que junta os relatórios da Educadores e os BIs externos por cliente numa experiência só. Faz parte do Roadmap 2027 da Jovens Gênios. Esta branch trata só desta jornada; a visão geral da plataforma e das demais jornadas está no README da branch `main`.
 
-> **Em validação.** Etapa atual: navegável do Desktop (React), feito a partir das telas do Figma, para avaliar a experiência antes de Tablet e Celular.
+> **Figma completo (30/11/2026).** Desktop, Tablet e Celular, sobrepostos nas 3 larguras, componentes da jornada, protótipo (6 fluxos × Desktop/Celular) e handoff. O navegável está na plataforma e funciona nas 3 larguras.
 
 - **Na plataforma:** https://jornadas-roadmap-jg-27.vercel.app/#/jornada/novos-relatorios
 - **Figma:** https://www.figma.com/design/A5hHDrpWbICZ1JfKpUiS2k/Novos-Relat%C3%B3rios
 - **PRD:** [PRD.md](PRD.md) (cópia de 26/11/2026) · documento vivo em https://claude.ai/artifact/YK2QFjJVHLy9BaXHc3o7oE
-- **Navegável:** https://jornadas-roadmap-jg-27.vercel.app/#/p/novos-relatorios (em validação; detalhes na seção "Navegável Desktop")
+- **Navegável:** https://jornadas-roadmap-jg-27.vercel.app/#/p/novos-relatorios (detalhes na seção "Navegável Desktop")
 - **Código:** `src/prototypes/novos-relatorios/`
 
 ## A ideia em uma frase
 
-Uma fonte única de dados, as mesmas regras de cálculo e o mesmo acesso para todos. O menu Relatórios tem **Institucionais**, **Atividades** e **Meus painéis**. Todo relatório tem 3 abas (**Resumo**, **Acompanhamento** e **Detalhada**), e cada pessoa monta **os próprios painéis** com blocos de um catálogo único, como um lego.
+Uma fonte única de dados, as mesmas regras de cálculo e o mesmo acesso para todos. O menu Relatórios tem **Institucionais**, **Atividades** e **Meus painéis**. Todo relatório abre com "todos" do acesso do perfil, tem as abas **Visão geral**, **Engajamento** e **Aprendizagem** (com o Glossário ao lado), e cada pessoa monta **os próprios painéis** com blocos de um catálogo único, como um lego.
 
 ## Estrutura atual (27/11/2026)
 
@@ -171,57 +171,50 @@ Verificação: `verificar.mjs` com 73 atalhos nas 3 larguras (219/219 ok) e um t
   - Sidebar - Educadores oficial;
   - tabela, gráficos e alerta de delay no padrão de produção.
 
-## Figma
+## Figma (30/11/2026)
 
 | Página | O que tem |
 | --- | --- |
 | 00 · Cover | Capa da jornada. Para virar miniatura do arquivo: botão direito no frame → "Set as thumbnail" |
 | 02 · Assets | Referências da biblioteca e o componente local "Ícone · busca" |
-| 04 · Compostos | Shell · Sidebar Novos Relatórios: 9 variantes (Institucionais, Atividades ou Meus painéis × Gestora, Coordenadora ou Professor) |
-| 05 · Desktop | 61 telas em 20 seções e 13 sobrepostos, com o protótipo ligado |
+| 04 · Compostos | **Shell da jornada:** Sidebar Novos Relatórios (9 variantes), Sidebar recolhida (Tablet) e Barra superior (Celular), estas duas por perfil. **Componentes da jornada:** Cabeçalho do bloco, Indicador, Título de seção, Cabeçalho da entidade, Busca, Paginação, Item de legenda (Quadrado/Linha), Link · Glossário e Dica · rolagem horizontal |
+| 05 · Desktop | 90 telas em 30 seções e 14 sobrepostos (seção 21), com o protótipo ligado (cartões de tipo abrem a visão "todos"; a linha da lista abre o individual) |
+| 06 · Tablet | As 89 telas de produto em 768 (a seção 0 é documentação e fica só no Desktop) |
+| 07 · Celular | As 89 telas em 390 |
+| 08 · Sobrepostos | O1–O15 (sem O8) nas 3 larguras, sobre a tela de contexto com véu (40%; toast e tooltip 24%). No Celular, modais e seletores viram folha inferior e gavetas ocupam a tela |
+| 09 · Protótipo | 6 fluxos × Desktop e Celular, 12 pontos de partida, 132 ligações, sem falhas |
+| 10 · Handoff | Header + seção 0 (decisões, fora da entrega, pendências, dados de exemplo), 10 seções de telas com notas 🎯 Regra / 🎨 Design e a seção de Engenharia |
 
-### Seções do Desktop
+**Fluxos do protótipo:**
+1. Gestora: rede e todas as escolas.
+2. Coordenadora: turmas e professores.
+3. Professor: minhas turmas e estudante.
+4. Professor: atividade Prova Genial.
+5. Gestora: Raio-X, Olimpíadas e Liga.
+6. Meus painéis.
 
-| Seção | Telas |
-| --- | --- |
-| 0 · Estrutura e permissões | Matriz de quem vê o quê |
-| 1 · Institucionais · Rede (gestora) | Resumo, Acompanhamento, Detalhada |
-| 2 · Institucionais · Unidade regional (gestora) | Unidade Sul · 3 abas |
-| 3 · Institucionais · Escola (coordenadora) | EM Jardim das Flores · 3 abas |
-| 4 · Institucionais · Turmas (professor) | Minhas turmas · 3 abas; Turma 701 · 3 abas |
-| 5 · Institucionais · Professores (coordenadora) | 3 abas |
-| 6 · Institucionais · Estudante (professor) | Alice Moreira · 3 abas (a Detalhada é a linha do tempo) |
-| 7 · Atividades · Início | Uma versão por perfil |
-| 8 a 17 · Atividades | Tarefa, Prova Genial (turma 701), Desafio Adaptativo, Aula Invertida, Projetos, Raio-X (com TRI, NSE e prioridades), Redação, Campeonato, Olimpíada e Liga das Estrelas · 3 abas cada |
-| 18 · Meus painéis | Lista, painel em uso, painel em edição, painel novo vazio e painel compartilhado visto pelo professor (blocos sem acesso bloqueados) |
-| 19 · Equipe Jovens Gênios | Migração dos BIs (painel interno; clientes fictícios) |
-| 20 · Sobrepostos | O1 a O13: Onde, Atividade, Período, Glossário, Filtros, Compartilhar, Exportar, Salvar como painel, Menu do bloco, Excluir painel, Trocar perfil, aviso e tooltip |
+**Regras do responsivo** (módulo `resp`, adaptação automática das telas Desktop):
+- **Tablet:** sidebar recolhida, indicadores em 2 colunas e blocos empilhados.
+- **Celular:** barra superior com menu (a sidebar abre como gaveta), filtros em várias linhas e indicadores em 2 colunas.
+- **Gráficos:** ficam mais estreitos sem diminuir o texto.
+- **Tabelas largas:** rolam na horizontal, com a dica "Deslize para o lado…".
 
-### Protótipo (Desktop)
-
-Ponto de partida por perfil: **1 · Gestora** (1.1), **2 · Coordenadora** (3.1), **3 · Professor** (4.1) e **4 · Meus painéis** (18.1).
-
-O protótipo liga:
-- **Sidebar:** os itens do menu de cada perfil.
-- **Abas:** as 3 abas de cada relatório.
-- **Cabeçalho:** os seletores, o período, o Glossário, os Filtros, Compartilhar, Salvar como painel, Exportar e o menu ⋯ dos blocos, que abrem sobrepostos.
-- **Caminhos:**
-  - Rede → Unidade Sul;
-  - Escola → Professores;
-  - Minhas turmas → Turma 701 → Alice Moreira → Prova Genial;
-  - Atividades · Início → os relatórios de atividade de cada perfil;
-  - painéis: lista → em uso → edição → salvar.
-- **Troca de perfil:** pelo rodapé da sidebar.
+**Auditoria:**
+- só a fonte Geist;
+- nenhuma camada fora de section;
+- sections a 400 px umas das outras;
+- cores sem variável só nas bordas das sections e nas instâncias da biblioteca do handoff.
 
 ### Kit no arquivo
 
 Fica em `sharedPluginData('nrel', …)`:
 - **Kit:** `kit` (tokens da biblioteca), `carregar`, `organizar` e `tokens`.
-- **Mapas:** `sidebar` e `icLocal`.
-- **Dados e módulos:**
-  - `dados`, `visoes`, `paineis`, `atividades`, `perfis` e `abas`;
-  - `gen`: modelos genéricos de Resumo, Acompanhamento e Detalhada montados a partir de dados;
-  - `inst`, `inst2`, `ativ2`, `ativ3`, `entrada`, `paineis2` e `sob`.
+- **Mapas:** `sidebar`, `icLocal`, `shellResp` (shells de Tablet e Celular) e `compos` (ids e propriedades dos componentes).
+- **Montadores das telas Desktop:** `dados`, `visoes`, `paineis`, `atividades`, `perfis`, `abas`, `gen`, `paineis2`, `v3`, `v4`, `v5a`–`v5f`, `compacta` e `todos`.
+- **Larguras e componentes:**
+  - `resp`: K.adaptar(tela, 'T'|'C', section), K.sobResp (sobrepostos nas 3 larguras) e K.ajustarLargura;
+  - `compos-mod`: K.componentizar(página, tipos), que troca as cópias por instâncias e preserva textos, cores e ligações.
+- **Protótipo e handoff:** `fluxo-cons` e `fluxos`; `handoff-cons` e `handoff`. Os dois rodam por partes: `{ parte: [índices] }`.
 
 ## Mapeamento inicial (da página 00, removida após o piloto)
 
@@ -247,9 +240,9 @@ Fica em `sharedPluginData('nrel', …)`:
 ## Etapas
 
 1. Mapeamento das bibliotecas · feito
-2. Tela piloto para validação · feito (P1 a P7, com as 3 abas e as permissões)
-3. Telas Desktop e protótipo no Figma · **em validação**
-4. Telas Tablet e Celular
-5. Componentes da jornada
-6. Handoff
-7. Navegável
+2. Tela piloto para validação · feito
+3. Telas Desktop e protótipo no Figma · feito
+4. Navegável na plataforma (Desktop, Tablet e Celular) · feito
+5. Telas Tablet e Celular e sobrepostos nas 3 larguras · feito
+6. Componentes da jornada · feito
+7. Protótipo e handoff · feito
