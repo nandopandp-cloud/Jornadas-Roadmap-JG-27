@@ -29,7 +29,7 @@ Antes de uma iniciativa virar produto, o time precisa mostrar como ela vai funci
 
 <!-- jornadas:inicio (gerado automaticamente a partir de src/platform/journeys.ts — não edite à mão) -->
 
-A plataforma tem hoje **16 jornadas**. Cada uma vive na sua própria branch, com um README dedicado.
+A plataforma tem hoje **17 jornadas**. Cada uma vive na sua própria branch, com um README dedicado.
 
 ### Alfabetização
 
@@ -158,6 +158,14 @@ Os planetas de massinha dos Exploradores viram modelos 3D de verdade: o planeta 
 Relatórios da Educadores e BIs externos viram uma coisa só, com indicadores reais unificados. O menu Relatórios tem Institucionais (rede, escola, turma, professores, estudante e alfabetização, com acesso por perfil), Atividades (Tarefa, Prova Genial, Desafio, Sala de Aula Invertida, Projeto, Raio-X, Campeonato, Redação, Olimpíadas e Liga das Estrelas, as mesmas telas para todos) e Meus painéis, montados com blocos de um catálogo único. Cada relatório abre nas abas Visão geral, Engajamento e Aprendizagem, com o Glossário ao lado.
 
 [Protótipo navegável](https://jornadas-roadmap-jg-27.vercel.app/#/p/novos-relatorios) · [Ver na plataforma](https://jornadas-roadmap-jg-27.vercel.app/#/jornada/novos-relatorios) · [Branch `prototipo-novos-relatorios`](https://github.com/nandopandp-cloud/Jornadas-Roadmap-JG-27/tree/prototipo-novos-relatorios)
+
+### Criar Lição · Celular
+
+**Plataforma Educadores** · Professores
+
+Criação e edição de lições no celular, em 6 etapas: configurações iniciais, disciplinas (até 5), tópicos da BNCC com busca, filtros e subtópicos, conteúdos por tópico (resumo, vídeo do YouTube, áudio e quiz, com o quiz de avaliação sempre no fim), recado para a turma e resumo para enviar ou agendar.
+
+[Protótipo navegável](https://jornadas-roadmap-jg-27.vercel.app/#/p/licao-celular) · [Ver na plataforma](https://jornadas-roadmap-jg-27.vercel.app/#/jornada/licao-celular) · [Branch `prototipo-licao-celular`](https://github.com/nandopandp-cloud/Jornadas-Roadmap-JG-27/tree/prototipo-licao-celular)
 
 <!-- jornadas:fim -->
 
