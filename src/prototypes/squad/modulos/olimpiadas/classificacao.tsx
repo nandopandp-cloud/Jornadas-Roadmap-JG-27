@@ -159,31 +159,50 @@ export function Estandarte({ nacao, pos, pontos, atraso = 0, pequeno }: { nacao:
   )
 }
 
+/* Pódio das nações como no Figma (O15 · frame 12397:153059): bandeiras em arte (a roxa é a verde com
+   hue-rotate, igual à Liga), coroa + emblema + pílula de pontos dentro do pano e o personagem de cada
+   nação grande, "saindo" da borda de baixo da arena (cortado na cintura, como no projeto). */
+const BANDEIRA: Record<NacaoId, { src: string; filtro?: string }> = {
+  natuur: { src: 'liga-das-estrelas/bandeira-verde' },
+  yugen: { src: 'liga-das-estrelas/bandeira-verde', filtro: 'hue-rotate(150deg) saturate(2.4) brightness(0.8)' },
+  astra: { src: 'liga-das-estrelas/bandeira-laranja' },
+}
+/** pose de líder (punho erguido) quando a nação está em 1º; as outras usam a pose de comemoração */
+const POSE_LIDER: Partial<Record<NacaoId, string>> = { natuur: 'batalhas/personagem-natuur-vitoria' }
+
 function BannerNacoes({ ordem }: { ordem: { id: NacaoId; pontos: number }[] }) {
   // pódio clássico: 2º à esquerda, 1º no centro (mais alto), 3º à direita
   const vis = [ordem[1], ordem[0], ordem[2]]
   return (
-    <div className="ol-banner">
+    <div className="ol-banner ol-nacoes">
       <img className="ol-banner__fundo" src={arte('olimpiadas/fundo-arena')} alt="" />
-      <div className="ol-banner__est">
-        {vis.map((n) => {
+      <div className="ol-nacoes__grade">
+        {vis.map((n, i) => {
           const pos = ordem.indexOf(n)
-          return <Estandarte key={n.id} nacao={n.id} pos={pos} pontos={n.pontos} atraso={pos === 0 ? 0.1 : pos === 1 ? 0.35 : 0.55} />
-        })}
-      </div>
-      <div className="ol-banner__exploradores">
-        {vis.map((n) => {
-          const pos = ordem.indexOf(n)
+          const N = NACOES[n.id]
+          const lider = pos === 0 ? POSE_LIDER[n.id] : undefined
           return (
-            <motion.img
-              key={n.id}
-              className={cx('ol-banner__exp', pos === 0 && 'ol-banner__exp--1')}
-              src={arte(pos === 0 ? NACOES[n.id].vitoria : NACOES[n.id].explorador)}
-              alt={`Explorador ${NACOES[n.id].nome}`}
-              initial={{ y: 60, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: 0.9 + pos * 0.12, type: 'spring', stiffness: 170, damping: 15 }}
-            />
+            <div key={n.id} className={cx('ol-nacao', `ol-nacao--${pos + 1}`)}>
+              <motion.div
+                className="ol-nacao__bandeira"
+                initial={{ y: '-120%' }}
+                animate={{ y: 0 }}
+                transition={{ type: 'spring', stiffness: 120, damping: 14, delay: 0.1 + i * 0.12 }}
+              >
+                <img className="ol-nacao__pano" src={arte(BANDEIRA[n.id].src)} alt="" style={{ filter: BANDEIRA[n.id].filtro }} />
+                <img className="ol-nacao__coroa" src={arte(CORAS[pos])} alt={`${pos + 1}º lugar`} />
+                <img className="ol-nacao__emblema" src={arte(N.emblema)} alt={`Nação ${N.nome}`} />
+                <PilulaPontos pontos={n.pontos} className="ol-nacao__pts" />
+              </motion.div>
+              <motion.img
+                className={cx('ol-nacao__heroi', lider && 'ol-nacao__heroi--lider')}
+                src={arte(lider ?? N.vitoria)}
+                alt={`Explorador ${N.nome}`}
+                initial={{ y: '60%', opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ type: 'spring', stiffness: 150, damping: 16, delay: 0.55 + i * 0.1 }}
+              />
+            </div>
           )
         })}
       </div>

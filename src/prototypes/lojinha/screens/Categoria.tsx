@@ -3,7 +3,7 @@ import { ArrowLeft, Search, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { ItemCard } from '../components/cards'
 import { Estrelas, IconeRaridade, Select } from '../components/ui'
-import { CAT, CATEGORIAS, ITENS, RARIDADES, type CategoriaId, type Raridade } from '../data'
+import { CAT, CATEGORIAS, RARIDADES, type CategoriaId, type Raridade } from '../data'
 import { useLoja } from '../store'
 
 type Ordem = 'recentes' | 'menor' | 'maior' | 'raridade'
@@ -11,7 +11,7 @@ const norm = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
 
 /** Página de uma categoria (ou de todos os itens) */
 export default function Categoria({ cat }: { cat: CategoriaId | 'todos' }) {
-  const { ir, visivel, textoVazio } = useLoja()
+  const { ir, visivel, textoVazio, itens: ITENS } = useLoja()
   const [rar, setRar] = useState<Raridade | 'todos'>('todos')
   const [ordem, setOrdem] = useState<Ordem>('recentes')
   const [subcat, setSubcat] = useState<CategoriaId | 'todas'>('todas')
@@ -19,7 +19,7 @@ export default function Categoria({ cat }: { cat: CategoriaId | 'todos' }) {
   const todos = cat === 'todos'
   const c = todos ? null : CAT[cat]
 
-  const base = useMemo(() => ITENS.filter((i) => visivel(i) && (todos ? subcat === 'todas' || i.cat === subcat : i.cat === cat) && (!busca.trim() || norm(i.nome).includes(norm(busca.trim())))), [cat, todos, subcat, busca, visivel])
+  const base = useMemo(() => ITENS.filter((i) => visivel(i) && (todos ? subcat === 'todas' || i.cat === subcat : i.cat === cat) && (!busca.trim() || norm(i.nome).includes(norm(busca.trim())))), [cat, todos, subcat, busca, visivel, ITENS])
   const conta = (r: Raridade) => base.filter((i) => i.raridade === r).length
   const lista = useMemo(
     () =>

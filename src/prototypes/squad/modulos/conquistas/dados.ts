@@ -304,12 +304,13 @@ export const EVENTOS: GrupoEvento[] = [
   grupo('elos-2024', 'Elos 2024', doGrupo('Elos e ranking').filter((c) => c.id.endsWith('2024')), ids('diamantes-2024')),
   grupo('olimpiadas-2024', 'Olimpíadas 2024', doGrupo('Eventos e datas comemorativas').filter((c) => c.id.includes('olimpiada')), () => true),
   grupo('datas', 'Datas comemorativas', [...datas, ...doGrupo('Cenários por planeta', 'Outros').filter((c) => c.id === 'dia-das-criancas-anos-finais')], (c) => !['pascoa-plei', 'festa-junina-em-sao-jose-dos-campos', 'ferias-aventuras-no-campo'].includes(c.id)),
-  grupo('lugares', 'Lugares', doGrupo('Lugares'), ids('campus', 'base-de-lancamento', 'laboratorio-computacional')),
-  grupo('reinos', 'Reinos', doGrupo('Reinos'), ids('reino-das-arvores', 'reino-do-gelo')),
   ...PROFISSOES.map(([sub, nome, n]) =>
     grupo(`profissao-${sub.toLowerCase()}`, `Profissão: ${nome}`, NIVEIS.map((nv) => doGrupo('Profissões por nível', sub).find((c) => c.id.endsWith(nv))!).filter(Boolean), (_, i) => i < n),
   ),
 ]
+
+/** Lugares e Reinos do Drive são vendidos na Lojinha (não entram nas conquistas) */
+export const CENARIOS_LOJA: CenarioDrive[] = [...doGrupo('Lugares'), ...doGrupo('Reinos')]
 
 /** cenários de uma nação que não é a do explorador (Espaço, Base, Olimpíadas 2024 de cada nação) ficam de fora para ele */
 const NACOES_CEN = ['astra', 'natuur', 'yugen']

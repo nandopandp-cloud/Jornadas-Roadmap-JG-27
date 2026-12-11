@@ -122,7 +122,7 @@ export function Pena({ tam = 18 }: { tam?: number }) {
   return <img className="ol-pena" src={arte('olimpiadas/icone-pontos-arena')} alt="" style={{ width: tam, height: tam }} draggable={false} />
 }
 /** 1.284.560 → "1,28 mi" (pílulas estreitas no celular) */
-const curto = (n: number) => (n >= 1e6 ? `${(n / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} mi` : n >= 1e4 ? `${Math.round(n / 1e3)} mil` : num(n))
+const curto = (n: number) => (n >= 1e6 ? `${(n / 1e6).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} mi` : n >= 1e4 ? `${Math.round(n / 1e3)} mil` : num(n))
 export function PilulaPontos({ pontos, sufixo = 'pontos', className }: { pontos: number; sufixo?: string; className?: string }) {
   return (
     <span className={cx('ol-pts', className)}>
