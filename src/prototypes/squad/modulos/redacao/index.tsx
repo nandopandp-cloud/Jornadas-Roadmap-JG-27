@@ -18,7 +18,7 @@ export const TELAS: { id: string; rot: string }[] = [
   { id: 'instrucoes-criterios', rot: 'Instruções · critérios de avaliação' },
   { id: 'formato', rot: 'Gaveta · como você quer fazer sua redação?' },
   { id: 'editor', rot: 'Editor · vazio' },
-  { id: 'editor-abaixo', rot: 'Editor · abaixo de 50 palavras' },
+  { id: 'editor-abaixo', rot: 'Editor · abaixo do mínimo (300 caracteres)' },
   { id: 'editor-minimo', rot: 'Editor · mínimo atingido' },
   { id: 'editor-longo', rot: 'Editor · texto longo' },
   { id: 'editor-lacunas', rot: 'Editor · texto lido com trechos para completar' },

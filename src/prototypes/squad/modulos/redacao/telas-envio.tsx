@@ -295,7 +295,7 @@ export function Arquivo({ variante = 'inicial' }: { variante?: VarArquivo }) {
   }
   const sair = () => (podeVoltar ? voltar() : tela('instrucoes'))
   const lacunas = temLacuna(texto)
-  const palavras = contar(texto).palavras
+  const caracteres = contar(texto).caracteres
 
   const area = (
     <div
@@ -363,7 +363,7 @@ export function Arquivo({ variante = 'inicial' }: { variante?: VarArquivo }) {
         <Botao v="neutro" ic={<Pencil />} onClick={irEditor}>
           Editar texto
         </Botao>
-        <Botao icFim={<ArrowRight />} disabled={palavras < MINIMO} onClick={() => setModal('enviar')}>
+        <Botao icFim={<ArrowRight />} disabled={caracteres < MINIMO} onClick={() => setModal('enviar')}>
           Enviar redação
         </Botao>
       </>
@@ -1011,7 +1011,7 @@ export function FotoTela({ variante = 'inicial' }: { variante?: VarFoto }) {
         <Botao v="neutro" ic={<Pencil />} onClick={irEditor}>
           Editar texto
         </Botao>
-        <Botao icFim={<ArrowRight />} disabled={faltam || contar(textoTodo).palavras < MINIMO} onClick={() => setModal('enviar')}>
+        <Botao icFim={<ArrowRight />} disabled={faltam || contar(textoTodo).caracteres < MINIMO} onClick={() => setModal('enviar')}>
           Enviar redação
         </Botao>
       </>
