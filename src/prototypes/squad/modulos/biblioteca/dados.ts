@@ -1,6 +1,8 @@
 // Biblioteca · dados de exemplo: disciplinas, catálogo por ano (unidades temáticas → assuntos → tópicos),
 // resumos (6 seções) e questões dos treinos. Só Matemática 6º ano › Números › Sistemas de numeração decimal
-// tem o conteúdo do Figma; as outras disciplinas têm 1 assunto/tópico enxuto e o resto fica "Em breve".
+// tem o conteúdo do Figma; as outras disciplinas têm 1 tópico escrito à mão e todo o resto recebe conteúdo genérico
+// de demonstração (generico.ts), para a jornada inteira ser navegável.
+import { ANOS_EXTRAS, topicosGenericos } from './generico'
 import type { Questao } from '../../quiz'
 
 export type DiscId = 'matematica' | 'portugues' | 'historia' | 'ciencias' | 'ingles' | 'geografia' | 'artes'
@@ -393,6 +395,13 @@ export const CATALOGO: Catalogo = {
     ],
   },
 }
+
+/* ------------------------------------------------------------------ conteúdo genérico (demonstração da jornada inteira) */
+// anos que faltavam (7º ao 9º fora de Matemática) e tópicos gerados para todo assunto ainda sem conteúdo escrito
+for (const [disc, anos] of Object.entries(ANOS_EXTRAS)) for (const [ano, us] of Object.entries(anos)) CATALOGO[disc as DiscId][+ano] ??= us
+for (const d of DISCIPLINAS)
+  for (const [ano, us] of Object.entries(CATALOGO[d.id]))
+    for (const un of us ?? []) for (const a of un.assuntos) if (!a.topicos.length) a.topicos = topicosGenericos(`${d.id}-${ano}`, a, d.nome, +ano, a.previstos ?? 3)
 
 /* ------------------------------------------------------------------ índices */
 export type Local = { disc: Disciplina; ano: number; unidade: Unidade; assunto: Assunto; topico?: Topico }
