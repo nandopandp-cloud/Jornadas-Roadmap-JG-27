@@ -57,7 +57,7 @@ export function T1({ variante }: { variante?: 'passo1' | 'todos' }) {
       v.t1.feita = true
     })
     marcar('andamento')
-    premiar({ pontos: 50, estrelas: 2, motivo: 'Tarefa 1 concluída · +25% no projeto' })
+    premiar({ pontos: 50, motivo: 'Tarefa 1 concluída · +25% no projeto' })
     sair()
   }
   return (
@@ -236,7 +236,7 @@ export function T2({ variante }: { variante?: VarT2 }) {
     })
     marcar('andamento')
     setModal(null)
-    premiar({ pontos: 100, estrelas: 3, motivo: 'Projeto enviado · Tarefa 2 concluída' })
+    premiar({ pontos: 100, motivo: 'Projeto enviado · Tarefa 2 concluída' })
     sair()
   }
 
@@ -453,7 +453,7 @@ export function T3({ variante }: { variante?: VarT3 }) {
       v.t3 = { emocao, respostas: resp, feita: true }
     })
     marcar('andamento')
-    premiar({ pontos: 50, estrelas: 2, motivo: 'Autoavaliação concluída · +25% no projeto' })
+    premiar({ pontos: 50, motivo: 'Autoavaliação concluída · +25% no projeto' })
     sair()
   }
   const voltarPasso = () => {
@@ -599,7 +599,7 @@ export function T4() {
       v.celebrar = true
     })
     marcar('concluida')
-    premiar({ pontos: 200, estrelas: 10, motivo: 'Projeto concluído!' })
+    premiar({ pontos: 200, motivo: 'Projeto concluído!' })
     sair()
   }
   return (

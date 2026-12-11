@@ -121,13 +121,13 @@ export function Trilha({
       soltar()
       const base = recompensa ? premioExtra : 50
       if (av.fimPlaneta) {
-        premiar({ pontos: base + 700, estrelas: 30, motivo: `Você completou o ${nomeCorrido(p)}!` })
+        premiar({ pontos: base + 700, motivo: `Você completou o ${nomeCorrido(p)}!` })
         setModal({ k: 'planeta' })
       } else if (av.fimNivel !== null) {
-        premiar({ pontos: base + 200, estrelas: 10, motivo: `Nível ${av.fimNivel + 1} concluído · ${p.nome}` })
+        premiar({ pontos: base + 200, motivo: `Nível ${av.fimNivel + 1} concluído · ${p.nome}` })
         setModal({ k: 'nivel', ni: av.fimNivel })
       } else {
-        if (base) premiar({ pontos: base, estrelas: recompensa ? 0 : 2, motivo: recompensa ? 'Recompensa coletada' : `${rotuloParada(ns[ni], i)} concluída · ${p.nome}` })
+        if (base) premiar({ pontos: base, motivo: recompensa ? 'Recompensa coletada' : `${rotuloParada(ns[ni], i)} concluída · ${p.nome}` })
         setModal(retorno ? { k: 'concluida', ni, i } : null)
       }
     },

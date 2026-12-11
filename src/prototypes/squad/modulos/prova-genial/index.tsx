@@ -282,7 +282,7 @@ const PRESETS: Record<string, Preset> = {
       s.poderes[p.questoes[0].id] = 'luz-cosmica'
       s.poderes[p.questoes[4].id] = 'missao-arriscada'
       concluida(p, s, 'enviada', 41 * 60 + 12)
-      s.premio = { pontos: 210, estrelas: 4 }
+      s.premio = { pontos: 210 }
     },
   },
   'resultado-egito': {
@@ -295,7 +295,7 @@ const PRESETS: Record<string, Preset> = {
       s.poderes.e1 = 'luz-cosmica'
       s.poderes.e9 = 'cartas-da-verdade'
       concluida(p, s, 'enviada', 2 * 3600 + 14 * 60)
-      s.premio = { pontos: 190, estrelas: 3 }
+      s.premio = { pontos: 190 }
     },
   },
   'resultado-enviado': {
@@ -317,7 +317,7 @@ const PRESETS: Record<string, Preset> = {
       responder(p, s, [0, 1, 2], [0])
       s.poderes[q1(p)] = 'luz-cosmica'
       concluida(p, s, 'tempo', p.duracao)
-      s.premio = { pontos: 70, estrelas: 1 }
+      s.premio = { pontos: 70 }
     },
   },
   'resultado-bloqueada': {
@@ -353,7 +353,7 @@ const PRESETS: Record<string, Preset> = {
       responder(p, s, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], [0, 2, 4, 5, 6, 8])
       s.poderes[q1(p)] = 'luz-cosmica'
       concluida(p, s, 'enviada', 38 * 60)
-      s.premio = { pontos: 170, estrelas: 3 }
+      s.premio = { pontos: 170 }
     },
   },
 }

@@ -102,11 +102,23 @@ export function acertosOponente(p: Pick<Partida, 'id' | 'meus' | 'modo'>) {
 
 export const resultado = (meus: number, deles: number): ResFinal => (meus > deles ? 'venceu' : meus < deles ? 'perdeu' : 'empate')
 
-/** pontos e estrelas de cada resultado (empate = metade da vitória) */
-export const PREMIO: Record<ResFinal, { pontos: number; estrelas: number }> = {
-  venceu: { pontos: 100, estrelas: 10 },
-  empate: { pontos: 50, estrelas: 5 },
-  perdeu: { pontos: 0, estrelas: 0 },
+/** pontos extras de cada resultado (empate = metade da vitória). Batalha não dá estrelas: elas vêm só das missões da Liga */
+export const PREMIO: Record<ResFinal, { pontos: number }> = {
+  venceu: { pontos: 100 },
+  empate: { pontos: 50 },
+  perdeu: { pontos: 0 },
+}
+
+/** regra dos quizzes: 10 pontos por acerto e +10 de bônus quando acerta todas */
+export const PONTOS_ACERTO = 10
+export const BONUS_PERFEITO = 10
+
+/** pontos de uma partida terminada: acertos + bônus de quem gabarita + extra do resultado */
+export function pontosPartida(p: Pick<Partida, 'meus' | 'questoes'> & { res: ResFinal }) {
+  const acertos = p.meus * PONTOS_ACERTO
+  const bonus = p.questoes.length > 0 && p.meus === p.questoes.length ? BONUS_PERFEITO : 0
+  const resultado = PREMIO[p.res].pontos
+  return { acertos, bonus, resultado, total: acertos + bonus + resultado }
 }
 
 /** partida de demonstração (atalhos diretos para quiz/resultado/revisar) */
@@ -203,9 +215,10 @@ export function useArena(mod: 'batalhas' | 'campeonato', inicial: Arena) {
   const dar = useCallback(
     (p: Partida) => {
       if (p.res === 'aguardando') return
-      const pr = PREMIO[p.res]
-      const motivo = p.modo === 'solo' ? (p.res === 'venceu' ? 'Você derrotou o Mistério!' : '') : p.res === 'venceu' ? `Batalha vencida contra ${colega(p.op).nome}` : `Empate com ${colega(p.op).nome}`
-      if (pr.pontos) premiar({ pontos: pr.pontos, estrelas: pr.estrelas, motivo })
+      const { total } = pontosPartida({ ...p, res: p.res })
+      const contra = p.modo === 'solo' ? 'o Mistério' : colega(p.op).nome
+      const motivo = p.res === 'venceu' ? (p.modo === 'solo' ? 'Você derrotou o Mistério!' : `Batalha vencida contra ${contra}`) : p.res === 'empate' ? `Empate com ${contra}` : `Batalha contra ${contra}`
+      if (total) premiar({ pontos: total, motivo })
     },
     [premiar],
   )
@@ -253,7 +266,7 @@ export function useArena(mod: 'batalhas' | 'campeonato', inicial: Arena) {
       dar(fim)
       if (!silencioso) {
         const nome = colega(p.op).nome
-        aviso(fim.res === 'venceu' ? 'ok' : 'info', `${nome} terminou a batalha!`, fim.res === 'venceu' ? 'Você venceu! Seus pontos já foram somados.' : fim.res === 'empate' ? 'Deu empate! Metade dos pontos da vitória é sua.' : 'Não foi dessa vez. Que tal uma revanche?')
+        aviso(fim.res === 'venceu' ? 'ok' : 'info', `${nome} terminou a batalha!`, fim.res === 'venceu' ? 'Você venceu! Seus pontos já foram somados.' : fim.res === 'empate' ? 'Deu empate! Você leva os pontos dos acertos e metade do extra da vitória.' : 'Não foi dessa vez, mas os pontos dos seus acertos são seus. Que tal uma revanche?')
       }
       return fim
     },

@@ -1,6 +1,6 @@
 // Modo foco da Redação: "Enviar redação pronta" (arquivo) e "Tirar uma foto" (até 10 fotos),
 // com câmera real (getUserMedia), fotos reais do estudante e leitura do texto:
-// .txt/.docx são lidos de verdade; fotos e PDF usam lerTextoImagem (ainda sem OCR → transcrição de exemplo com selo).
+// .txt/.docx são lidos de verdade; fotos e PDF passam pelo OCR em lerTextoImagem (se falhar → transcrição de exemplo com selo).
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   AlertCircle,
@@ -64,7 +64,7 @@ function Dicas({ itens }: { itens: string[] }) {
 /* ================================================================== ARQUIVO */
 type Cenario = 'ok' | 'parcial' | 'nada' | 'erro' | 'falha-upload' | 'real'
 /** `texto` = texto real lido do arquivo; `exemplo` = arquivo real ainda sem leitura automática (foto/PDF) */
-type Arq = { nome: string; bytes: number; ext: string; cenario: Cenario; falhou?: boolean; texto?: string; exemplo?: boolean }
+type Arq = { nome: string; bytes: number; ext: string; cenario: Cenario; falhou?: boolean; texto?: string; exemplo?: boolean; pendente?: boolean }
 type FaseArq = 'inicial' | 'enviando' | 'falhou' | 'pronto' | 'lendo' | 'erro' | 'outro-jeito' | 'confira'
 export type VarArquivo = 'inicial' | 'enviando' | 'falha' | 'formato' | 'grande' | 'pronto' | 'excluir' | 'lendo' | 'confira' | 'parcial' | 'nada' | 'erro' | 'outro-jeito'
 
@@ -203,7 +203,7 @@ export function Arquivo({ variante = 'inicial' }: { variante?: VarArquivo }) {
     }
   }, [fase])
   useEffect(() => {
-    if (fase !== 'lendo' || msg < MSGS_LEITURA.length || !arq) return
+    if (fase !== 'lendo' || msg < MSGS_LEITURA.length || !arq || arq.pendente) return
     const falhar = (f: () => void) => {
       const n = tentativas + 1
       setTentativas(n)
@@ -250,10 +250,18 @@ export function Arquivo({ variante = 'inicial' }: { variante?: VarArquivo }) {
       else comecarEnvio({ ...base, cenario: 'real', texto: t })
       return
     }
-    const t = await lerTextoImagem(f).catch(() => null)
-    if (t !== null) comecarEnvio({ ...base, cenario: t.trim() ? 'real' : 'nada', texto: t })
-    // sem leitura automática ainda: transcrição de exemplo, sinalizada com selo
-    else comecarEnvio({ ...base, cenario: ext === 'pdf' ? 'ok' : 'parcial', exemplo: true })
+    // foto/PDF: o envio começa já e o OCR roda junto; a etapa "lendo" espera o resultado (pendente)
+    comecarEnvio({ ...base, cenario: 'real', pendente: true })
+    void lerTextoImagem(f).then((t) =>
+      setArq((v) =>
+        !v || v.nome !== f.name || !v.pendente
+          ? v
+          : t === null
+            ? // a leitura falhou (ex.: sem internet): transcrição de exemplo, sinalizada com selo
+              { ...v, pendente: false, cenario: ext === 'pdf' ? 'ok' : 'parcial', exemplo: true }
+            : { ...v, pendente: false, cenario: t.trim() ? 'real' : 'nada', texto: t },
+      ),
+    )
   }
   const comecarEnvio = (a: Arq) => {
     setArq(a)

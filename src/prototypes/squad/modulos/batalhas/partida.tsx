@@ -5,10 +5,10 @@ import { ArrowLeft, ArrowRight, BookOpen, Check, CircleHelp, Clock, Flag, Hourgl
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { Questao } from '../../quiz/tipos'
 import { useSquad, useTelaCheia } from '../../nucleo/estado'
-import { Botao, Confete, Modal, arte, cx, mmss, useConfete } from '../../nucleo/ui'
+import { Botao, Confete, Modal, arte, cx, mmss, useConfete, useTeclasAlternativas } from '../../nucleo/ui'
 import { Avatar, BtVoltar, Folha, Hex, Rodape, useEu } from './comum'
 import { COLEGAS, DISC, DISC_REAIS, NACAO, colega, hash, personagem, type DiscId, type Nacao } from './dados'
-import { PREMIO, type DiscReal, type Partida } from './estado'
+import { BONUS_PERFEITO, PONTOS_ACERTO, PREMIO, pontosPartida, type DiscReal, type Partida } from './estado'
 
 export type Cenario = 'nave' | 'estadio' | 'misterio'
 type Multipla = Extract<Questao, { tipo: 'multipla' }>
@@ -280,6 +280,8 @@ export function QuizBatalha({
     if (sairAberto) setSair(true)
   }, [sairAberto])
   const [menu, setMenu] = useState(false)
+  // teclas A–D marcam a alternativa
+  useTeclasAlternativas(qs[i]?.alternativas.length ?? 0, (k) => setEscolha(qs[i].alternativas[k].id), !respondida && !sair && !menu)
   const [zoom, setZoom] = useState<string | null>(null)
   const [opProg, setOpProg] = useState(modoOp === 'jogou' ? qs.length : 0)
   const [ganhou, setGanhou] = useState(0)
@@ -387,7 +389,7 @@ export function QuizBatalha({
         <div className="bt-placar__caixa">
           <b>{eu.nome}</b>
           <motion.span key={acertos} className="bt-placar__pts" initial={{ scale: ganhou ? 1.5 : 1 }} animate={{ scale: 1 }}>
-            {acertos * 20} pts
+            {acertos * PONTOS_ACERTO} pts
           </motion.span>
         </div>
         <span className="bt-placar__vs">VS</span>
@@ -453,7 +455,7 @@ export function QuizBatalha({
             <motion.div key="fb" className="bt-qrod__fb" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
               <span className="bt-qrod__ic">{certa ? <Check /> : <X />}</span>
               <b>{certa ? 'Resposta certa! 🎉' : 'Não foi dessa vez'}</b>
-              {certa && <small>+20 pts</small>}
+              {certa && <small>+{PONTOS_ACERTO} pts</small>}
             </motion.div>
           ) : (
             <span key="vazio" />
@@ -568,7 +570,7 @@ export function Resultado({
   const [tit, sub] = TEXTOS[solo ? 'solo' : 'vs'][p.res]
   const total = p.questoes.length
   const pct = Math.round((p.meus / total) * 100)
-  const premio = p.res === 'aguardando' ? null : PREMIO[p.res]
+  const premio = p.res === 'aguardando' ? null : pontosPartida({ ...p, res: p.res })
 
   useEffect(() => setP(partida), [partida])
   useEffect(() => {
@@ -635,8 +637,10 @@ export function Resultado({
                   <b>Pontuação</b>
                   {premio ? (
                     <>
-                      <span className="bt-res__pts">{premio.pontos ? `+${premio.pontos} pts` : '0 pts'}</span>
-                      {premio.estrelas > 0 && <p>+{premio.estrelas} estrelas na Liga</p>}
+                      <span className="bt-res__pts">{premio.total ? `+${premio.total} pts` : '0 pts'}</span>
+                      <p>
+                        {[`${premio.acertos} dos acertos`, premio.bonus && `${premio.bonus} de bônus`, premio.resultado && `${premio.resultado} ${p.res === 'venceu' ? 'da vitória' : 'do empate'}`].filter(Boolean).join(' + ')}
+                      </p>
                     </>
                   ) : (
                     <>
@@ -701,13 +705,19 @@ export function ModalRegras({ aberto, onFechar }: { aberto: boolean; onFechar: (
     <Modal aberto={aberto} onFechar={onFechar} centro rotulo="Como funciona a Batalha VS">
       <h2 className="sq-h3">Como funciona a Batalha VS</h2>
       <p className="sq-sub bt-regras-txt">Depois que você terminar, seu oponente tem até 24 horas para jogar. Se ele não jogar, a vitória é automaticamente sua!</p>
-      <p className="sq-sub bt-regras-txt">Se você vencer, seus pontos ou estrelas chegam em até 24 horas. Se perder, não tem problema, é só duelar de novo!</p>
+      <p className="sq-sub bt-regras-txt">Seus pontos chegam assim que o resultado sair (em até 24 horas). Se perder, não tem problema, é só duelar de novo!</p>
       <ul className="bt-regras-lista">
         <li>
-          <b>Vitória:</b> +{PREMIO.venceu.pontos} pts e +{PREMIO.venceu.estrelas} estrelas na Liga
+          <b>Cada acerto:</b> +{PONTOS_ACERTO} pts, e acertando todas, +{BONUS_PERFEITO} de bônus
         </li>
         <li>
-          <b>Empate:</b> metade dos pontos da vitória (+{PREMIO.empate.pontos} pts)
+          <b>Vitória:</b> +{PREMIO.venceu.pontos} pts extras
+        </li>
+        <li>
+          <b>Empate:</b> metade do extra da vitória (+{PREMIO.empate.pontos} pts)
+        </li>
+        <li>
+          <b>Estrelas da Liga:</b> não vêm das batalhas, só das missões da Liga
         </li>
         <li>
           <b>W.O.:</b> a vitória é sua, mas não conta para o ranking
@@ -799,7 +809,7 @@ export function RevisarQuestao({ partida, i: inicial, solucaoAberta, aoVoltar }:
     <div className={cx('bt-qrod__fb', ok ? 'bt-fb-ok' : 'bt-fb-erro')}>
       <span className="bt-qrod__ic">{ok ? <Check /> : <X />}</span>
       <b>{ok ? 'Acertou! 🎉' : 'Quase! Alternativa errada.'}</b>
-      {ok && <small>+20 pontos</small>}
+      {ok && <small>+{PONTOS_ACERTO} pontos</small>}
     </div>
   )
   return (

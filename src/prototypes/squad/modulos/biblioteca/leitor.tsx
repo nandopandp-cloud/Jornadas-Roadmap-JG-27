@@ -101,7 +101,7 @@ export function Leitor({ p }: { p: Record<string, unknown> }) {
     })
     fala.parar()
     setConcluido(true)
-    if (!jaEra) premiar({ pontos: 30, estrelas: 1, motivo: `Resumo concluído · ${t.titulo}` })
+    if (!jaEra) premiar({ pontos: 30, motivo: `Resumo concluído · ${t.titulo}` })
   }
   const letra = (d: number) => setFonte((f) => Math.max(13, Math.min(22, f + d)))
 

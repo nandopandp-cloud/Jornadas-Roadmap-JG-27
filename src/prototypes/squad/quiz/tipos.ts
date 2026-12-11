@@ -110,7 +110,8 @@ export type RespostaQuiz = {
   transcricao?: string
 }
 
-export type ResultadoQuiz = { acertos: number; total: number; pontos: number; respostas: RespostaQuiz[] }
+/** `pontos` já inclui o `bonus` (acertou todas) */
+export type ResultadoQuiz = { acertos: number; total: number; pontos: number; bonus: number; respostas: RespostaQuiz[] }
 
 /** estado vivo do quiz, entregue ao `subcabecalho` */
 export type EstadoQuiz = { indice: number; total: number; respondidas: number; acertos: number; pontos: number }
@@ -123,8 +124,10 @@ export type QuizProps = {
   etiqueta?: string
   /** 'treino' = feedback a cada questão (padrão); 'avaliacao' = sem correção até o fim (Prova Genial, Raio-x) */
   modo?: 'treino' | 'avaliacao'
-  /** pontos por acerto (padrão 20; parcial vale metade) */
+  /** pontos por acerto (padrão 10; parcial vale metade) — regra de Batalhas, Treinos e Biblioteca */
   pontosPorAcerto?: number
+  /** bônus por acertar todas as questões (padrão 10) */
+  bonusPerfeito?: number
   /** fechar/sair no meio (pergunta antes de sair) */
   aoSair: () => void
   /** fim do quiz. Se `semConclusao` for falso (padrão), a tela de Conclusão do motor aparece antes e chama aoTerminar no botão final */

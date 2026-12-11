@@ -37,7 +37,7 @@ export type EstadoRedacao = {
   fotos: Foto[]
   /** a leitura das fotos terminou com o estudante fora da tela */
   fotoLida?: boolean
-  /** o rascunho veio de uma transcrição de exemplo (foto/PDF ainda sem leitura automática) */
+  /** o rascunho veio de uma transcrição de exemplo (a leitura automática da foto/PDF falhou) */
   exemplo?: boolean
   permissoes: { mic?: 'ok' | 'negado'; camera?: 'ok' | 'negado' }
 }
@@ -567,7 +567,7 @@ export function useEnviar() {
         a.nota = nota
       }
     })
-    premiar({ pontos: 150 + nota * 15, estrelas: Math.max(1, Math.round(nota / 2)), motivo: 'Redação enviada' })
+    premiar({ pontos: 150 + nota * 15, motivo: 'Redação enviada' })
     tela('aguardando')
     return true
   }

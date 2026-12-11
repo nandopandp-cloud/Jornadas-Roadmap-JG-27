@@ -340,7 +340,7 @@ export function Trilha({ avancou, modalForcado, reportar, fade }: { avancou?: nu
       set((x) => {
         x.planetas.alfa = { nivel: nivelFeito + 1, total: TOTAL_NIVEIS }
       })
-      premiar({ pontos: 50, estrelas: 1, motivo: `Nível ${nivelFeito + 1} do Planeta Alfa concluído` })
+      premiar({ pontos: 50, motivo: `Nível ${nivelFeito + 1} do Planeta Alfa concluído` })
       setModal(null)
       tela('dialogo')
     } else if (modal === 'planeta') {
@@ -354,7 +354,7 @@ export function Trilha({ avancou, modalForcado, reportar, fade }: { avancou?: nu
       })
       setModal(null)
       if (!jaTinha) {
-        premiar({ pontos: 200, estrelas: 5, motivo: 'Planeta Alfa concluído' })
+        premiar({ pontos: 200, motivo: 'Planeta Alfa concluído' })
         window.setTimeout(() => aviso('ok', 'Armadura Dourada liberada!', 'A recompensa do Planeta Alfa já está no seu avatar.'), 400)
       }
       ir('planetas')

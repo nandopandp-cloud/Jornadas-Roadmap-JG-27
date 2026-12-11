@@ -443,7 +443,7 @@ export type Sessao = {
   /** nota liberada pelo professor (false = aguardando correção) */
   notaLiberada?: boolean
   avaliacao?: number
-  premio?: { pontos: number; estrelas: number }
+  premio?: { pontos: number }
 }
 
 export type EstadoModulo = { sessoes: Record<string, Sessao> }
@@ -490,7 +490,6 @@ export type Correcao = {
   poderesUsados: number
   /** ganhos na plataforma (premiar) */
   pontos: number
-  estrelas: number
 }
 
 export function corrigir(p: Prova, s: Sessao): Correcao {
@@ -515,8 +514,7 @@ export function corrigir(p: Prova, s: Sessao): Correcao {
   const bonus = missao.reduce((a, i) => a + (i.status === 'acertou' ? 20 : i.status === 'errou' ? -20 : 0), 0)
   const respondidas = itens.filter((i) => i.status !== 'nao-respondeu').length
   const pontos = respondidas ? Math.max(0, 50 + acertos * 20 + parciais * 10 + bonus) : 0
-  const estrelas = respondidas ? Math.max(1, Math.round(nota / 2)) : 0
-  return { itens, acertos, parciais, respondidas, nota, porMateria, poderesUsados: Object.keys(s.poderes).length, pontos, estrelas }
+  return { itens, acertos, parciais, respondidas, nota, porMateria, poderesUsados: Object.keys(s.poderes).length, pontos }
 }
 
 /* ------------------------------------------------------------------ formatos */

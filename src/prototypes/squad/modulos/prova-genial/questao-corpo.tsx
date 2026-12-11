@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Check, CheckCircle2, CircleAlert, CircleMinus, CircleX, Volume2, X, ZoomIn } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useSquad } from '../../nucleo/estado'
-import { Arte, cx } from '../../nucleo/ui'
+import { Arte, cx, useTeclasAlternativas } from '../../nucleo/ui'
 import { DISCIPLINAS, corrigirQuestao, type QuestaoPG, type Resposta, type StatusQ } from './dados'
 import { Hexagono } from './comum'
 
@@ -69,6 +69,15 @@ export function CorpoQuestao({
   const { ouvir, falando } = useOuvir()
   const rev = modo === 'revisar'
   const status = rev ? corrigirQuestao(q, r) : undefined
+  // teclas A–D marcam a alternativa (menos as eliminadas pela Luz Cósmica)
+  useTeclasAlternativas(
+    q.tipo === 'multipla' ? q.alternativas.length : 0,
+    (k) => {
+      const a = q.tipo === 'multipla' ? q.alternativas[k] : undefined
+      if (a && !luzEliminadas?.includes(a.id)) onAlt?.(a.id)
+    },
+    !rev && !!onAlt,
+  )
   const d = DISCIPLINAS[q.materia]
   return (
     <div className="pg-qc">

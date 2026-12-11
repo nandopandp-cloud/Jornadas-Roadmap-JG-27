@@ -2,7 +2,7 @@
 import { Reorder, useDragControls } from 'framer-motion'
 import { Check, GripVertical, Mic, Play, RotateCcw, Send, Square, Volume2, X, ZoomIn } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
-import { arte, cx } from '../nucleo/ui'
+import { arte, cx, useTeclasAlternativas } from '../nucleo/ui'
 import { LETRAS, embaralhar, type Correcao, type Valor } from './correcao'
 import type { Questao } from './tipos'
 import { useFala } from './voz'
@@ -40,6 +40,8 @@ export function Midia({ img, fonte, zoom, className }: { img: string; fonte?: st
 /* ------------------------------------------------------------------ múltipla escolha */
 export function CorpoMultipla({ q, v, setV, res, travado }: PropsCorpo<'multipla'>) {
   const comImg = q.alternativas.some((a) => a.img)
+  // teclas A–D marcam a alternativa (Enter responde, pelo motor do quiz)
+  useTeclasAlternativas(q.alternativas.length, (k) => setV(q.alternativas[k].id), !travado)
   return (
     <div className={cx('qz-alts', comImg && 'qz-alts--img')} role="radiogroup" aria-label="Alternativas">
       {q.alternativas.map((a, k) => {

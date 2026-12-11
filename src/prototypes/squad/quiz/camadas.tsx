@@ -418,6 +418,7 @@ export function Conclusao({
   parciais,
   total,
   pontos,
+  bonus = 0,
   topico,
   rotuloFinal,
   aoFinal,
@@ -429,6 +430,8 @@ export function Conclusao({
   parciais: number
   total: number
   pontos: number
+  /** bônus por acertar todas (já somado em pontos) */
+  bonus?: number
   topico: string
   rotuloFinal: string
   aoFinal: () => void
@@ -485,6 +488,7 @@ export function Conclusao({
               <img src={arte('quiz/bandeira-quadriculada')} alt="" />
               <b>Pontuação</b>
               <span className="qz-conc__pts">{pontos > 0 ? `+${pontos}` : 0} pts</span>
+              {bonus > 0 && <small className="qz-conc__bonus">inclui +{bonus} de bônus por acertar todas!</small>}
             </div>
           </div>
           {extra}

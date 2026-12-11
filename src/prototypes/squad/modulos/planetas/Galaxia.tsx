@@ -1,11 +1,15 @@
 // Planetas · Explorar (carrossel da galáxia): trocar de galáxia, setas, pontos, EXPLORAR.
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Globe, Info } from 'lucide-react'
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { PLANETAS } from '../../../planetas/planetas'
 import { useSquad } from '../../nucleo/estado'
 import { arte, Botao, cx } from '../../nucleo/ui'
 import { GALAXIA, GALAXIAS, type GalaxiaId, type PlanetaCat } from './dados'
 import { progDe, usePlanetas } from './estado'
+
+// o mesmo planeta 3D girando da Home (carregado sob demanda; até lá, a mesma arte 2D)
+const PlanetaGirando = lazy(() => import('../../../planetas/PlanetaGirando').then((m) => ({ default: m.PlanetaGirando })))
 
 function useLargura<T extends HTMLElement>() {
   const ref = useRef<T>(null)
@@ -180,7 +184,14 @@ export function Galaxia({
               aria-label={`Explorar ${q.nome}`}
               tabIndex={vis ? 0 : -1}
             >
-              <img src={arte(q.arte)} alt="" draggable={false} />
+              {centro && q.idPlaneta3d ? (
+                <Suspense fallback={<img src={arte(q.arte)} alt="" draggable={false} />}>
+                  {/* sem arrastar: o clique no planeta abre a trilha */}
+                  <PlanetaGirando planeta={PLANETAS[q.idPlaneta3d]} base="./" tamanho={tamCentro} alt={q.nome} arrastavel={false} halo={false} sombra={false} />
+                </Suspense>
+              ) : (
+                <img src={arte(q.arte)} alt="" draggable={false} />
+              )}
             </motion.button>
           )
         })}

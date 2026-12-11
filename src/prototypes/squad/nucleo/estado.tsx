@@ -4,7 +4,8 @@ import { CONTA_INICIAL, type Conta, type FaseOlimpiadas } from './dados'
 
 export type Rota = { mod: string; tela?: string; p?: Record<string, unknown> }
 export type AvisoT = { id: number; tipo: 'ok' | 'erro' | 'aviso' | 'info' | 'premio'; titulo: string; texto?: string; icone?: string }
-export type Premio = { pontos?: number; estrelas?: number; motivo?: string; silencioso?: boolean }
+/** `estrelas` só valem com `liga: true`: estrelas da Liga vêm apenas das missões da área da Liga */
+export type Premio = { pontos?: number; estrelas?: number; motivo?: string; silencioso?: boolean; liga?: boolean }
 
 type Ctx = {
   c: Conta
@@ -112,7 +113,9 @@ export function SquadProvider({ inicial, rotaInicial, children }: { inicial?: Pa
   )
 
   const premiar = useCallback(
-    ({ pontos = 0, estrelas = 0, motivo, silencioso }: Premio) => {
+    ({ pontos = 0, estrelas: pedidas = 0, motivo, silencioso, liga }: Premio) => {
+      // regra: estrelas só pelas missões da Liga (atividades, batalhas etc. dão só pontos)
+      const estrelas = liga ? pedidas : 0
       if (!pontos && !estrelas) return
       set((x) => {
         x.pontos += pontos

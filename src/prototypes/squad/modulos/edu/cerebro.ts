@@ -306,7 +306,7 @@ function sobrePlataforma(t: string, c: Conta): Resposta | null {
     const l = c.liga
     return {
       texto: l.ativa
-        ? `A **Liga das Estrelas** está rolando! ⭐ Você tem **${l.estrelas} de ${l.meta} estrelas**${l.estrelas >= l.meta ? ' e já pode **resgatar o prêmio**!' : ` (faltam **${l.meta - l.estrelas}**)`}. A temporada termina em **${l.terminaEm}**.\n\nVocê ganha estrelas com narrativas, treinos e batalhas.`
+        ? `A **Liga das Estrelas** está rolando! ⭐ Você tem **${l.estrelas} de ${l.meta} estrelas**${l.estrelas >= l.meta ? ' e já pode **resgatar o prêmio**!' : ` (faltam **${l.meta - l.estrelas}**)`}. A temporada termina em **${l.terminaEm}**.\n\nAs estrelas vêm **só das missões da semana**, na área da Liga. Atividades, treinos e batalhas dão pontos.`
         : 'A **Liga das Estrelas** está pausada agora ⏸️. Quando uma nova temporada começar, eu te aviso!',
       atalhos: [{ rot: 'Abrir a Liga', mod: 'liga' }],
       titulo: 'Liga das Estrelas',

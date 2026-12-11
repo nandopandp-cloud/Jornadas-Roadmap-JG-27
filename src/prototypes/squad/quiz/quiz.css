@@ -2201,3 +2201,11 @@
     grid-template-columns: 1fr;
   }
 }
+.qz-conc__bonus {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  color: inherit;
+  opacity: 0.85;
+}
