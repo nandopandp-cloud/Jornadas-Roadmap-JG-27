@@ -25,7 +25,8 @@ import { ATIVIDADE, EXEMPLOS, LACUNA, LEITURAS_FOTO } from './dados'
 import { SELO_EXEMPLO } from './leitura'
 
 const FONTES = [14, 16, 18, 20, 24]
-export const MINIMO = 50
+/** mínimo para enviar, em caracteres (o mesmo que a barra de tamanho mede; ≈ 50 palavras) */
+export const MINIMO = 300
 
 /** texto com as lacunas "[... complete aqui ...]" destacadas */
 export function ComLacunas({ texto }: { texto: string }) {
@@ -93,7 +94,8 @@ export function Editor({ variante, overlay }: { variante?: VarEditor; overlay?: 
   const { palavras, paragrafos, caracteres } = contar(texto)
   const lacunas = contarLacunas(texto)
   const nivel = nivelTamanho(caracteres)
-  const podeEnviar = palavras >= MINIMO && lacunas === 0
+  const faltamCar = Math.max(0, MINIMO - caracteres)
+  const podeEnviar = faltamCar === 0 && lacunas === 0
 
   /* ---- histórico (desfazer/refazer) */
   const mudarTexto = useCallback((novo: string, forcar = false) => {
@@ -337,8 +339,8 @@ export function Editor({ variante, overlay }: { variante?: VarEditor; overlay?: 
 
   const dica = lacunas
     ? `Complete ${lacunas === 1 ? 'o trecho marcado' : `os ${lacunas} trechos marcados`} com […] para poder enviar.`
-    : palavras < MINIMO
-      ? 'Escreva um pouco mais para poder enviar.'
+    : faltamCar > 0
+      ? `Escreva mais ${rotuloContagem(faltamCar, 'caractere', 'caracteres')} para poder enviar.`
       : 'Tudo certo! Dê uma última lida e envie quando quiser.'
 
   const balao: ReactNode =
