@@ -31,7 +31,6 @@ const VARIANTES: Record<string, Variante> = {
   'disciplina-busca': { base: 'disciplina', rot: 'Disciplina · busca com resultados', p: { q: 'Numer' } },
   'disciplina-busca-vazia': { base: 'disciplina', rot: 'Disciplina · busca vazia', p: { q: 'Números Interpolairis' } },
   'disciplina-geografia': { base: 'disciplina', rot: 'Disciplina · Geografia 6º ano', p: { disc: 'geografia', abertas: 'todas' } },
-  'disciplina-em-breve': { base: 'disciplina', rot: 'Disciplina · ano em breve (História 8º)', p: { disc: 'historia', ano: 8 } },
   assunto: { base: 'assunto', rot: 'Assunto · Sistemas de numeração decimal' },
   'assunto-progresso': {
     base: 'assunto',
@@ -41,7 +40,6 @@ const VARIANTES: Record<string, Variante> = {
       decimais(6, true)(m)
     },
   },
-  'assunto-em-breve': { base: 'assunto', rot: 'Assunto · em breve (Frações)', p: { assunto: 'fracoes' } },
   topico: { base: 'topico', rot: 'Tópico · progresso 0 (Comece agora!)' },
   'topico-parcial': { base: 'topico', rot: 'Tópico · progresso parcial', semente: decimais(1) },
   'topico-resumo-feito': { base: 'topico', rot: 'Tópico · resumo concluído (6/7)', semente: decimais(6) },
