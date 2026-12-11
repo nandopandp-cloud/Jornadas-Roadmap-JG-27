@@ -54,6 +54,8 @@ Navegável completo da nova plataforma do estudante (Exploradores, Ensino Fundam
 
 ## Decisões
 
+- **Biblioteca com conteúdo genérico:** todo assunto sem conteúdo escrito recebe tópicos de demonstração (`modulos/biblioteca/generico.ts`): resumo de 6 seções + treino de 5 questões (múltipla, V/F, ordenar, relacione, classificar). 7º–9º anos criados nas disciplinas que só tinham o 6º. Total: 137 assuntos, 497 tópicos. Não existe mais estado "Em breve".
+
 - **OCR na Redação:** fotos e PDF são lidos de verdade (tesseract.js em português + pdfjs-dist; PDF escaneado vira imagem e passa pelo OCR). Se falhar, mostra a transcrição de exemplo com selo.
 
 - **Sidebar (desktop):** o ☰ expande/recolhe a própria sidebar (84 px só ícones com dica ↔ 260 px com logo, rótulos e as legendas Destaques / Sua trilha), empurrando o conteúdo. Tablet e celular usam a gaveta.
