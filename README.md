@@ -10,7 +10,7 @@ Navegável completo da nova plataforma do estudante (Exploradores, Ensino Fundam
 
 ## Como navegar
 
-- `#/p/squad` abre o login. O botão **PREENCHER**, na dica do protótipo, completa e-mail e senha (`franciscleudo@jovensgenios.com` / `Genio@2026`).
+- `#/p/squad` é o **primeiro acesso**: login → onboarding com a escolha da nação → Home (com o convite para a Base da Nação). `?screen=entrada-retorno` simula quem já tem nação (login → Home). O botão **PREENCHER**, na dica do protótipo, completa e-mail e senha.
 - `#/p/squad?screen=<módulo>` abre um módulo já logado; `#/p/squad?screen=<módulo>.<tela>` abre uma tela ou estado específico, com dados coerentes.
 - Atalhos especiais: `entrada` (login), `primeiro-acesso` (onboarding), `olimpiadas-ligadas` (evento ligado).
 - **Chave "Protótipo"** (canto inferior esquerdo; no celular, aba na borda esquerda):
@@ -54,6 +54,13 @@ Navegável completo da nova plataforma do estudante (Exploradores, Ensino Fundam
 
 ## Decisões
 
+- **Sidebar (desktop):** o ☰ expande/recolhe a própria sidebar (84 px só ícones com dica ↔ 260 px com logo, rótulos e as legendas Destaques / Sua trilha), empurrando o conteúdo. Tablet e celular usam a gaveta.
+- **Captura real:** tudo que envolve câmera ou microfone usa o que o estudante faz de verdade (APIs nativas do navegador, `nucleo/captura.ts`): ditado da Redação, do Edu, da resposta por voz do Quiz e da T3 de Projetos (Web Speech API, pt-BR); gravação real na questão de fluência, com player; câmera real para fotografar a redação; QR Code da carteirinha lido pela câmera (BarcodeDetector); texto real de arquivos .txt e .docx; anexos de Projetos com nome, tamanho e prévia reais.
+- **Avatar:** editor segue a versão nova do Figma (página "Handoff: Perfil": 4 abas Personagem, Pets, Efeitos, Fundo); efeitos têm micro animação de entrada e loop na prévia. O avatar do topo mostra o rosto.
+- **Avatar por nação:** editor de avatar, banner, avatar do topo e Lojinha embutida mostram só os itens da nação do estudante (+ neutros). No Figma, Astra e Yugen só têm explorador padrão, plataforma e fundos; os demais itens são Natuur. Atalhos `perfil.avatar-astra|yugen|natuur`, `lojinha.avatares-astra|yugen|natuur`.
+- **Sidebar:** Lojinha no grupo Destaques.
+- **Planetas:** clicar num planeta leva direto à trilha; cabeçalho da trilha refeito pelo frame "Planetas | Nível - Trilha Início".
+
 - **Uma conta só:** Franciscleudo, 6º ano A da Escola Edebê, nação Natuur, 245.800 pts (para casar com os preços da Lojinha), ofensiva de 12 dias.
 - **Olimpíadas = modo evento:** com o evento ligado, a sidebar mostra só Página inicial e Classificação, o topo só o usuário, e qualquer navegação para outro módulo volta à Arena com o aviso "Durante as Olimpíadas, só a Arena está aberta". Os pontos da Arena não entram nos pontos gerais.
 - **Lojinha integrada:** a pílula de pontos do topo abre a Lojinha; resgates descontam dos pontos da Squad e os itens aparecem no editor de avatar.
@@ -77,6 +84,10 @@ Navegável completo da nova plataforma do estudante (Exploradores, Ensino Fundam
 - Artes em `public/squad/<módulo>/` (webp/svg).
 
 ## Pendências
+
+- **Leitura automática (OCR) de fotos e PDF da Redação:** precisa de biblioteca (ex.: tesseract.js / pdfjs-dist), ainda não autorizada. Até lá, fotos e PDF mostram a transcrição de exemplo com o selo "Transcrição de exemplo · leitura automática em breve" ao lado da foto real (função isolada em `modulos/redacao/leitura.ts`).
+- Artes faltantes por nação (Figma): personagens além do explorador, pets, efeitos, trajes/pets/cenários da Lojinha e traje de Halloween para Astra e Yugen; banners da Lojinha seguem com arte Natuur.
+- O ditado depende do navegador (Chrome/Edge/Safari; Firefox não tem). A leitura de QR depende do BarcodeDetector (Chrome; nos demais aparece "Simular leitura").
 
 - Pontos da Arena das Olimpíadas × pontos gerais: o spec deixa em aberto (hoje não somam).
 - Artes que faltaram: caixa de presente do resgate das Olimpíadas (emoji), faixa da Home do Desafio, ícone de Ciências da Natureza (hexágono em CSS).
