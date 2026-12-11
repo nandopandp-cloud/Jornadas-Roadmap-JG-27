@@ -390,7 +390,7 @@ export function Editor({ variante, overlay }: { variante?: VarEditor; overlay?: 
         <h1 className="rd-foco__tema">Tema: {ATIVIDADE.tema}</h1>
         <BotoesApoio materiais={!semMateriais} aoMateriais={() => setMateriais(true)} aoOrientacoes={() => setOrientacoes(true)} />
         {e.exemplo && (
-          <span className="rd-selo-exemplo rd-selo-exemplo--centro" title="As fotos e PDFs ainda não são lidos automaticamente. Confira e reescreva com o seu texto.">
+          <span className="rd-selo-exemplo rd-selo-exemplo--centro" title="Não conseguimos ler a sua foto ou PDF agora. Confira e reescreva com o seu texto.">
             {SELO_EXEMPLO}
           </span>
         )}
