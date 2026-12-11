@@ -1,15 +1,17 @@
 // Peças compartilhadas do Projeto: estado por atividade, sementes dos atalhos, gaveta inferior,
 // rodapé, banner das tarefas, hexágono da disciplina, item de arquivo e visualizador.
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft, Eye, FileText, Sprout, X } from 'lucide-react'
-import { useCallback, useEffect, type ReactNode } from 'react'
+import { ArrowLeft, Eye, FileText, Loader2, Sprout, X } from 'lucide-react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { lerTextoArquivo } from '../../nucleo/captura'
 import { useModulo, useSquad } from '../../nucleo/estado'
 import { Arte, Botao, Modal, cx } from '../../nucleo/ui'
 import { ID_PADRAO, MURAL_INICIAL, TAREFAS_GRUPO, TOPICOS, type Msg, type TarefaGrupo } from './dados'
 
 /* ------------------------------------------------------------------ estado */
-export type ArqProj = { id: string; nome: string; bytes: number; ext: string; url?: string; quando?: string }
+/** `real` = arquivo escolhido pelo estudante (url aponta para o conteúdo dele) */
+export type ArqProj = { id: string; nome: string; bytes: number; ext: string; url?: string; quando?: string; real?: boolean }
 export type EstadoProjeto = {
   t1: { passos: boolean[]; feita: boolean }
   t2: { arquivos: ArqProj[]; enviada: boolean; quando?: string }
@@ -186,30 +188,85 @@ export function BotaoVer({ onClick }: { onClick: () => void }) {
 }
 
 /** visualizador simples (imagem enviada ou prévia de documento) */
-export function Visualizar({ arq, onFechar }: { arq: { nome: string; bytes: number; url?: string } | null; onFechar: () => void }) {
+/** miniatura: a própria imagem quando é uma foto real; senão, o ícone do tipo */
+export function Miniatura({ arq }: { arq: { nome: string; ext?: string; url?: string; real?: boolean } }) {
+  const ext = arq.ext ?? extDe(arq.nome)
+  if (arq.real && arq.url && ['png', 'jpg', 'jpeg', 'webp', 'gif'].includes(ext)) return <img className="pj-mini-img" src={arq.url} alt="" />
+  return <TipoArq ext={ext} />
+}
+
+type ArqVer = { nome: string; bytes: number; url?: string; real?: boolean }
+
+/** texto real de .txt/.docx enviados pelo estudante */
+function TextoReal({ arq }: { arq: ArqVer }) {
+  const [txt, setTxt] = useState<string | null | undefined>(undefined)
+  useEffect(() => {
+    let vivo = true
+    if (!arq.url) return
+    fetch(arq.url)
+      .then((r) => r.blob())
+      .then((b) => lerTextoArquivo(new File([b], arq.nome)))
+      .then((t) => vivo && setTxt(t))
+      .catch(() => vivo && setTxt(null))
+    return () => {
+      vivo = false
+    }
+  }, [arq.url, arq.nome])
+  if (txt === undefined)
+    return (
+      <div className="pj-visu__aviso">
+        <Loader2 className="pj-gira" /> Abrindo o arquivo…
+      </div>
+    )
+  if (!txt) return <SemPrevia arq={arq} />
+  return <div className="pj-visu__texto">{txt}</div>
+}
+function SemPrevia({ arq }: { arq: ArqVer }) {
+  return (
+    <div className="pj-visu__aviso">
+      <FileText />
+      <p>Não dá para mostrar a prévia deste arquivo aqui, mas ele está guardado do jeitinho que você enviou.</p>
+      {arq.url && (
+        <a className="sq-bt sq-bt--p" href={arq.url} download={arq.nome}>
+          Baixar arquivo
+        </a>
+      )}
+    </div>
+  )
+}
+
+export function Visualizar({ arq, onFechar }: { arq: ArqVer | null; onFechar: () => void }) {
   const ext = arq ? extDe(arq.nome) : ''
-  const img = ['png', 'jpg', 'jpeg'].includes(ext)
+  const img = ['png', 'jpg', 'jpeg', 'webp', 'gif'].includes(ext)
+  const real = !!(arq?.real && arq.url)
+  let corpo: ReactNode = null
+  if (arq) {
+    if (img)
+      corpo = <div className="pj-visu__img">{arq.url ? <img src={arq.url} alt={arq.nome} /> : <Arte n="projetos/banner-tarefa1-instrucoes" alt={arq.nome} />}</div>
+    else if (real && ext === 'pdf') corpo = <iframe className="pj-visu__pdf" src={arq.url} title={arq.nome} />
+    else if (real && (ext === 'docx' || ext === 'txt')) corpo = <TextoReal arq={arq} />
+    else if (real) corpo = <SemPrevia arq={arq} />
+    else
+      // arquivos de exemplo dos colegas (protótipo)
+      corpo = (
+        <div className="pj-visu__doc">
+          <h3>Plano da horta sustentável</h3>
+          {[92, 100, 84, 96, 70, 100, 88, 60, 94, 78].map((w, i) => (
+            <i key={i} style={{ width: `${w}%` }} />
+          ))}
+        </div>
+      )
+  }
   return (
     <Modal aberto={!!arq} onFechar={onFechar} tam="l" rotulo={arq?.nome}>
       {arq && (
         <div className="pj-visu">
           <div className="pj-visu__cab">
-            <TipoArq ext={ext} />
+            <Miniatura arq={arq} />
             <b className="sq-trunc">{arq.nome}</b>
             <span className="pj-mini">{kb(arq.bytes)} · somente leitura</span>
           </div>
-          {img ? (
-            <div className="pj-visu__img">
-              {arq.url ? <img src={arq.url} alt={arq.nome} /> : <Arte n="projetos/banner-tarefa1-instrucoes" alt={arq.nome} />}
-            </div>
-          ) : (
-            <div className="pj-visu__doc">
-              <h3>Plano da horta sustentável</h3>
-              {[92, 100, 84, 96, 70, 100, 88, 60, 94, 78].map((w, i) => (
-                <i key={i} style={{ width: `${w}%` }} />
-              ))}
-            </div>
-          )}
+          {corpo}
         </div>
       )}
     </Modal>

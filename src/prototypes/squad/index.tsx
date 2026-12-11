@@ -35,6 +35,9 @@ function resolver(screen?: string | null): Inicio {
   return { rota: { mod, tela } }
 }
 
+/** erro de carregar um pedaço do app (deploy novo com a aba aberta) */
+const ehVersaoAntiga = (e: Error) => /dynamically imported module|Importing a module script failed|error loading dynamically imported|Failed to fetch/i.test(e.message)
+
 class Protecao extends Component<{ children: ReactNode; chave: string }, { erro: Error | null }> {
   state = { erro: null as Error | null }
   static getDerivedStateFromError(erro: Error) {
@@ -43,13 +46,33 @@ class Protecao extends Component<{ children: ReactNode; chave: string }, { erro:
   componentDidUpdate(p: { chave: string }) {
     if (p.chave !== this.props.chave && this.state.erro) this.setState({ erro: null })
   }
+  componentDidCatch(erro: Error) {
+    // nova versão publicada com a página aberta: os arquivos antigos saem do ar → recarrega uma vez sozinho
+    if (ehVersaoAntiga(erro)) {
+      const ult = Number(sessionStorage.getItem('sq-recarga') ?? 0)
+      if (Date.now() - ult > 15000) {
+        sessionStorage.setItem('sq-recarga', String(Date.now()))
+        window.location.reload()
+      }
+    }
+  }
   render() {
+    if (this.state.erro && ehVersaoAntiga(this.state.erro))
+      return (
+        <div className="sq-pagina">
+          <div className="sq-card">
+            <Vazio titulo="Temos uma versão nova da Squad!" texto="Recarregue para continuar de onde parou.">
+              <Botao onClick={() => window.location.reload()}>Recarregar</Botao>
+            </Vazio>
+          </div>
+        </div>
+      )
     if (this.state.erro)
       return (
         <div className="sq-pagina">
           <div className="sq-card">
             <Vazio titulo="Ops! Algo deu errado nesta tela." texto={String(this.state.erro.message)}>
-              <Botao onClick={() => (window.location.hash = window.location.hash)}>Recarregar</Botao>
+              <Botao onClick={() => window.location.reload()}>Recarregar</Botao>
             </Vazio>
           </div>
         </div>

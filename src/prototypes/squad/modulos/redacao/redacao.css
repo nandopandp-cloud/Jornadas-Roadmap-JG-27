@@ -1958,7 +1958,7 @@
   font-size: 15px;
 }
 
-/* câmera simulada */
+/* câmera real */
 .rd-camera {
   display: grid;
   gap: 12px;
@@ -1970,10 +1970,55 @@
   overflow: hidden;
   aspect-ratio: 4 / 3;
 }
-.rd-camera__visor img {
+.rd-camera__visor img,
+.rd-camera__visor video {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  display: block;
+}
+.rd-camera__espelho {
+  transform: scaleX(-1);
+}
+.rd-camera__abrindo {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #fff;
+  font-weight: 700;
+}
+.rd-camera__abrindo svg {
+  width: 20px;
+  height: 20px;
+}
+.rd-camera__virar {
+  position: absolute !important;
+  top: 12px;
+  right: 12px;
+  background: rgba(0, 0, 0, 0.55) !important;
+  color: #fff !important;
+}
+.rd-camera__conta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.rd-camera__conta img {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+.rd-visor__cab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
 }
 .rd-camera__quadro {
   position: absolute;
@@ -2282,4 +2327,43 @@
     font-size: 34px;
     height: 50px;
   }
+}
+
+/* ditado real: trecho ouvido ao vivo */
+.rd-balao__ao-vivo {
+  grid-column: 2;
+  color: #fff !important;
+  font-style: italic;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* selo: transcrição de exemplo (foto/PDF ainda sem leitura automática) */
+.rd-selo-exemplo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--linha-2);
+  color: var(--suave);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  width: fit-content;
+  max-width: 100%;
+}
+.rd-selo-exemplo::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f0a030;
+  flex: none;
+}
+.rd-selo-exemplo--centro {
+  justify-self: center;
+  align-self: center;
 }

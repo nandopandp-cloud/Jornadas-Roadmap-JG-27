@@ -36,11 +36,9 @@ export const ATALHOS_FIXOS = [
 export const AVISO_IA = 'O Edubot pode cometer erros. Considere verificar informações importantes.'
 export const LIMITE = 500
 
-/** falas simuladas do microfone (ditado) */
+/** pergunta de exemplo das conversas de demonstração */
 export const FALA_PAGINA =
   'Edu, me ajuda com a tarefa de matemática? A professora passou umas contas de divisão com vírgula e eu não tô conseguindo entender como faz. Você pode me explicar bem devagar, com um exemplo fácil? E depois me dá uns exercícios parecidos pra eu treinar sozinho, por favor?'
-export const FALA_QUESTAO = 'Qual a quantidade de lixo queimada hoje no Brasil'
-export const FALAS_EXTRA = ['Edu, quantos pontos eu tenho e o que falta pra subir de elo?', 'Me explica o que é um ecossistema com um exemplo fácil', 'O que eu tenho pra fazer hoje?']
 
 const m = (id: string, de: Msg['de'], texto: string, extra: Partial<Msg> = {}): Msg =>
   de === 'edu' ? { id, de, texto: '', versoes: [texto], v: 0, ...extra } : { id, de, texto, ...extra }

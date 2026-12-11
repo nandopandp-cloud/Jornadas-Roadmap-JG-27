@@ -1,12 +1,12 @@
 // Planetas · trilha do planeta: banner (planeta 3D), paradas por nível com caminho animado, modais de missão,
 // Batalha VS com etapas, recompensas, fim de nível/planeta e (cronograma) liberação por data.
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, ArrowUpDown, CalendarDays, Check, Clock3, Lock, MapPin, Minus } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpDown, CalendarDays, Check, Clock3, Lock, Minus, Anchor } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Quiz, type Questao } from '../../quiz'
 import { useSquad } from '../../nucleo/estado'
 import { arte, Botao, Confete, cx, useConfete } from '../../nucleo/ui'
-import { Brilhos, FaixaArte, ModalPl, Planeta3D, reduzMovimento } from './comum'
+import { Brilhos, FaixaArte, ModalPl } from './comum'
 import { ESCOLA, ETAPAS, GALAXIA, TIPOS, dataBR, niveisDe, nomeCorrido, questoesDe, rotuloParada, somarDias, HOJE, type Nivel, type Parada, type PlanetaCat } from './dados'
 import { progDe, statusParada, usePlanetas, vsAguardando, type PassoVs, type Prog, type StatusParada } from './estado'
 import { Trocar } from './Lista'
@@ -45,19 +45,15 @@ function anterior(ns: Nivel[], ni: number, i: number, pr: Prog) {
   return `Conclua a ${rotuloParada(ns[ni], k).toLowerCase()} para desbloquear.`
 }
 
-const ultimaChegada = { id: '' }
-
 export function Trilha({
   p,
   mod,
-  chegada,
   cenario,
   aoVoltar,
   aoAbrirPlaneta,
 }: {
   p: PlanetaCat
   mod: 'planetas' | 'cronograma'
-  chegada?: boolean
   cenario?: Cenario
   aoVoltar: () => void
   aoAbrirPlaneta: (p: PlanetaCat) => void
@@ -75,7 +71,6 @@ export function Trilha({
   const [quiz, setQuiz] = useState<QuizAtivo | null>(null)
   const [confete, soltar] = useConfete(3400)
   const [nivelVisto, setNivelVisto] = useState<number | null>(null)
-  const [mostrarChegada, setMostrarChegada] = useState(() => !!chegada && ultimaChegada.id !== p.id && !reduzMovimento() && !e.pendente)
 
   // semeia o cenário do atalho (uma vez)
   useLayoutEffect(() => {
@@ -89,13 +84,6 @@ export function Trilha({
     if (cenario.quiz) comecar(cenario.quiz.ni, cenario.quiz.i, true)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-
-  useEffect(() => {
-    if (!mostrarChegada) return
-    ultimaChegada.id = p.id
-    const t = window.setTimeout(() => setMostrarChegada(false), 1500)
-    return () => window.clearTimeout(t)
-  }, [mostrarChegada, p.id])
 
   // voltou de outro módulo (narrativa, lição, atividade da escola): a missão conta como concluída
   const conferiuRetorno = useRef(false)
@@ -213,6 +201,7 @@ export function Trilha({
   const faixa = useRef<HTMLDivElement>(null)
   const colRefs = useRef<(HTMLDivElement | null)[]>([])
   const [preench, setPreench] = useState(0)
+  const [inicioLinha, setInicioLinha] = useState(0)
   const [pontas, setPontas] = useState({ ini: true, fim: false })
   const primeira = useRef(true)
 
@@ -225,12 +214,17 @@ export function Trilha({
     const el = faixa.current
     const c = colRefs.current[k]
     if (!el || !c) return
+    // como no Figma: se a coluna atual já está inteira à vista, a trilha fica onde está (início)
+    const visivel = c.offsetLeft - el.scrollLeft >= 0 && c.offsetLeft + c.offsetWidth - el.scrollLeft <= el.clientWidth - 76
+    if (visivel) return
     el.scrollTo({ left: c.offsetLeft - (el.clientWidth - c.offsetWidth) / 2, behavior: suave ? 'smooth' : 'auto' })
   }, [])
 
   useLayoutEffect(() => {
     const c = colRefs.current[Math.max(0, colAtual)]
     if (c) setPreench(c.offsetLeft + c.offsetWidth / 2)
+    const c0 = colRefs.current[0]
+    if (c0) setInicioLinha(c0.offsetLeft + c0.offsetWidth / 2)
     centrar(Math.max(0, colAtual), !primeira.current)
     primeira.current = false
     const t = window.setTimeout(medir, 500)
@@ -241,6 +235,8 @@ export function Trilha({
     const f = () => {
       const c = colRefs.current[Math.max(0, colAtual)]
       if (c) setPreench(c.offsetLeft + c.offsetWidth / 2)
+      const c0 = colRefs.current[0]
+      if (c0) setInicioLinha(c0.offsetLeft + c0.offsetWidth / 2)
       medir()
     }
     window.addEventListener('resize', f)
@@ -294,19 +290,6 @@ export function Trilha({
 
   return (
     <div className="sq-pagina pl-pagina pl-trilha" style={tema}>
-      <AnimatePresence>
-        {mostrarChegada && (
-          <motion.div className="pl-chegada" style={{ backgroundImage: `url(${arte(g.fundo)})` }} initial={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.45 } }}>
-            <motion.img src={arte(p.poster)} alt="" initial={{ scale: 0.35, y: 40, opacity: 0 }} animate={{ scale: [0.35, 1, 2.6], y: [40, 0, 0], opacity: [0, 1, 0.9] }} transition={{ duration: 1.45, times: [0, 0.45, 1], ease: 'easeInOut' }} />
-            <motion.span className="pl-chegada__nuvem pl-chegada__nuvem--a" initial={{ x: 0 }} animate={{ x: '-60%' }} transition={{ duration: 1.4, ease: 'easeIn' }} />
-            <motion.span className="pl-chegada__nuvem pl-chegada__nuvem--b" initial={{ x: 0 }} animate={{ x: '60%' }} transition={{ duration: 1.4, ease: 'easeIn' }} />
-            <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: [0, 1, 1, 0], y: 0 }} transition={{ duration: 1.4, times: [0, 0.2, 0.7, 1] }}>
-              Chegando ao {p.nome}…
-            </motion.p>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       <div className="pl-trilha__topo">
         <button type="button" className="pl-voltar" onClick={aoVoltar}>
           <ArrowLeft /> Voltar
@@ -342,19 +325,19 @@ export function Trilha({
       </div>
 
       {/* banner */}
-      <motion.section className="pl-banner" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
-        <div className="pl-banner__ceu" style={{ backgroundImage: `url(${arte(g.fundo)})` }} />
-        <div className="pl-banner__planeta">
-          <Planeta3D p={p} tamanho="var(--tam-banner)" />
-        </div>
+      <motion.section className="pl-banner" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}>
+        <div className="pl-banner__ceu" style={{ backgroundImage: `url(${arte(g.fundoHome)})` }} />
+        <img className="pl-banner__planeta" src={arte(p.arte)} alt="" draggable={false} />
         <div className="pl-banner__faixa">
           <AnimatePresence mode="wait">
             <motion.div key={nb} className="pl-banner__nivel" initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 12 }}>
               <img src={arte(ns[nb].tile)} alt="" />
-              <div>
-                <small>
-                  {p.nome} <i>•</i> Nível {nb + 1}
-                </small>
+              <div className="pl-banner__textos">
+                <p className="pl-banner__linha">
+                  <span>{p.nome}</span>
+                  <i aria-hidden="true" />
+                  <span>Nível {nb + 1}</span>
+                </p>
                 <h1>{ns[nb].nome}</h1>
               </div>
             </motion.div>
@@ -362,7 +345,7 @@ export function Trilha({
           <div className="pl-banner__etapas">
             <span>Etapas do Nível</span>
             <div className="pl-banner__barra" role="progressbar" aria-valuenow={feitasNivel} aria-valuemin={0} aria-valuemax={ns[nb].paradas.length}>
-              <i style={{ width: `${Math.max(3, (feitasNivel / ns[nb].paradas.length) * 100)}%` }} />
+              <i style={{ width: `${Math.max(feitasNivel ? 10 : 3, (feitasNivel / ns[nb].paradas.length) * 100)}%` }} />
               <b>
                 {feitasNivel} / {ns[nb].paradas.length}
               </b>
@@ -375,7 +358,7 @@ export function Trilha({
       <section className="pl-painel" aria-label={`Trilha do ${p.nome}`}>
         <Brilhos />
         <div
-          className="pl-faixa-trilha"
+          className={cx('pl-faixa-trilha', pontas.ini && 'pl-faixa-trilha--ini')}
           ref={faixa}
           onScroll={() => {
             medir()
@@ -424,14 +407,14 @@ export function Trilha({
                       animate={{ scale: k === colAtual ? [1, 1.18, 1] : 1 }}
                       transition={{ duration: 0.6, delay: 0.5 }}
                     >
-                      {c.k === 'marco' ? <MapPin /> : c.i + 1}
+                      {c.k === 'marco' ? <Anchor /> : c.i + 1}
                     </motion.span>
                   </div>
                 )
               })}
             </div>
-            <div className="pl-linha" aria-hidden>
-              <i style={{ width: concluido ? '100%' : preench }} />
+            <div className="pl-linha" aria-hidden style={{ left: inicioLinha }}>
+              <i style={{ width: concluido ? '100%' : Math.max(0, preench - inicioLinha) }} />
             </div>
           </div>
         </div>

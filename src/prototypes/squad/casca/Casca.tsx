@@ -13,7 +13,9 @@ const VigiaOfensiva = lazy(() => import('../modulos/ofensiva').then((m) => ({ de
 const PainelEdu = lazy(() => import('../modulos/edu').then((m) => ({ default: (m as unknown as { PainelEdu: React.ComponentType }).PainelEdu ?? m.default })))
 
 /** itens da barra lateral curta (ordem do Figma da Home) */
-const LATERAL: (string | '-')[] = ['home', '-', 'escolas', 'biblioteca', 'liga', '-', 'treinos', 'batalhas', 'narrativas', 'planetas']
+const LATERAL: (string | '-')[] = ['home', '-', 'escolas', 'biblioteca', 'liga', 'lojinha', '-', 'treinos', 'batalhas', 'narrativas', 'planetas']
+/** posição do 2º separador: o item pós-evento das Olimpíadas entra no fim de Destaques */
+const FIM_DESTAQUES = LATERAL.indexOf('-', 1)
 const IC_LATERAL: Record<string, string> = {
   home: 'comum/sidebar/home.svg',
   escolas: 'comum/sidebar/escolas.svg',
@@ -23,6 +25,7 @@ const IC_LATERAL: Record<string, string> = {
   batalhas: 'comum/sidebar/batalhas.svg',
   narrativas: 'comum/sidebar/narrativas.svg',
   planetas: 'comum/sidebar/planetas.svg',
+  lojinha: './loja/lojinha.webp',
 }
 /** ícone de um módulo: o da sidebar quando houver, senão o do registro */
 export const icModulo = (id: string) => IC_LATERAL[id] ?? MODULO[id]?.icone ?? '3d/sparkles'
@@ -41,6 +44,7 @@ const ROT_LATERAL: Record<string, string> = {
   batalhas: 'Batalhas',
   narrativas: 'Narrativas',
   planetas: 'Planetas',
+  lojinha: 'Lojinha',
 }
 /** legendas dos grupos, na ordem dos separadores de LATERAL */
 const CAP_LATERAL = ['Destaques', 'Sua trilha']
@@ -136,7 +140,7 @@ export function Casca({ children }: { children: ReactNode }) {
         ) : (
           (() => {
             let sep = 0
-            return LATERAL.flatMap((id, i) => (c.olimpiadas.encerrou && i === 5 ? ['olimpiadas', id] : [id])).map((id, i) =>
+            return LATERAL.flatMap((id, i) => (c.olimpiadas.encerrou && i === FIM_DESTAQUES ? ['olimpiadas', id] : [id])).map((id, i) =>
               id === '-' ? (
                 aberta ? (
                   <div key={i} className="sq-lateral__cap">
@@ -210,7 +214,9 @@ export function Casca({ children }: { children: ReactNode }) {
         )}
         <button type="button" className="sq-usuario" onClick={() => abrirPainel(painel === 'usuario' ? null : 'usuario')} aria-label="Menu do usuário" aria-expanded={painel === 'usuario'}>
           <span className="sq-usuario__nome">{c.usuario.nome}</span>
-          <img className="sq-avatar" src={arte(c.usuario.avatar)} alt="" />
+          <span className="sq-avatar">
+            <img src={arte(c.usuario.avatar)} alt="" />
+          </span>
           <ChevronDown size={20} />
         </button>
       </header>
@@ -471,7 +477,9 @@ function PopUsuario({ onSair }: { onSair: () => void }) {
   return (
     <Pop largura={300} direita={12}>
       <div style={{ display: 'flex', gap: 12, alignItems: 'center', padding: 16, borderBottom: '1px solid var(--linha-2)' }}>
-        <img className="sq-avatar" style={{ width: 56, height: 56 }} src={arte(c.usuario.avatar)} alt="" />
+        <span className="sq-avatar" style={{ width: 56, height: 56 }}>
+          <img src={arte(c.usuario.avatar)} alt="" />
+        </span>
         <div style={{ minWidth: 0 }}>
           <b className="sq-trunc" style={{ display: 'block', color: 'var(--tinta)' }}>
             {c.usuario.nomeCompleto}

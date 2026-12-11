@@ -1,4 +1,4 @@
-// Login Simplificado (página 16109:48343): escolha do método, QR Code da carteirinha (câmera simulada),
+// Login Simplificado (página 16109:48343): escolha do método, QR Code da carteirinha (câmera real + leitor de QR),
 // código de 6 ícones com tentativas e pausa, validação (entrando, boas-vindas, acesso pausado, sem conexão).
 import { AnimatePresence, motion } from 'framer-motion'
 import {
@@ -23,6 +23,7 @@ import {
   WifiOff,
 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { midiaSuportada, qrSuportado, useCamera, useLeitorQr } from '../../nucleo/captura'
 import { useSquad } from '../../nucleo/estado'
 import { Botao, Modal, arte, cx, mmss, useRelogio } from '../../nucleo/ui'
 import { AvatarNacao, BotaoOutroJeito, Carteirinha, Dica, Layout, Link, Logo, Opcao, Ou, PainelAjuda, Slot, Titulo, useConcluir, useLogin } from './comum'
@@ -74,14 +75,23 @@ export function TelaQrCamera() {
   const { tela } = useSquad()
   const [m, setM] = useLogin()
   const [ligando, setLigando] = useState(false)
-  const ligar = () => {
+  // pede a permissão de verdade aqui (o aviso do navegador aparece nesta tela); o vídeo abre no leitor
+  const ligar = async () => {
     setLigando(true)
-    window.setTimeout(() => {
-      if (m.cenarioQr === 'camera') {
-        setM((v) => void (v.cenarioQr = 'ok'))
-        tela('qr-camera-nao-ligou')
-      } else tela('qr-leitor')
-    }, 700)
+    if (m.cenarioQr === 'camera') {
+      // cenário de protótipo escolhido no painel de dicas
+      setM((v) => void (v.cenarioQr = 'ok'))
+      window.setTimeout(() => tela('qr-camera-nao-ligou'), 700)
+      return
+    }
+    if (!midiaSuportada()) return tela('qr-camera-nao-ligou')
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: cameraIdeal() } }, audio: false })
+      s.getTracks().forEach((t) => t.stop())
+      tela('qr-leitor')
+    } catch {
+      tela('qr-camera-nao-ligou')
+    }
   }
   return (
     <>
@@ -144,7 +154,7 @@ export function TelaQrProblema({ tipo }: { tipo: 'camera' | 'qr' }) {
   )
 }
 
-/* ------------------------------------------------------------------ leitor de QR (câmera simulada) */
+/* ------------------------------------------------------------------ leitor de QR (câmera real) */
 export type FaseLeitor = 'procurando' | 'encontrado' | 'lido' | 'nao-reconhecido'
 
 const PILULA: Record<FaseLeitor, string> = {
@@ -154,15 +164,47 @@ const PILULA: Record<FaseLeitor, string> = {
   'nao-reconhecido': 'Não reconheci esse QR Code. Tente de novo.',
 }
 
+/** câmera frontal no notebook; traseira no celular/tablet */
+const cameraIdeal = (): 'user' | 'environment' =>
+  typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches ? 'environment' : 'user'
+
 export function TelaLeitor({ inicial = 'procurando' }: { inicial?: FaseLeitor }) {
   const { tela } = useSquad()
   const [m, setM] = useLogin()
   const [fase, setFase] = useState<FaseLeitor>(inicial)
   const [preso, setPreso] = useState(inicial !== 'procurando') // atalho: segura o estado um pouco mais
+  // leitura simulada só nos atalhos de tela ou pelo link "Simular leitura" (sem BarcodeDetector)
+  const [simulado, setSimulado] = useState(inicial !== 'procurando')
+  const [frente] = useState(() => cameraIdeal() === 'user')
+  const cam = useCamera(true, frente)
+  const fundo = useRef<HTMLVideoElement>(null)
+  const [lido, setLido] = useState<string | null>(null)
+  const temQr = qrSuportado()
+
+  // a câmera não abriu (sem permissão, sem dispositivo, sem suporte) → tela de problema
+  useEffect(() => {
+    if (cam.erro) tela('qr-camera-nao-ligou')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cam.erro])
+
+  // o fundo desfocado mostra o mesmo vídeo ao vivo
+  useEffect(() => {
+    const v = cam.videoRef.current
+    if (cam.pronta && v && fundo.current) {
+      fundo.current.srcObject = v.srcObject
+      fundo.current.play().catch(() => {})
+    }
+  }, [cam.pronta, cam.videoRef])
+
+  // leitura real: qualquer QR Code lido conclui a entrada
+  useLeitorQr(cam.videoRef, cam.pronta && !simulado && fase === 'procurando', (valor) => {
+    setLido(valor)
+    setFase('lido')
+  })
 
   useEffect(() => {
     let t = 0
-    if (fase === 'procurando') t = window.setTimeout(() => setFase('encontrado'), 1500)
+    if (fase === 'procurando' && simulado) t = window.setTimeout(() => setFase('encontrado'), 1500)
     if (fase === 'encontrado')
       t = window.setTimeout(
         () => {
@@ -177,24 +219,26 @@ export function TelaLeitor({ inicial = 'procurando' }: { inicial?: FaseLeitor })
     if (fase === 'lido') t = window.setTimeout(() => tela('entrando', { via: 'qr' }), preso ? 4000 : 1100)
     return () => window.clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fase])
+  }, [fase, simulado])
 
+  const pilula = fase === 'procurando' && !cam.pronta ? 'Ligando a câmera…' : PILULA[fase]
   return (
-    <div className="lg-leitor">
-      <img className="lg-leitor__feed" src={arte('login/ilustracao-sala-espacial')} alt="" draggable={false} />
+    <div className={cx('lg-leitor', cam.lado === 'user' && 'lg-leitor--espelho')}>
+      <video ref={fundo} className="lg-leitor__feed" autoPlay playsInline muted aria-hidden />
       <button type="button" className="lg-voltar" onClick={() => tela('qr-camera')}>
         <ArrowLeft /> Voltar
       </button>
       <div className="lg-leitor__meio">
         <h1>Mostre sua carteirinha</h1>
         <p>Deixe o QR Code dentro do quadrado.</p>
-        <div className={cx('lg-mira', `lg-mira--${fase}`)} aria-hidden>
+        <div className={cx('lg-mira', `lg-mira--${fase}`)}>
+          <video ref={cam.videoRef} className={cx('lg-mira__video', cam.pronta && 'lg-mira__video--on')} autoPlay playsInline muted aria-label="Imagem da câmera" />
           <i className="lg-mira__c lg-mira__c--1" />
           <i className="lg-mira__c lg-mira__c--2" />
           <i className="lg-mira__c lg-mira__c--3" />
           <i className="lg-mira__c lg-mira__c--4" />
           <AnimatePresence>
-            {fase !== 'procurando' && (
+            {simulado && fase !== 'procurando' && (
               <motion.img
                 key="qr"
                 className="lg-mira__qr"
@@ -207,7 +251,7 @@ export function TelaLeitor({ inicial = 'procurando' }: { inicial?: FaseLeitor })
               />
             )}
           </AnimatePresence>
-          {fase === 'procurando' && <span className="lg-mira__linha" />}
+          {fase === 'procurando' && cam.pronta && <span className="lg-mira__linha" />}
           <span className="lg-mira__veu" />
           {fase === 'lido' && (
             <motion.span className="lg-mira__ic lg-mira__ic--ok" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', damping: 12 }}>
@@ -220,8 +264,8 @@ export function TelaLeitor({ inicial = 'procurando' }: { inicial?: FaseLeitor })
             </motion.span>
           )}
         </div>
-        <motion.span key={fase} className={cx('lg-pilula', `lg-pilula--${fase}`)} role="status" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
-          {PILULA[fase]}
+        <motion.span key={pilula} className={cx('lg-pilula', `lg-pilula--${fase}`)} role="status" title={lido ?? undefined} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
+          {pilula}
         </motion.span>
         {fase === 'nao-reconhecido' && (
           <Botao
@@ -230,11 +274,20 @@ export function TelaLeitor({ inicial = 'procurando' }: { inicial?: FaseLeitor })
             ic={<RotateCcw />}
             onClick={() => {
               setPreso(false)
+              setSimulado(false)
               setFase('procurando')
             }}
           >
             Tentar de novo
           </Botao>
+        )}
+        {!temQr && fase === 'procurando' && !simulado && (
+          <p className="lg-leitor__sem-qr" role="note">
+            Leitura de QR indisponível neste navegador.{' '}
+            <button type="button" onClick={() => setSimulado(true)}>
+              Simular leitura
+            </button>
+          </p>
         )}
       </div>
       <div className="lg-leitor__rodape">

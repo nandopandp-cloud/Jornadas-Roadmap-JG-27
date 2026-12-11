@@ -27,7 +27,8 @@ import { ATIVIDADE, CRITERIOS, EXEMPLOS, ID_PADRAO, MATERIAIS, type Formato } fr
 
 /* ------------------------------------------------------------------ estado */
 export type Enviada = { texto: string; quando: string; correcao: Correcao; formato: Formato; revisada: boolean; em: number }
-export type Foto = { id: string; url: string; nome: string; ruim?: boolean }
+/** `real` = foto tirada/escolhida pelo estudante; `texto` = o que a leitura automática conseguiu (null = ainda não lê) */
+export type Foto = { id: string; url: string; nome: string; ruim?: boolean; real?: boolean; texto?: string | null }
 export type EstadoRedacao = {
   rascunho: string
   formato?: Formato
@@ -36,6 +37,8 @@ export type EstadoRedacao = {
   fotos: Foto[]
   /** a leitura das fotos terminou com o estudante fora da tela */
   fotoLida?: boolean
+  /** o rascunho veio de uma transcrição de exemplo (foto/PDF ainda sem leitura automática) */
+  exemplo?: boolean
   permissoes: { mic?: 'ok' | 'negado'; camera?: 'ok' | 'negado' }
 }
 type Mod = { atual?: string; porId: Record<string, EstadoRedacao> }
@@ -553,6 +556,7 @@ export function useEnviar() {
     mudar((v) => {
       v.enviada = { texto, quando: hoje(), correcao, formato: e.formato ?? 'zero', revisada: false, em: Date.now() }
       v.rascunho = ''
+      v.exemplo = false
       v.salvoEm = undefined
       v.fotos = []
     })

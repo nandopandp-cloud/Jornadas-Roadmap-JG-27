@@ -2121,3 +2121,83 @@
   --t: #fff;
   opacity: 0.4;
 }
+
+/* --- captura real: ondas pelo volume do microfone, tempo, player da gravação --- */
+.qz-onda--viva i {
+  transition: height 0.08s linear;
+}
+.qz-grav-bloco {
+  display: grid;
+  gap: 8px;
+}
+.qz-grav__tempo {
+  align-self: center;
+  min-width: 52px;
+  text-align: center;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--qz-erro);
+}
+.qz-ouvir-grav {
+  display: grid;
+  gap: 10px;
+  border: 1px solid var(--qz-borda);
+  border-radius: 8px;
+  box-shadow: inset 0 -4px 0 var(--qz-borda);
+  padding: 14px 16px 18px;
+}
+.qz-ouvir-grav__tit {
+  margin: 0;
+  font-weight: 800;
+  font-size: 14px;
+}
+.qz-ouvir-grav__player {
+  width: 100%;
+  height: 40px;
+}
+.qz-ouvir-grav__trans {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.qz-ouvir-grav__trans small {
+  display: block;
+  font-size: 12px;
+  color: #808080;
+  font-weight: 700;
+}
+.qz-ouvir-grav__trans--sem small {
+  font-weight: 400;
+}
+.qz-ouvir-grav__trans--vivo {
+  font-style: italic;
+  color: #555;
+}
+.qz-ouvir-grav__bts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.qz-falar--pri {
+  background: var(--qz-pri);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.18);
+}
+.qz-falar--pri:hover:not(:disabled) {
+  background: var(--qz-pri);
+  filter: brightness(1.06);
+}
+.qz-pe__msg .qz-pe__exemplo {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.8;
+  margin: 2px 0 0;
+}
+@media (max-width: 420px) {
+  .qz-ouvir-grav__bts {
+    grid-template-columns: 1fr;
+  }
+}

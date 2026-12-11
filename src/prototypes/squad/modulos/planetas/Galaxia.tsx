@@ -4,7 +4,6 @@ import { ArrowLeft, ArrowRight, Check, ChevronDown, Globe, Info } from 'lucide-r
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { useSquad } from '../../nucleo/estado'
 import { arte, Botao, cx } from '../../nucleo/ui'
-import { Planeta3D } from './comum'
 import { GALAXIA, GALAXIAS, type GalaxiaId, type PlanetaCat } from './dados'
 import { progDe, usePlanetas } from './estado'
 
@@ -49,7 +48,6 @@ export function Galaxia({
   const [idx, setIdx] = useState(() => inicio(galaxiaInicial, destaque))
   const [menu, setMenu] = useState(!!dropdownAberto)
   const [dica, setDica] = useState(!!dicaAberta)
-  const [parado, setParado] = useState(false)
   const [palco, w] = useLargura<HTMLDivElement>()
   const menuRef = useRef<HTMLDivElement>(null)
 
@@ -58,13 +56,6 @@ export function Galaxia({
   const p = g.planetas[idx]
   const pr = progDe(e, p)
   const feitos = Math.min(pr.nivel, p.niveis)
-
-  // o planeta central vira 3D depois que o carrossel assenta
-  useEffect(() => {
-    setParado(false)
-    const t = window.setTimeout(() => setParado(true), 650)
-    return () => window.clearTimeout(t)
-  }, [idx, gid])
 
   useEffect(() => {
     if (!menu) return
@@ -185,16 +176,11 @@ export function Galaxia({
               initial={false}
               animate={{ x: Math.sign(d) * Math.min(Math.abs(d), 1.6) * dist, y: centro ? 0 : celular ? 40 : 70, scale: centro ? 1 : vis ? 0.74 : 0.4, opacity: vis ? (centro ? 1 : 0.92) : 0, filter: centro ? 'blur(0px)' : 'blur(0.4px)' }}
               transition={{ duration: 0.56, ease: [0.2, 0.7, 0.3, 1] }}
-              onClick={() => (centro ? aoExplorar(q) : ir(k))}
-              aria-label={centro ? `Explorar ${q.nome}` : `Ver ${q.nome}`}
+              onClick={() => aoExplorar(q)}
+              aria-label={`Explorar ${q.nome}`}
               tabIndex={vis ? 0 : -1}
             >
-              <img src={arte(q.arte)} alt="" draggable={false} className={cx(centro && parado && q.tem3d && 'pl-palco__img--sob')} />
-              {centro && parado && q.tem3d && (
-                <motion.span className="pl-palco__3d" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5, delay: 0.3 }} onClick={(ev) => ev.stopPropagation()}>
-                  <Planeta3D p={q} tamanho={tamCentro} />
-                </motion.span>
-              )}
+              <img src={arte(q.arte)} alt="" draggable={false} />
             </motion.button>
           )
         })}

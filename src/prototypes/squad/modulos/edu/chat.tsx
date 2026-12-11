@@ -1,10 +1,11 @@
 // Peças da conversa do Edu, usadas na página cheia e no drawer: texto rico, mensagens, ações
-// (copiar, gostei, não gostei, tentar de novo, ler), campo com microfone simulado e o motor de respostas.
+// (copiar, gostei, não gostei, tentar de novo, ler), campo com ditado por voz real e o motor de respostas.
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, BookOpen, Check, ChevronLeft, ChevronRight, CircleHelp, Copy, FileText, Lightbulb, Mic, RotateCcw, SendHorizontal, Square, ThumbsDown, ThumbsUp, Volume2 } from 'lucide-react'
 import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useSquad } from '../../nucleo/estado'
 import { AreaTexto, Botao, Modal, arte, cx } from '../../nucleo/ui'
+import { MSG_ERRO, useFala as useOuvir } from '../../nucleo/captura'
 import { useFala } from '../../quiz/voz'
 import { responder, type Questao, type Resposta } from './cerebro'
 import { ATALHOS_FIXOS, LIMITE, type Msg } from './dados'
@@ -151,41 +152,83 @@ export function useChat({ msgs, mudar, questao }: { msgs: Msg[]; mudar: (f: (l: 
   return { enviar, parar, tentarDeNovo, pensando, gerando: !!stream, ocupado: pensando || !!stream, parcial, streamId: stream?.id }
 }
 
-/* ------------------------------------------------------------ ditado (microfone simulado) */
+/* ------------------------------------------------------------ ditado (fala real → texto) */
+// Usa o reconhecimento de fala do navegador: o campo mostra ao vivo o que o estudante está
+// falando e, ao parar, fica exatamente o texto falado (editável antes de enviar).
 export type EstadoDitado = 'parado' | 'gravando' | 'transcrevendo'
-export function useDitado(setTexto: (t: string) => void) {
-  const [estado, setEstado] = useState<EstadoDitado>('parado')
-  const t = useRef<number>(0)
-  const palavras = useRef<string[]>([])
-  const k = useRef(0)
+const juntar = (...p: string[]) => p.map((x) => x.trim()).filter(Boolean).join(' ')
+export function useDitado(valor: string, setTexto: (t: string) => void) {
+  const { aviso } = useSquad()
+  const f = useOuvir()
+  const [fase, setFase] = useState<EstadoDitado>('parado')
+  const base = useRef('')
   const setRef = useRef(setTexto)
   setRef.current = setTexto
+  const valorRef = useRef(valor)
+  valorRef.current = valor
+  const ouviu = useRef(false)
+  const vitrine = useRef(false) // aberto por atalho de tela: sem gesto do estudante, erros ficam silenciosos
+  const falhou = useRef(false)
+  const tFim = useRef<number>(0)
 
-  const parar = useCallback(() => {
-    window.clearInterval(t.current)
-    setEstado('transcrevendo')
-    window.setTimeout(() => setEstado('parado'), 900)
-  }, [])
+  // ao vivo: o que já foi reconhecido + o trecho que ainda está sendo ouvido
+  useEffect(() => {
+    if (fase === 'parado') return
+    setRef.current(juntar(base.current, f.texto, f.parcial).slice(0, LIMITE))
+  }, [f.texto, f.parcial, fase])
+
+  // fim da sessão (o estudante parou ou o navegador encerrou): fica só o texto final
+  useEffect(() => {
+    if (f.ouvindo) {
+      ouviu.current = true
+      return
+    }
+    if (!ouviu.current) return
+    ouviu.current = false
+    window.clearTimeout(tFim.current)
+    if (vitrine.current && falhou.current) return
+    setRef.current(juntar(base.current, f.texto).slice(0, LIMITE))
+    setFase('parado')
+  }, [f.ouvindo, f.texto])
+
+  // erros reais viram avisos
+  useEffect(() => {
+    if (!f.erro) return
+    falhou.current = true
+    if (!vitrine.current) {
+      const [titulo, texto] = MSG_ERRO[f.erro]
+      aviso(f.erro === 'sem-fala' ? 'info' : 'aviso', titulo, texto)
+      if (!f.ouvindo) setFase('parado')
+    }
+    f.limparErro()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [f.erro])
+
+  useEffect(() => () => window.clearTimeout(tFim.current), [])
+
   const iniciar = useCallback(
-    (frase: string) => {
-      palavras.current = frase.split(' ')
-      k.current = 0
-      setRef.current('')
-      setEstado('gravando')
-      window.clearInterval(t.current)
-      t.current = window.setInterval(() => {
-        k.current += 1
-        setRef.current(palavras.current.slice(0, k.current).join(' '))
-        if (k.current >= palavras.current.length) {
-          window.clearInterval(t.current)
-          window.setTimeout(() => parar(), 700)
-        }
-      }, 150)
+    (deVitrine = false) => {
+      vitrine.current = deVitrine
+      falhou.current = false
+      base.current = valorRef.current.trim()
+      window.clearTimeout(tFim.current)
+      setFase('gravando')
+      if (!f.iniciar() && !deVitrine) setFase('parado')
     },
-    [parar],
+    [f.iniciar],
   )
-  useEffect(() => () => window.clearInterval(t.current), [])
-  return { estado, iniciar, parar }
+  const parar = useCallback(() => {
+    if (!f.ouvindo) {
+      setRef.current(juntar(base.current, f.texto).slice(0, LIMITE))
+      setFase('parado')
+      return
+    }
+    setFase('transcrevendo')
+    f.parar()
+    // se o navegador demorar a encerrar, libera o campo assim mesmo
+    tFim.current = window.setTimeout(() => setFase('parado'), 4000)
+  }, [f])
+  return { estado: fase, iniciar, parar }
 }
 
 /* ------------------------------------------------------------ campo de mensagem */
@@ -197,7 +240,6 @@ export function Entrada({
   onParar,
   compacto,
   placeholder = 'Pergunte algo para o Edu...',
-  fala,
   ditado,
   autoFoco,
 }: {
@@ -208,7 +250,6 @@ export function Entrada({
   onParar: () => void
   compacto?: boolean
   placeholder?: string
-  fala: string
   ditado: ReturnType<typeof useDitado>
   autoFoco?: boolean
 }) {
@@ -249,7 +290,7 @@ export function Entrada({
     )
   else
     bt = (
-      <button type="button" className="edu-bt edu-dica" data-dica="Falar com o Edu" aria-label="Gravar áudio" onClick={() => ditado.iniciar(fala)}>
+      <button type="button" className="edu-bt edu-dica" data-dica="Falar com o Edu" aria-label="Gravar áudio" onClick={() => ditado.iniciar()}>
         <Mic size={18} />
       </button>
     )

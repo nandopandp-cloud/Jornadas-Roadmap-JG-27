@@ -1,5 +1,6 @@
 // Modo foco da Redação: "Enviar redação pronta" (arquivo) e "Tirar uma foto" (até 10 fotos),
-// com leitura simulada do texto, lacunas para completar, tentativas e erros.
+// com câmera real (getUserMedia), fotos reais do estudante e leitura do texto:
+// .txt/.docx são lidos de verdade; fotos e PDF usam lerTextoImagem (ainda sem OCR → transcrição de exemplo com selo).
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   AlertCircle,
@@ -17,6 +18,7 @@ import {
   Plus,
   RefreshCw,
   RotateCw,
+  SwitchCamera,
   Trash2,
   X,
   ZoomIn,
@@ -24,11 +26,13 @@ import {
 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type DragEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { MSG_ERRO, lerTextoArquivo, useCamera, type ErroCaptura } from '../../nucleo/captura'
 import { useSquad, useTelaCheia } from '../../nucleo/estado'
 import { Arte, Botao, IcBotao, Modal, arte, cx } from '../../nucleo/ui'
 import { contar, rotuloContagem, temLacuna } from './correcao'
 import { BarraFoco, BotaoVoltar, GavetaBaixo, GavetaFormato, ModalArte, ModalEnviar, PainelMateriais, Rodape, useRedacao, type Foto } from './comum'
 import { LEITURA_ARQUIVO, LEITURA_PARCIAL, LEITURAS_FOTO } from './dados'
+import { CONTEUDOS, SELO_EXEMPLO, lerTextoImagem } from './leitura'
 import { ComLacunas, MINIMO } from './telas-escrita'
 
 const MAX_MB = 10
@@ -58,12 +62,13 @@ function Dicas({ itens }: { itens: string[] }) {
 }
 
 /* ================================================================== ARQUIVO */
-type Cenario = 'ok' | 'parcial' | 'nada' | 'erro' | 'falha-upload'
-type Arq = { nome: string; bytes: number; ext: string; cenario: Cenario; falhou?: boolean }
+type Cenario = 'ok' | 'parcial' | 'nada' | 'erro' | 'falha-upload' | 'real'
+/** `texto` = texto real lido do arquivo; `exemplo` = arquivo real ainda sem leitura automática (foto/PDF) */
+type Arq = { nome: string; bytes: number; ext: string; cenario: Cenario; falhou?: boolean; texto?: string; exemplo?: boolean }
 type FaseArq = 'inicial' | 'enviando' | 'falhou' | 'pronto' | 'lendo' | 'erro' | 'outro-jeito' | 'confira'
 export type VarArquivo = 'inicial' | 'enviando' | 'falha' | 'formato' | 'grande' | 'pronto' | 'excluir' | 'lendo' | 'confira' | 'parcial' | 'nada' | 'erro' | 'outro-jeito'
 
-const ACEITOS = ['jpg', 'jpeg', 'png', 'pdf', 'docx']
+const ACEITOS = ['jpg', 'jpeg', 'png', 'pdf', 'docx', 'txt']
 const EXEMPLOS_ARQ: (Arq & { rot: string })[] = [
   { nome: 'minha-redacao.pdf', bytes: 180 * 1024, ext: 'pdf', cenario: 'ok', rot: 'lido inteiro' },
   { nome: 'redacao-escaneada.jpg', bytes: 2.4 * 1024 * 1024, ext: 'jpg', cenario: 'parcial', rot: 'leitura parcial' },
@@ -162,7 +167,7 @@ export function Arquivo({ variante = 'inicial' }: { variante?: VarArquivo }) {
     mudar((v) => {
       v.formato = 'arquivo'
     })
-    if (variante === 'formato') aviso('erro', 'Esse tipo de arquivo de redação não é aceito!', 'Envie em JPG, PNG, PDF ou DOCX.')
+    if (variante === 'formato') aviso('erro', 'Esse tipo de arquivo de redação não é aceito!', 'Envie em JPG, PNG, PDF, DOCX ou TXT.')
     if (variante === 'grande') aviso('erro', 'Esse arquivo é muito grande!', `Escolha um arquivo de até ${MAX_MB}MB.`)
     if (variante === 'falha') aviso('erro', 'Falha ao carregar o arquivo', 'Envie outra imagem ou documento legível e tente novamente.')
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -205,7 +210,10 @@ export function Arquivo({ variante = 'inicial' }: { variante?: VarArquivo }) {
       if (n >= TENTATIVAS) setFase('outro-jeito')
       else f()
     }
-    if (arq.cenario === 'ok' || arq.cenario === 'falha-upload') {
+    if (arq.cenario === 'real') {
+      setTexto(arq.texto ?? '')
+      setFase('confira')
+    } else if (arq.cenario === 'ok' || arq.cenario === 'falha-upload') {
       setTexto(LEITURA_ARQUIVO)
       setFase('confira')
     } else if (arq.cenario === 'parcial') {
@@ -223,15 +231,29 @@ export function Arquivo({ variante = 'inicial' }: { variante?: VarArquivo }) {
   const escolher = (f: File) => {
     const ext = (f.name.split('.').pop() ?? '').toLowerCase()
     if (!ACEITOS.includes(ext)) {
-      aviso('erro', 'Esse tipo de arquivo de redação não é aceito!', 'Envie em JPG, PNG, PDF ou DOCX.')
+      aviso('erro', 'Esse tipo de arquivo de redação não é aceito!', 'Envie em JPG, PNG, PDF, DOCX ou TXT.')
       return
     }
     if (f.size > MAX_MB * 1024 * 1024) {
       aviso('erro', 'Esse arquivo é muito grande!', `Escolha um arquivo de até ${MAX_MB}MB.`)
       return
     }
-    const cenario: Cenario = ext === 'jpg' || ext === 'jpeg' || ext === 'png' ? 'parcial' : f.size < 1024 ? 'nada' : 'ok'
-    comecarEnvio({ nome: f.name, bytes: f.size, ext, cenario })
+    void lerArquivo(f, ext)
+  }
+  /** lê o texto real do arquivo antes de "enviar": .txt/.docx de verdade; foto/PDF por lerTextoImagem */
+  const lerArquivo = async (f: File, ext: string) => {
+    const base = { nome: f.name, bytes: f.size, ext }
+    if (ext === 'txt' || ext === 'docx') {
+      const t = await lerTextoArquivo(f).catch(() => null)
+      if (t === null) comecarEnvio({ ...base, cenario: 'erro' })
+      else if (!t.trim()) comecarEnvio({ ...base, cenario: 'nada' })
+      else comecarEnvio({ ...base, cenario: 'real', texto: t })
+      return
+    }
+    const t = await lerTextoImagem(f).catch(() => null)
+    if (t !== null) comecarEnvio({ ...base, cenario: t.trim() ? 'real' : 'nada', texto: t })
+    // sem leitura automática ainda: transcrição de exemplo, sinalizada com selo
+    else comecarEnvio({ ...base, cenario: ext === 'pdf' ? 'ok' : 'parcial', exemplo: true })
   }
   const comecarEnvio = (a: Arq) => {
     setArq(a)
@@ -259,6 +281,7 @@ export function Arquivo({ variante = 'inicial' }: { variante?: VarArquivo }) {
     mudar((v) => {
       v.rascunho = texto
       v.formato = 'arquivo'
+      v.exemplo = !!arq?.exemplo
     })
     tela('editor')
   }
@@ -283,7 +306,7 @@ export function Arquivo({ variante = 'inicial' }: { variante?: VarArquivo }) {
       <CloudUpload className="rd-upload__ic" />
       <b>{arrastando ? 'Solte o arquivo aqui' : 'Arraste e solte aqui'}</b>
       <span>ou clique para selecionar do seu dispositivo.</span>
-      <small>Formatos: JPG, PNG, PDF, DOCX • até {MAX_MB} MB</small>
+      <small>Formatos: JPG, PNG, PDF, DOCX, TXT • até {MAX_MB} MB</small>
     </div>
   )
 
@@ -310,6 +333,7 @@ export function Arquivo({ variante = 'inicial' }: { variante?: VarArquivo }) {
       <div className="rd-envio rd-envio--largo">
         <h1 className="rd-titulo">Confira o seu texto</h1>
         <p className="rd-suave">Este é o texto que encontramos no arquivo. Leia com calma, pode haver pequenos erros na leitura. Se quiser mudar algo, é só editar.</p>
+        {arq.exemplo && <span className="rd-selo-exemplo rd-selo-exemplo--centro">{SELO_EXEMPLO}</span>}
         <div className="rd-arq-linha">
           <CardArquivo arq={arq} fase="pronto" progresso={100} />
           <Botao v="fantasma" t="p" ic={<RefreshCw />} onClick={recomecar}>
@@ -369,7 +393,7 @@ export function Arquivo({ variante = 'inicial' }: { variante?: VarArquivo }) {
           Depois você poderá conferir tudo antes de enviar.
         </p>
         {area}
-        <input ref={input} type="file" hidden accept=".jpg,.jpeg,.png,.pdf,.docx,image/jpeg,image/png,application/pdf" onChange={aoInput} />
+        <input ref={input} type="file" hidden accept=".jpg,.jpeg,.png,.pdf,.docx,.txt,image/jpeg,image/png,application/pdf,text/plain" onChange={aoInput} />
         <AnimatePresence>
           {arq && (fase === 'enviando' || fase === 'falhou' || fase === 'pronto') && (
             <CardArquivo
@@ -529,6 +553,13 @@ const FOLHA = arte('redacao/exemplo-folha-manuscrita')
 let seqFoto = 0
 const novaFoto = (url = FOLHA, nome = 'foto.jpg', ruim = false): Foto => ({ id: `f${Date.now()}-${++seqFoto}`, url, nome, ruim })
 const fotosExemplo = (n: number) => Array.from({ length: n }, (_, i) => novaFoto(FOLHA, `redacao-${i + 1}.jpg`))
+/** foto de verdade do estudante (câmera ou galeria): guarda o conteúdo para a leitura */
+const fotoReal = (conteudo: Blob, nome: string, url = URL.createObjectURL(conteudo)): Foto => {
+  CONTEUDOS.set(url, conteudo)
+  return { id: `f${Date.now()}-${++seqFoto}`, url, nome, real: true }
+}
+/** foto real que a leitura automática ainda não leu → texto de exemplo com selo */
+const semLeitura = (f: Foto) => !!f.real && typeof f.texto !== 'string'
 
 export function FotoTela({ variante = 'inicial' }: { variante?: VarFoto }) {
   useTelaCheia()
@@ -588,7 +619,8 @@ export function FotoTela({ variante = 'inicial' }: { variante?: VarFoto }) {
   }, [])
 
   const restam = MAX_FOTOS - fotos.length
-  const textos = fotos.map((_, i) => LEITURAS_FOTO[i % LEITURAS_FOTO.length])
+  const textos = fotos.map((f, i) => (typeof f.texto === 'string' ? f.texto : LEITURAS_FOTO[i % LEITURAS_FOTO.length]))
+  const [lendoReal, setLendoReal] = useState(false)
   const textoTodo = textos.join('\n\n')
   const minutos = Math.max(1, Math.ceil(fotos.length / 2))
 
@@ -601,7 +633,7 @@ export function FotoTela({ variante = 'inicial' }: { variante?: VarFoto }) {
     return () => window.clearInterval(i)
   }, [fase, duracao])
   useEffect(() => {
-    if (fase !== 'lendo' || progresso < 100) return
+    if (fase !== 'lendo' || progresso < 100 || lendoReal) return
     if (fotos.some((f) => f.ruim)) {
       const n = tentativas + 1
       setTentativas(n)
@@ -609,13 +641,23 @@ export function FotoTela({ variante = 'inicial' }: { variante?: VarFoto }) {
     } else {
       setAtual(0)
       setFase('confira')
-      setModal('parcial')
+      if (textos.some(temLacuna) || fotos.some(semLeitura)) setModal('parcial')
     }
-  }, [fase, progresso, fotos, tentativas])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fase, progresso, fotos, tentativas, lendoReal])
 
   const lerFotos = () => {
     setProgresso(0)
     setFase('lendo')
+    // leitura das fotos reais (lerTextoImagem); as de exemplo já têm a transcrição do protótipo
+    const reais = fotos.filter((f) => f.real && CONTEUDOS.has(f.url))
+    if (!reais.length) return
+    setLendoReal(true)
+    void Promise.all(reais.map(async (f) => [f.id, await lerTextoImagem(CONTEUDOS.get(f.url)!).catch(() => null)] as const)).then((lidas) => {
+      const m = new Map(lidas)
+      setFotos((l) => l.map((f) => (m.has(f.id) ? { ...f, texto: m.get(f.id) } : f)))
+      setLendoReal(false)
+    })
   }
 
   /* ---- adicionar, trocar, excluir, reordenar */
@@ -638,7 +680,7 @@ export function FotoTela({ variante = 'inicial' }: { variante?: VarFoto }) {
     const grandes = imgs.filter((f) => f.size > MAX_MB * 1024 * 1024)
     if (grandes.length) aviso('erro', 'Foto muito grande!', `Escolha fotos de até ${MAX_MB}MB.`)
     const ok = imgs.filter((f) => f.size <= MAX_MB * 1024 * 1024)
-    if (ok.length) adicionar(ok.map((f) => novaFoto(URL.createObjectURL(f), f.name)))
+    if (ok.length) adicionar(ok.map((f) => fotoReal(f, f.name)))
   }
   const trocar = (ev: ChangeEvent<HTMLInputElement>) => {
     const f = ev.target.files?.[0]
@@ -649,7 +691,7 @@ export function FotoTela({ variante = 'inicial' }: { variante?: VarFoto }) {
       return
     }
     const i = trocaIdx.current
-    setFotos((l) => l.map((x, k) => (k === i ? novaFoto(URL.createObjectURL(f), f.name) : x)))
+    setFotos((l) => l.map((x, k) => (k === i ? fotoReal(f, f.name) : x)))
     aviso('ok', 'Foto trocada')
     if (fase === 'confira') setFase('fotos')
   }
@@ -683,18 +725,30 @@ export function FotoTela({ variante = 'inicial' }: { variante?: VarFoto }) {
     mudar((v) => {
       v.permissoes.camera = ok ? 'ok' : undefined
     })
+    // "Permitir" abre a câmera de verdade: o navegador faz o pedido real
     if (ok) setModal('camera')
     else {
       setModal(null)
       setFase('sem-camera')
     }
   }
+  const cameraFalhou = (erro: ErroCaptura) => {
+    setModal(null)
+    setFase('sem-camera')
+    if (erro === 'sem-permissao')
+      mudar((v) => {
+        v.permissoes.camera = undefined
+      })
+    aviso('erro', ...MSG_ERRO[erro])
+  }
+  const cameraNativa = useRef<HTMLInputElement>(null)
 
   const irEditor = () => {
     mudar((v) => {
       v.rascunho = textoTodo
       v.formato = 'foto'
       v.fotos = []
+      v.exemplo = fotos.some(semLeitura)
     })
     tela('editor')
   }
@@ -726,6 +780,9 @@ export function FotoTela({ variante = 'inicial' }: { variante?: VarFoto }) {
         <p className="rd-suave">Libere o acesso à câmera no seu dispositivo e tente novamente.</p>
         <p className="rd-suave rd-mini">Na hora de fotografar:</p>
         <Dicas itens={['Escolha um lugar bem iluminado', 'Mostre a folha inteira na foto', 'Evite sombras e dobras na folha', 'Segure a câmera sem mexer']} />
+        <Botao v="fantasma" t="p" ic={<Camera />} onClick={() => cameraNativa.current?.click()}>
+          Usar o app de câmera do aparelho
+        </Botao>
       </div>
     )
     rodape = (
@@ -885,9 +942,12 @@ export function FotoTela({ variante = 'inicial' }: { variante?: VarFoto }) {
         <p className="rd-suave">Compare com a foto e complete os trechos marcados.</p>
         <div className="rd-confira">
           <div className="rd-visor">
-            <b>
-              Foto {atual + 1} de {fotos.length}
-            </b>
+            <span className="rd-visor__cab">
+              <b>
+                Foto {atual + 1} de {fotos.length}
+              </b>
+              {semLeitura(f) && <span className="rd-selo-exemplo">{SELO_EXEMPLO}</span>}
+            </span>
             <div className="rd-visor__img">
               <AnimatePresence mode="wait">
                 <motion.img key={f.id} src={f.url} alt={`Foto ${atual + 1}`} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} />
@@ -924,6 +984,7 @@ export function FotoTela({ variante = 'inicial' }: { variante?: VarFoto }) {
               <button key={i} type="button" className={cx('rd-tfoto', i === atual && 'rd-tfoto--ativa')} onClick={() => setAtual(i)}>
                 <span className="rd-tfoto__cab">
                   <b>Foto {i + 1}</b>
+                  {semLeitura(fotos[i]) && <span className="rd-pilula rd-pilula--cinza">Exemplo</span>}
                   {temLacuna(t) && <span className="rd-pilula rd-pilula--laranja">Falta completar</span>}
                 </span>
                 <span className="rd-tfoto__txt">
@@ -986,7 +1047,8 @@ export function FotoTela({ variante = 'inicial' }: { variante?: VarFoto }) {
       <main className="rd-foco__corpo">{corpo}</main>
       <Rodape esquerda={esquerda}>{rodape}</Rodape>
 
-      <input ref={galeria} type="file" hidden multiple accept="image/jpeg,image/png,image/webp,image/heic" onChange={daGaleria} />
+      <input ref={galeria} type="file" hidden multiple accept="image/*" onChange={daGaleria} />
+      <input ref={cameraNativa} type="file" hidden accept="image/*" capture="environment" onChange={daGaleria} />
       <input ref={troca} type="file" hidden accept="image/jpeg,image/png,image/webp,image/heic" onChange={trocar} />
 
       <PainelMateriais aberto={materiais} onFechar={() => setMateriais(false)} />
@@ -1027,7 +1089,18 @@ export function FotoTela({ variante = 'inicial' }: { variante?: VarFoto }) {
           </div>
         </div>
       </Modal>
-      <Camera3 aberta={modal === 'camera'} total={fotos.length} onFechar={() => setModal(null)} aoFotografar={() => adicionar([novaFoto(FOLHA, `foto-${fotos.length + 1}.jpg`)])} />
+      <CameraReal
+        aberta={modal === 'camera'}
+        total={fotos.length}
+        onFechar={() => setModal(null)}
+        aoAbrir={() =>
+          mudar((v) => {
+            v.permissoes.camera = 'ok'
+          })
+        }
+        aoFalhar={cameraFalhou}
+        aoFotografar={(b, url) => adicionar([fotoReal(b, `foto-${Date.now().toString().slice(-5)}.jpg`, url)])}
+      />
       <ModalArte
         aberto={modal === 'parcial'}
         onFechar={() => setModal(null)}
@@ -1049,33 +1122,71 @@ export function FotoTela({ variante = 'inicial' }: { variante?: VarFoto }) {
   )
 }
 
-/* ------------------------------------------------------------------ câmera simulada */
-function Camera3({ aberta, total, onFechar, aoFotografar }: { aberta: boolean; total: number; onFechar: () => void; aoFotografar: () => void }) {
+/* ------------------------------------------------------------------ câmera real */
+function CameraReal({
+  aberta,
+  total,
+  onFechar,
+  aoAbrir,
+  aoFalhar,
+  aoFotografar,
+}: {
+  aberta: boolean
+  total: number
+  onFechar: () => void
+  aoAbrir: () => void
+  aoFalhar: (e: ErroCaptura) => void
+  aoFotografar: (b: Blob, url: string) => void
+}) {
+  const cam = useCamera(aberta)
   const [flash, setFlash] = useState(0)
+  const [ultima, setUltima] = useState<string | null>(null)
+  const [tirando, setTirando] = useState(false)
   const cheio = total >= MAX_FOTOS
+  useEffect(() => {
+    if (cam.erro) aoFalhar(cam.erro)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cam.erro])
+  useEffect(() => {
+    if (cam.pronta) aoAbrir()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cam.pronta])
+  useEffect(() => {
+    if (!aberta) setUltima(null)
+  }, [aberta])
+  const disparar = async () => {
+    if (tirando || cheio) return
+    setTirando(true)
+    const f = await cam.fotografar()
+    setTirando(false)
+    if (!f) return
+    setFlash((n) => n + 1)
+    setUltima(f.url)
+    aoFotografar(f.blob, f.url)
+  }
   return (
     <Modal aberto={aberta} onFechar={onFechar} rotulo="Câmera" tam="l">
       <div className="rd-camera">
         <div className="rd-camera__visor">
-          <img src={FOLHA} alt="Prévia da câmera" />
+          <video ref={cam.videoRef} autoPlay playsInline muted className={cx(cam.lado === 'user' && 'rd-camera__espelho')} aria-label="Imagem da câmera" />
+          {!cam.pronta && (
+            <span className="rd-camera__abrindo">
+              <Loader2 className="rd-gira" /> Abrindo a câmera…
+            </span>
+          )}
           <i className="rd-camera__quadro" />
           <AnimatePresence>{flash > 0 && <motion.span key={flash} className="rd-camera__flash" initial={{ opacity: 0.9 }} animate={{ opacity: 0 }} transition={{ duration: 0.4 }} />}</AnimatePresence>
-          <span className="rd-camera__dica">Enquadre a folha inteira</span>
+          <span className="rd-camera__dica">{cheio ? `Limite de ${MAX_FOTOS} fotos` : 'Enquadre a folha inteira'}</span>
+          <IcBotao rotulo="Virar câmera" className="rd-camera__virar" onClick={cam.virar} disabled={!cam.pronta}>
+            <SwitchCamera />
+          </IcBotao>
         </div>
         <div className="rd-camera__ctrl">
-          <span>
+          <span className="rd-camera__conta">
+            {ultima && <img src={ultima} alt="Última foto tirada" />}
             {total} de {MAX_FOTOS} fotos
           </span>
-          <button
-            type="button"
-            className="rd-camera__disparo"
-            aria-label="Tirar foto"
-            disabled={cheio}
-            onClick={() => {
-              setFlash((f) => f + 1)
-              aoFotografar()
-            }}
-          />
+          <button type="button" className="rd-camera__disparo" aria-label="Tirar foto" disabled={cheio || !cam.pronta || tirando} onClick={disparar} />
           <Botao t="p" disabled={!total} onClick={onFechar}>
             Concluir
           </Botao>

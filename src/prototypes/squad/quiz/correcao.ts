@@ -11,6 +11,12 @@ export type Correcao = {
   naoCompreendido?: boolean
   /** discursiva: retorno personalizado da "IA" */
   retorno?: string
+  /** fluência: a gravação real do estudante (URL local para ouvir e duração em segundos) */
+  gravacao?: { url: string; segundos: number }
+  /** fluência: transcrição real do que foi lido (quando o navegador faz reconhecimento de fala) */
+  transcricao?: string
+  /** fluência sem transcrição: o resultado é uma avaliação de exemplo do protótipo, não do que foi lido */
+  exemplo?: boolean
 }
 
 export const LETRAS = 'ABCDEFGHIJ'
@@ -92,14 +98,30 @@ export function completo(q: Questao, v: Valor): boolean {
     case 'discursiva':
       return typeof v === 'string' && v.trim().length >= 3
     case 'fluencia':
-      return v?.estado === 'enviar'
+      return v?.estado === 'enviar' && !!v?.url
     case 'ditado':
       return q.nivel === 'palavra' ? Array.isArray(v) && v.every((l: string) => l.trim()) : typeof v === 'string' && v.trim().length > 0
   }
 }
 
-/** a fluência, no protótipo, alterna correta → incorreta → não compreendido (como no protótipo do time) */
+/** sem transcrição, a fluência do protótipo alterna correta → incorreta → não compreendido (avaliação de exemplo) */
 let cicloFluencia = 0
+
+/** fluência: compara a transcrição real com o texto esperado (palavras em comum) */
+function corrigirFluencia(q: Extract<Questao, { tipo: 'fluencia' }>, v: Valor): Correcao {
+  const gravacao = v?.url ? { url: v.url as string, segundos: (v.segundos as number) ?? 0 } : undefined
+  const transcricao = typeof v?.transcricao === 'string' ? v.transcricao.trim() : ''
+  if (transcricao) {
+    const pal = (t: string) => semAcento(t.toLowerCase()).replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean)
+    const esperado = pal(q.modelo === 'duas-palavras' && q.imagens ? q.imagens.map((i) => i.rotulo).join(' ') : q.texto)
+    const lido = new Set(pal(transcricao))
+    const taxa = esperado.length ? esperado.filter((w) => lido.has(w)).length / esperado.length : 0
+    return { certa: taxa >= 0.7, gravacao, transcricao }
+  }
+  const r = cicloFluencia++ % 3
+  if (r === 2) return { certa: false, naoCompreendido: true, gravacao, exemplo: true }
+  return { certa: r === 0, gravacao, exemplo: true }
+}
 
 export function corrigir(q: Questao, v: Valor): Correcao {
   switch (q.tipo) {
@@ -115,11 +137,8 @@ export function corrigir(q: Questao, v: Valor): Correcao {
       return { certa: q.itens.every((i) => v?.[i.id] === i.grupo) }
     case 'discursiva':
       return corrigirDiscursiva(q, v)
-    case 'fluencia': {
-      const r = cicloFluencia++ % 3
-      if (r === 2) return { certa: false, naoCompreendido: true }
-      return { certa: r === 0 }
-    }
+    case 'fluencia':
+      return corrigirFluencia(q, v)
     case 'ditado': {
       if (q.nivel === 'palavra') return { certa: (v as string[]).join('').toLocaleUpperCase('pt-BR') === q.resposta.toLocaleUpperCase('pt-BR') }
       return { certa: normal(v) === normal(q.resposta) }

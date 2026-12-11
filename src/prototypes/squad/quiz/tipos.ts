@@ -65,7 +65,7 @@ export type Questao = QuestaoComum &
         enunciado: string
         /** palavras-chave que a "IA" procura para dar retorno (use "a|b" para sinônimos) */
         chaves: string[]
-        /** fala simulada quando o estudante usa o microfone */
+        /** obsoleto: o microfone agora transcreve de verdade o que o estudante fala (campo ignorado) */
         exemploFala?: string
         solucao?: string
         disciplina?: string
@@ -99,7 +99,16 @@ export type Questao = QuestaoComum &
 
 export type TipoQuestao = Questao['tipo']
 
-export type RespostaQuiz = { questao: string; certa: boolean; parcial?: boolean; pontos: number }
+export type RespostaQuiz = {
+  questao: string
+  certa: boolean
+  parcial?: boolean
+  pontos: number
+  /** fluência: a gravação real do estudante (URL local do blob e duração) */
+  gravacao?: { url: string; segundos: number }
+  /** fluência: transcrição real do que foi lido, quando disponível */
+  transcricao?: string
+}
 
 export type ResultadoQuiz = { acertos: number; total: number; pontos: number; respostas: RespostaQuiz[] }
 

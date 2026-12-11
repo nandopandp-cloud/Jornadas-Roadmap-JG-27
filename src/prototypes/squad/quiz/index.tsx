@@ -17,7 +17,7 @@ import './quiz.css'
 export type { Questao, QuizProps, ResultadoQuiz, RespostaQuiz, Alternativa, EstadoQuiz, TipoQuestao, QuestaoComum } from './tipos'
 
 /** corpo da questão conforme o tipo */
-function Corpo(p: { q: Questao; v: Valor; setV: (v: Valor) => void; res?: Correcao; travado: boolean; zoom: (s: string) => void; micNegado: () => void }) {
+function Corpo(p: { q: Questao; v: Valor; setV: (v: Valor) => void; res?: Correcao; travado: boolean; zoom: (s: string) => void; micNegado: (titulo?: string, texto?: string) => void; enviar: () => void }) {
   const { q } = p
   switch (q.tipo) {
     case 'multipla':
@@ -40,7 +40,7 @@ function Corpo(p: { q: Questao; v: Valor; setV: (v: Valor) => void; res?: Correc
 }
 
 /** enunciado + mídia + área de resposta */
-function Questao_({ q, audio, ...p }: { q: Questao; audio: boolean; v: Valor; setV: (v: Valor) => void; res?: Correcao; travado: boolean; zoom: (s: string) => void; micNegado: () => void }) {
+function Questao_({ q, audio, ...p }: { q: Questao; audio: boolean; v: Valor; setV: (v: Valor) => void; res?: Correcao; travado: boolean; zoom: (s: string) => void; micNegado: (titulo?: string, texto?: string) => void; enviar: () => void }) {
   const midiaPropria = q.tipo === 'fluencia' || q.tipo === 'ditado'
   return (
     <motion.div key={q.id} className="qz-col" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.25 }}>
@@ -91,7 +91,7 @@ export function Quiz({
   const [zoom, setZoom] = useState<string | null>(null)
   const [apagar, setApagar] = useState(false)
   const [audio, setAudio] = useState(true)
-  const [micToast, setMicToast] = useState(false)
+  const [micToast, setMicToast] = useState<[string, string] | null>(null)
   const [revLista, setRevLista] = useState(false)
   const [revI, setRevI] = useState(0)
   const premiou = useRef(false)
@@ -111,7 +111,7 @@ export function Quiz({
   }, [i, fase, revI])
   useEffect(() => {
     if (!micToast) return
-    const t = window.setTimeout(() => setMicToast(false), 5000)
+    const t = window.setTimeout(() => setMicToast(null), 5000)
     return () => window.clearTimeout(t)
   }, [micToast])
 
@@ -126,7 +126,14 @@ export function Quiz({
   const pontosDe = useCallback((x?: Correcao) => (x?.certa ? pontosPorAcerto : x?.parcial ? Math.round(pontosPorAcerto / 2) : 0), [pontosPorAcerto])
   const resultado = useCallback(
     (lista: (Correcao | undefined)[]): ResultadoQuiz => {
-      const respostas = questoes.map((qq, k) => ({ questao: qq.id, certa: !!lista[k]?.certa, parcial: lista[k]?.parcial || undefined, pontos: pontosDe(lista[k]) }))
+      const respostas = questoes.map((qq, k) => ({
+        questao: qq.id,
+        certa: !!lista[k]?.certa,
+        parcial: lista[k]?.parcial || undefined,
+        pontos: pontosDe(lista[k]),
+        ...(lista[k]?.gravacao && { gravacao: lista[k]!.gravacao }),
+        ...(lista[k]?.transcricao && { transcricao: lista[k]!.transcricao }),
+      }))
       return { acertos: respostas.filter((r) => r.certa).length, total: n, pontos: respostas.reduce((s, r) => s + r.pontos, 0), respostas }
     },
     [questoes, n, pontosDe],
@@ -166,7 +173,7 @@ export function Quiz({
     (cc: Correcao) => {
       const lista = corr.map((x, k) => (k === i ? cc : x))
       setCorr(lista)
-      aoResponder?.({ questao: q.id, certa: cc.certa, parcial: cc.parcial || undefined, pontos: pontosDe(cc) }, i)
+      aoResponder?.({ questao: q.id, certa: cc.certa, parcial: cc.parcial || undefined, pontos: pontosDe(cc), ...(cc.gravacao && { gravacao: cc.gravacao }), ...(cc.transcricao && { transcricao: cc.transcricao }) }, i)
       return lista
     },
     [corr, i, aoResponder, q, pontosDe],
@@ -440,7 +447,8 @@ export function Quiz({
             res={mostrar ? c : undefined}
             travado={travado}
             zoom={setZoom}
-            micNegado={() => setMicToast(true)}
+            micNegado={(t, x) => setMicToast([t ?? 'Sem acesso ao microfone', x ?? 'Permita o uso do microfone no navegador para gravar sua resposta.'])}
+            enviar={responder}
           />
         )}
       </div>
@@ -451,7 +459,14 @@ export function Quiz({
           {(msg || (fase === 'revisao' && c)) && (
             <motion.p key={st || 'rev'} className="qz-pe__msg" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
               <span className="qz-pe__ic">{(st || (c?.certa ? 'ok' : c?.parcial ? 'parcial' : 'erro')) === 'ok' ? <Check /> : st === 'erro' || (fase === 'revisao' && c && !c.certa && !c.parcial) ? <X /> : <AlertCircle />}</span>
-              <span>{msg ?? (c?.certa ? 'Você acertou esta questão' : c?.parcial ? 'Você acertou parcialmente' : 'Você errou esta questão')}</span>
+              <span>
+                {msg ?? (c?.certa ? 'Você acertou esta questão' : c?.parcial ? 'Você acertou parcialmente' : 'Você errou esta questão')}
+                {q?.tipo === 'fluencia' && (c?.exemplo || (nc && !v?.transcricao)) && (
+                  <small className="qz-pe__exemplo" title="Sem transcrição neste navegador: o resultado não vem do que você leu">
+                    Avaliação de exemplo do protótipo
+                  </small>
+                )}
+              </span>
             </motion.p>
           )}
         </AnimatePresence>
@@ -464,10 +479,10 @@ export function Quiz({
         {micToast && (
           <motion.div className="qz-toast" role="alert" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}>
             <div>
-              <b>Sem acesso ao microfone</b>
-              <p>Permita o uso do microfone no navegador para gravar sua resposta.</p>
+              <b>{micToast[0]}</b>
+              <p>{micToast[1]}</p>
             </div>
-            <button type="button" onClick={() => setMicToast(false)}>
+            <button type="button" onClick={() => setMicToast(null)}>
               Fechar
             </button>
           </motion.div>

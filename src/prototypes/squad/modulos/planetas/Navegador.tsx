@@ -10,7 +10,7 @@ import './planetas.css'
 
 export type TelaGalaxia = { tipo: 'galaxia'; galaxia?: GalaxiaId; destaque?: string; menu?: boolean; dica?: boolean }
 export type TelaLista = { tipo: 'lista'; busca?: string; status?: StatusPl[]; menuGalaxias?: boolean; menuFiltro?: boolean }
-export type TelaTrilha = { tipo: 'trilha'; planeta?: string; chegada?: boolean; cenario?: Cenario }
+export type TelaTrilha = { tipo: 'trilha'; planeta?: string; cenario?: Cenario }
 export type DefTela = (TelaGalaxia | TelaLista | TelaTrilha) & { rot: string }
 
 export function Navegador({ mod, telas, inicial, planetaPadrao }: { mod: 'planetas' | 'cronograma'; telas: Record<string, DefTela>; inicial: DefTela; planetaPadrao: string }) {
@@ -71,7 +71,6 @@ export function Navegador({ mod, telas, inicial, planetaPadrao }: { mod: 'planet
       key={pl.id}
       p={pl}
       mod={mod}
-      chegada={def.chegada || t === 'planeta'}
       cenario={viaAtalho ? def.cenario : undefined}
       aoVoltar={() => voltarOu(() => tela('galaxia', { g: pl.galaxia, id: pl.id }))}
       aoAbrirPlaneta={(q) => abrir(q, 'trilha')}

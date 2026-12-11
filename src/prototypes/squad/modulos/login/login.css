@@ -586,7 +586,7 @@
   color: var(--suave);
 }
 
-/* --- leitor de QR (câmera simulada) ---------------------------------- */
+/* --- leitor de QR (câmera real) ---------------------------------- */
 .lg-leitor {
   position: relative;
   min-height: 100vh;
@@ -778,6 +778,39 @@
 .lg-pilula--nao-reconhecido {
   background: var(--vermelho);
   color: #fff;
+}
+/* vídeo ao vivo na moldura; espelhado quando é a câmera frontal */
+.lg-mira__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.lg-mira__video--on {
+  opacity: 1;
+}
+.lg-leitor--espelho .lg-mira__video,
+.lg-leitor--espelho .lg-leitor__feed {
+  scale: -1 1;
+}
+.lg-leitor__sem-qr {
+  margin: 4px 0 0 !important;
+  font-size: 12.5px !important;
+  color: rgba(255, 255, 255, 0.72) !important;
+}
+.lg-leitor__sem-qr button {
+  font: inherit;
+  font-weight: 800;
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
 }
 .lg-leitor__rodape {
   position: relative;

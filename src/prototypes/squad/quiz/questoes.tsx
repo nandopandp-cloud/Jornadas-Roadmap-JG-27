@@ -1,11 +1,12 @@
 // Corpo de cada tipo de questão (área de resposta). Recebem o valor e mostram as cores do resultado quando corrigidas.
 import { Reorder, useDragControls } from 'framer-motion'
-import { Check, GripVertical, Mic, Play, Square, Trash2, Volume2, X, ZoomIn } from 'lucide-react'
+import { Check, GripVertical, Mic, Play, RotateCcw, Send, Square, Volume2, X, ZoomIn } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { arte, cx } from '../nucleo/ui'
 import { LETRAS, embaralhar, type Correcao, type Valor } from './correcao'
 import type { Questao } from './tipos'
 import { useFala } from './voz'
+import { MSG_ERRO, useFala as useDitado, useGravador } from '../nucleo/captura'
 
 type Q<T extends Questao['tipo']> = Extract<Questao, { tipo: T }>
 export type PropsCorpo<T extends Questao['tipo']> = {
@@ -15,8 +16,10 @@ export type PropsCorpo<T extends Questao['tipo']> = {
   res?: Correcao
   travado: boolean
   zoom: (src: string) => void
-  /** avisa o quiz que o microfone foi negado (toast vermelho) */
-  micNegado?: () => void
+  /** avisa o quiz que o microfone falhou (toast vermelho); sem argumentos = “Sem acesso ao microfone” */
+  micNegado?: (titulo?: string, texto?: string) => void
+  /** envia a resposta (o mesmo que RESPONDER) */
+  enviar?: () => void
 }
 
 /* ------------------------------------------------------------------ mídia */
@@ -414,45 +417,47 @@ export function CorpoClassificar({ q, v, setV, res, travado }: PropsCorpo<'class
 }
 
 /* ------------------------------------------------------------------ discursiva */
-export function CorpoDiscursiva({ q, v, setV, res, travado }: PropsCorpo<'discursiva'>) {
-  const [gravando, setGravando] = useState(false)
-  const timer = useRef(0)
+/** junta um trecho falado ao texto que já estava no campo */
+const anexar = (base: string, trecho: string) => (base.trim() ? `${base.replace(/\s*$/, '')} ${trecho}` : trecho).slice(0, 1000)
+
+export function CorpoDiscursiva({ q, v, setV, res, travado, micNegado }: PropsCorpo<'discursiva'>) {
   const texto = (v ?? '') as string
   const vRef = useRef(texto)
   vRef.current = texto
-  const fala = q.exemploFala ?? `${q.chaves.slice(0, 2).map((c) => c.split('|')[0]).join(' e ')} são pontos importantes para responder essa pergunta.`
-  const parar = () => {
-    window.clearInterval(timer.current)
-    setGravando(false)
-  }
+  // ditado real: cada trecho final entra no campo exatamente como foi reconhecido
+  const ditado = useDitado((trecho) => {
+    const novo = anexar(vRef.current, trecho)
+    vRef.current = novo
+    setV(novo)
+  })
+  const ouvindo = ditado.ouvindo
+  useEffect(() => {
+    if (!ditado.erro) return
+    const [t, x] = MSG_ERRO[ditado.erro]
+    micNegado?.(t, x)
+    ditado.limparErro()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ditado.erro])
   const gravar = () => {
-    if (gravando) return parar()
-    setGravando(true)
-    const palavras = fala.split(' ')
-    let k = 0
-    const base = vRef.current ? vRef.current.replace(/\s*$/, ' ') : ''
-    timer.current = window.setInterval(() => {
-      k++
-      setV((base + palavras.slice(0, k).join(' ')).slice(0, 1000))
-      if (k >= palavras.length) parar()
-    }, 170)
+    if (ouvindo) return ditado.parar()
+    ditado.iniciar()
   }
-  useEffect(() => () => window.clearInterval(timer.current), [])
+  const mostrado = ouvindo && ditado.parcial ? anexar(texto, ditado.parcial) : texto
   return (
-    <div className={cx('qz-disc', travado && 'qz-disc--travado', gravando && 'qz-disc--gravando')}>
+    <div className={cx('qz-disc', travado && 'qz-disc--travado', ouvindo && 'qz-disc--gravando')} data-questao={q.id}>
       <textarea
-        value={texto}
+        value={mostrado}
         onChange={(e) => setV(e.target.value.slice(0, 1000))}
-        placeholder="Escreva sua resposta aqui..."
-        readOnly={travado || gravando}
+        placeholder={ouvindo ? 'Pode falar, estamos ouvindo…' : 'Escreva sua resposta aqui...'}
+        readOnly={travado || ouvindo}
         aria-label="Sua resposta"
         rows={6}
       />
       <div className="qz-disc__pe">
         <span className="qz-disc__cont">
-          {gravando ? (
+          {ouvindo ? (
             <span className="qz-gravando">
-              <i /> Gravando… fale sua resposta
+              <i /> Ouvindo… fale sua resposta
             </span>
           ) : (
             `${texto.length} / 1000`
@@ -460,13 +465,13 @@ export function CorpoDiscursiva({ q, v, setV, res, travado }: PropsCorpo<'discur
         </span>
         <button
           type="button"
-          className={cx('qz-mic', gravando && 'qz-mic--parar')}
+          className={cx('qz-mic', ouvindo && 'qz-mic--parar')}
           onClick={gravar}
           disabled={travado}
-          aria-label={gravando ? 'Parar gravação' : 'Responder por voz'}
-          title={gravando ? 'Parar gravação' : 'Responder por voz'}
+          aria-label={ouvindo ? 'Parar de ouvir' : 'Responder por voz'}
+          title={ouvindo ? 'Parar de ouvir' : 'Responder por voz'}
         >
-          {gravando ? <Square /> : <Mic />}
+          {ouvindo ? <Square /> : <Mic />}
         </button>
       </div>
       {res?.retorno && travado && <span className="qz-sr">{res.retorno}</span>}
@@ -475,24 +480,72 @@ export function CorpoDiscursiva({ q, v, setV, res, travado }: PropsCorpo<'discur
 }
 
 /* ------------------------------------------------------------------ fluência leitora */
-function Onda({ ativa, cor }: { ativa: boolean; cor?: string }) {
+/** ondas: com `nivel` (0–1) as barras seguem o volume real do microfone */
+function Onda({ ativa, cor, nivel }: { ativa: boolean; cor?: string; nivel?: number }) {
   const barras = useMemo(() => Array.from({ length: 48 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1.7)) * 0.75 * (i % 12 < 9 ? 1 : 0.3)), [])
+  const vivo = typeof nivel === 'number'
+  const ganho = vivo ? Math.min(1, 0.12 + nivel! * 3.2) : 1
   return (
-    <div className={cx('qz-onda', ativa && 'qz-onda--ativa')} style={cor ? ({ '--onda': cor } as CSSProperties) : undefined} aria-hidden>
+    <div className={cx('qz-onda', ativa && !vivo && 'qz-onda--ativa', vivo && 'qz-onda--viva')} style={cor ? ({ '--onda': cor } as CSSProperties) : undefined} aria-hidden>
       {barras.map((h, i) => (
-        <i key={i} style={{ height: `${Math.round(h * 100)}%`, animationDelay: `${(i % 8) * 0.08}s` }} />
+        <i key={i} style={{ height: `${Math.max(8, Math.round(h * 100 * ganho))}%`, animationDelay: `${(i % 8) * 0.08}s` }} />
       ))}
     </div>
   )
 }
 
-export function CorpoFluencia({ q, v, setV, res, travado, zoom, micNegado }: PropsCorpo<'fluencia'>) {
+const mmss = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s) % 60).padStart(2, '0')}`
+
+export function CorpoFluencia({ q, v, setV, res, travado, zoom, micNegado, enviar }: PropsCorpo<'fluencia'>) {
+  const g = useGravador()
+  // transcrição em paralelo (só mostra o que o navegador reconheceu de fato; erros dela não interrompem a gravação)
+  const ditado = useDitado()
   const estado = (v?.estado ?? 'pronto') as 'pronto' | 'gravando' | 'enviar'
   const modelo = q.modelo ?? 'frase'
-  const tocar = () => {
+  const vRef = useRef(v)
+  vRef.current = v
+  const transcricao = [ditado.texto, ditado.parcial].filter(Boolean).join(' ').trim()
+
+  // erro real do microfone → toast do quiz
+  useEffect(() => {
+    if (!g.erro) return
+    const [t, x] = MSG_ERRO[g.erro]
+    micNegado?.(t, x)
+    g.limparErro()
+    setV({ estado: 'pronto' })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [g.erro])
+
+  // terminou de gravar: guarda a gravação real (url + duração) e a transcrição real, se houver
+  useEffect(() => {
+    if (!g.url || g.gravando || vRef.current?.estado !== 'gravando') return
+    setV({ estado: 'enviar', url: g.url, segundos: g.segundos, transcricao: ditado.texto || undefined })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [g.url, g.gravando])
+
+  // a transcrição final pode chegar um pouco depois do fim da gravação
+  useEffect(() => {
+    if (vRef.current?.estado === 'enviar' && ditado.texto && vRef.current.transcricao !== ditado.texto && !res) setV({ ...vRef.current, transcricao: ditado.texto })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ditado.texto])
+
+  const tocar = async () => {
     if (q.micNegado) return micNegado?.()
+    g.descartar()
+    const ok = await g.iniciar()
+    if (!ok) return
     setV({ estado: 'gravando' })
+    if (ditado.suportado) ditado.iniciar()
   }
+  const parar = () => {
+    g.parar()
+    ditado.parar()
+  }
+  const deNovo = () => {
+    g.descartar()
+    setV({ estado: 'pronto' })
+  }
+
   let conteudo: ReactNode = null
   if (modelo === 'palavra') conteudo = q.img ? <Midia img={q.img} fonte={q.fonte} zoom={zoom} className="qz-midia--larga" /> : <div className="qz-bloco qz-bloco--g">{q.texto}</div>
   else if (modelo === 'duas-palavras')
@@ -518,32 +571,62 @@ export function CorpoFluencia({ q, v, setV, res, travado, zoom, micNegado }: Pro
         {q.img && <Midia img={q.img} zoom={zoom} />}
       </div>
     )
+
+  const url = (v?.url as string | undefined) ?? res?.gravacao?.url
+  const lido = (v?.transcricao as string | undefined) ?? res?.transcricao
+  const temGravacao = estado === 'enviar' && !!url
+
   return (
     <div className="qz-flu">
       {conteudo}
       <hr className="qz-sep" />
-      {estado === 'pronto' || res ? (
+      {temGravacao ? (
+        <div className="qz-ouvir-grav">
+          <p className="qz-ouvir-grav__tit">Ouça sua gravação{v?.segundos ? ` (${mmss(v.segundos)})` : ''}</p>
+          <audio className="qz-ouvir-grav__player" controls src={url} preload="metadata" aria-label="Sua gravação" />
+          {lido ? (
+            <p className="qz-ouvir-grav__trans">
+              <small>O que entendemos da sua leitura:</small> “{lido}”
+            </p>
+          ) : (
+            <p className="qz-ouvir-grav__trans qz-ouvir-grav__trans--sem">
+              <small>{ditado.suportado ? 'Não conseguimos transcrever esta gravação.' : 'Transcrição indisponível neste navegador.'}</small>
+            </p>
+          )}
+          {!res && !travado && (
+            <div className="qz-ouvir-grav__bts">
+              <button type="button" className="qz-falar qz-falar--sec" onClick={deNovo}>
+                <RotateCcw /> Gravar de novo
+              </button>
+              <button type="button" className="qz-falar qz-falar--pri" onClick={enviar}>
+                <Send /> Enviar
+              </button>
+            </div>
+          )}
+        </div>
+      ) : estado === 'gravando' && g.gravando ? (
+        <div className="qz-grav-bloco">
+          <div className="qz-grav">
+            <div className="qz-grav__onda">
+              <Onda ativa nivel={g.nivel} />
+            </div>
+            <span className="qz-grav__tempo" aria-live="off">
+              {mmss(g.segundos)}
+            </span>
+            <button type="button" className="qz-grav__bt" aria-label="Parar gravação" title="Parar gravação" onClick={parar}>
+              <Square />
+            </button>
+          </div>
+          {transcricao && (
+            <p className="qz-ouvir-grav__trans qz-ouvir-grav__trans--vivo" aria-live="polite">
+              <small>Ouvindo:</small> {transcricao}
+            </p>
+          )}
+        </div>
+      ) : (
         <button type="button" className="qz-falar" onClick={tocar} disabled={travado}>
           <Mic /> Toque para falar
         </button>
-      ) : estado === 'gravando' ? (
-        <div className="qz-grav">
-          <div className="qz-grav__onda">
-            <Onda ativa />
-          </div>
-          <button type="button" className="qz-grav__bt" aria-label="Parar gravação" title="Parar gravação" onClick={() => setV({ estado: 'enviar' })}>
-            <Square />
-          </button>
-        </div>
-      ) : (
-        <div className="qz-grav">
-          <div className="qz-grav__onda">
-            <Onda ativa={false} cor="#55b4f6" />
-          </div>
-          <button type="button" className="qz-grav__bt" aria-label="Apagar gravação e gravar de novo" title="Apagar gravação" onClick={() => setV({ estado: 'pronto' })} disabled={travado}>
-            <Trash2 />
-          </button>
-        </div>
       )}
     </div>
   )

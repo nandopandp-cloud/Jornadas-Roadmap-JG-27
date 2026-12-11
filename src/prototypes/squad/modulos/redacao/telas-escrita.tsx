@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { Check, Ellipsis, Flag, Loader2, MessageSquareText, Mic, Minus, Plus, Redo2, Square, Undo2, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as KE, type ReactNode } from 'react'
+import { MSG_ERRO, useFala } from '../../nucleo/captura'
 import { useSquad, useTelaCheia } from '../../nucleo/estado'
 import { Botao, IcBotao, Modal, cx } from '../../nucleo/ui'
 import { contar, contarLacunas, nivelTamanho, rotuloContagem } from './correcao'
@@ -20,7 +21,8 @@ import {
   useConexao,
   useRedacao,
 } from './comum'
-import { ATIVIDADE, DITADOS, EXEMPLOS, LACUNA, LEITURAS_FOTO } from './dados'
+import { ATIVIDADE, EXEMPLOS, LACUNA, LEITURAS_FOTO } from './dados'
+import { SELO_EXEMPLO } from './leitura'
 
 const FONTES = [14, 16, 18, 20, 24]
 export const MINIMO = 50
@@ -77,11 +79,17 @@ export function Editor({ variante, overlay }: { variante?: VarEditor; overlay?: 
   const conexao = useConexao(overlay === 'conexao')
   const semMateriais = overlay === 'sem-materiais'
 
-  /* ---- ditado */
-  const [fase, setFase] = useState<FaseDitado>(overlay === 'ditado' ? 'gravando' : overlay === 'transformando' ? 'transformando' : 'parado')
+  /* ---- ditado: o texto é exatamente o que o estudante falou (Web Speech API, pt-BR) */
+  // atalhos "ditado"/"transformando" só mostram o estado visual (demo), sem inserir nada
+  const [demo, setDemo] = useState<FaseDitado | null>(overlay === 'ditado' ? 'gravando' : overlay === 'transformando' ? 'transformando' : null)
   const [seg, setSeg] = useState(overlay === 'ditado' ? 4 : 0)
-  const nDitado = useRef(0)
+  const [parando, setParando] = useState(false)
+  const [pronto, setPronto] = useState(false)
+  const textoRef = useRef(inicial)
+  const cursor = useRef({ ini: 0, fim: 0 })
+  const inseridos = useRef(0)
 
+  textoRef.current = texto
   const { palavras, paragrafos, caracteres } = contar(texto)
   const lacunas = contarLacunas(texto)
   const nivel = nivelTamanho(caracteres)
@@ -98,6 +106,7 @@ export function Editor({ variante, overlay }: { variante?: VarEditor; overlay?: 
       h.pilha[h.i] = novo
     }
     h.t = t
+    textoRef.current = novo
     setTexto(novo)
   }, [])
   const desfazer = () => {
@@ -170,69 +179,104 @@ export function Editor({ variante, overlay }: { variante?: VarEditor; overlay?: 
     el.setSelectionRange(i, i + LACUNA.length)
   }
 
-  /* ---- ditado (simulado) */
+  /* ---- ditado real */
+  // cada trecho final entra na posição do cursor (substitui a seleção, ex.: uma lacuna marcada)
+  const inserirTrecho = (trecho: string) => {
+    const atual = textoRef.current
+    const { ini, fim } = cursor.current
+    const antes = atual.slice(0, Math.min(ini, atual.length))
+    const depois = atual.slice(Math.min(fim, atual.length))
+    const sep = antes && !/\s$/.test(antes) ? ' ' : ''
+    const pos = (antes + sep + trecho).length
+    const novo = antes + sep + trecho + (depois && !/^\s/.test(depois) ? ' ' : '') + depois
+    cursor.current = { ini: pos, fim: pos }
+    inseridos.current += 1
+    mudarTexto(novo, true)
+    requestAnimationFrame(() => ta.current?.setSelectionRange(pos, pos))
+  }
+  const fala = useFala(inserirTrecho)
+  const fase: FaseDitado = demo ?? (fala.ouvindo ? (parando ? 'transformando' : 'gravando') : pronto ? 'pronto' : 'parado')
+
   useEffect(() => {
     if (fase !== 'gravando') return
     const i = window.setInterval(() => setSeg((s) => s + 1), 1000)
     return () => window.clearInterval(i)
   }, [fase])
+  // terminou de ouvir: mostra "Pronto!" se entrou texto
+  const ouvia = useRef(false)
   useEffect(() => {
-    if (fase === 'transformando') {
-      const t = window.setTimeout(() => {
-        inserirDitado()
-        setFase('pronto')
-      }, 1400)
+    if (fala.ouvindo) {
+      ouvia.current = true
+      return
+    }
+    if (!ouvia.current) return
+    ouvia.current = false
+    setParando(false)
+    if (inseridos.current > 0) {
+      setPronto(true)
+      const t = window.setTimeout(() => setPronto(false), 8000)
       return () => window.clearTimeout(t)
     }
-    if (fase === 'pronto') {
-      const t = window.setTimeout(() => setFase('parado'), 8000)
-      return () => window.clearTimeout(t)
-    }
+  }, [fala.ouvindo])
+  // erros reais do navegador viram avisos
+  useEffect(() => {
+    if (!fala.erro) return
+    const [titulo, texto] = fala.erro === 'sem-permissao' ? ['Sem acesso ao microfone', 'Libere o acesso no seu dispositivo e toque em “Falar” de novo.'] : MSG_ERRO[fala.erro]
+    aviso('erro', titulo, texto)
+    if (fala.erro === 'sem-permissao')
+      mudar((v) => {
+        v.permissoes.mic = undefined
+      })
+    fala.limparErro()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fase])
+  }, [fala.erro])
+  // demo do atalho "transformando"
+  useEffect(() => {
+    if (demo !== 'transformando') return
+    const t = window.setTimeout(() => setDemo(null), 1400)
+    return () => window.clearTimeout(t)
+  }, [demo])
   useEffect(() => {
     if (overlay === 'sem-mic') aviso('erro', 'Sem acesso ao microfone', 'Libere o acesso no seu dispositivo e toque em “Falar” de novo.')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const inserirDitado = () => {
-    const frase = DITADOS[nDitado.current % DITADOS.length]
-    nDitado.current += 1
+  const comecarFala = () => {
     const el = ta.current
-    const pos = el ? el.selectionStart : texto.length
-    const antes = texto.slice(0, pos)
-    const depois = texto.slice(pos)
-    const sep = antes && !/\s$/.test(antes) ? ' ' : ''
-    const novo = antes + sep + frase + (depois && !/^\s/.test(depois) ? ' ' : '') + depois
-    mudarTexto(novo, true)
-    requestAnimationFrame(() => {
-      if (!el) return
-      const p = (antes + sep + frase).length
-      el.focus()
-      el.setSelectionRange(p, p)
-    })
+    const fimTexto = textoRef.current.length
+    cursor.current = el ? { ini: el.selectionStart, fim: el.selectionEnd } : { ini: fimTexto, fim: fimTexto }
+    inseridos.current = 0
+    setSeg(0)
+    setPronto(false)
+    setParando(false)
+    fala.iniciar()
   }
-
   const falar = () => {
-    if (fase === 'gravando') {
-      setFase('transformando')
+    if (demo) {
+      setDemo(null)
       return
     }
-    if (fase === 'transformando') return
-    if (e.permissoes.mic === 'ok') {
-      setSeg(0)
-      setFase('gravando')
-    } else setPermissao(true)
+    if (fala.ouvindo) {
+      if (parando) return
+      setParando(true)
+      fala.parar()
+      return
+    }
+    if (!fala.suportado) {
+      aviso('erro', ...MSG_ERRO['sem-suporte'])
+      return
+    }
+    if (e.permissoes.mic === 'ok') comecarFala()
+    else setPermissao(true)
   }
   const responderPermissao = (ok: boolean) => {
     setPermissao(false)
     mudar((v) => {
       v.permissoes.mic = ok ? 'ok' : undefined
     })
-    if (ok) {
-      setSeg(0)
-      setFase('gravando')
-    } else aviso('erro', 'Sem acesso ao microfone', 'Libere o acesso no seu dispositivo e toque em “Falar” de novo.')
+    // "Permitir" abre o pedido real do navegador
+    if (ok) comecarFala()
+    else aviso('erro', 'Sem acesso ao microfone', 'Libere o acesso no seu dispositivo e toque em “Falar” de novo.')
   }
 
   /* ---- atalhos de teclado (M, R, +, -, Esc) */
@@ -301,11 +345,12 @@ export function Editor({ variante, overlay }: { variante?: VarEditor; overlay?: 
     fase === 'gravando' ? (
       <>
         <span className="rd-balao__rec" /> <b>Estou ouvindo… {Math.floor(seg / 60)}:{String(seg % 60).padStart(2, '0')}</b>
-        <span>Toque em “Parar” quando terminar.</span>
+        {fala.parcial ? <span className="rd-balao__ao-vivo">“{fala.parcial}”</span> : <span>Fale com calma. Toque em “Parar” quando terminar.</span>}
       </>
     ) : fase === 'transformando' ? (
       <>
         <Loader2 className="rd-gira" /> <b>Transformando sua fala em texto…</b>
+        {fala.parcial && <span className="rd-balao__ao-vivo">“{fala.parcial}”</span>}
       </>
     ) : fase === 'pronto' ? (
       <>
@@ -344,6 +389,11 @@ export function Editor({ variante, overlay }: { variante?: VarEditor; overlay?: 
       <main className="rd-foco__corpo">
         <h1 className="rd-foco__tema">Tema: {ATIVIDADE.tema}</h1>
         <BotoesApoio materiais={!semMateriais} aoMateriais={() => setMateriais(true)} aoOrientacoes={() => setOrientacoes(true)} />
+        {e.exemplo && (
+          <span className="rd-selo-exemplo rd-selo-exemplo--centro" title="As fotos e PDFs ainda não são lidos automaticamente. Confira e reescreva com o seu texto.">
+            {SELO_EXEMPLO}
+          </span>
+        )}
         {lacunas > 0 && (
           <motion.button type="button" className="rd-aviso-lacuna" onClick={irParaLacuna} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}>
             <b>Pegamos as partes que deu para ler.</b> Complete os trechos marcados com […]. Toque aqui para ir ao próximo.
@@ -364,6 +414,10 @@ export function Editor({ variante, overlay }: { variante?: VarEditor; overlay?: 
             onChange={(ev) => mudarTexto(ev.target.value)}
             onScroll={sincronizar}
             onClick={selecionarLacuna}
+            onSelect={() => {
+              // durante o ditado, a fala entra onde o estudante deixar o cursor
+              if (fala.ouvindo && ta.current) cursor.current = { ini: ta.current.selectionStart, fim: ta.current.selectionEnd }
+            }}
             onKeyDown={teclaTexto}
             onPaste={(ev) => {
               ev.preventDefault()

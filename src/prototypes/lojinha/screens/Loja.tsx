@@ -2,12 +2,14 @@ import { motion } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
 import { ItemCard } from '../components/cards'
 import { Estrelas } from '../components/ui'
-import { CATEGORIAS, DESTAQUES, ITEM } from '../data'
+import { CATEGORIAS, DESTAQUES, ITEM, ITENS } from '../data'
 import { useLoja } from '../store'
 
 /** Loja — início */
 export default function Loja() {
-  const { ir } = useLoja()
+  const { ir, visivel } = useLoja()
+  const destaques = DESTAQUES.filter((id) => visivel(ITEM[id]))
+  const categorias = CATEGORIAS.filter((c) => ITENS.some((i) => i.cat === c.id && visivel(i)))
   return (
     <div className="lj-loja">
       <motion.section className="lj-banner lj-banner--loja" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} onClick={() => ir({ id: 'categoria', cat: 'avatares' })} role="button" aria-label="Ver novos avatares">
@@ -34,7 +36,7 @@ export default function Loja() {
           </button>
         </div>
         <div className="lj-cats">
-          {CATEGORIAS.map((c, i) => (
+          {categorias.map((c, i) => (
             <motion.button
               key={c.id}
               className={`lj-cat ${i === 0 ? 'is-on' : ''}`}
@@ -62,7 +64,7 @@ export default function Loja() {
           </button>
         </div>
         <div className="lj-destaques">
-          {DESTAQUES.map((id, i) => (
+          {destaques.map((id, i) => (
             <ItemCard key={id} item={ITEM[id]} i={i} variante="destaque" />
           ))}
         </div>

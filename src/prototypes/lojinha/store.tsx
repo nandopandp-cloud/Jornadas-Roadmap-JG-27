@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { HOJE, ITEM, MOV_TRAJE, MOVS_BASE, RESGATE_TRAJE, RESGATES_BASE, type CategoriaId, type Mov, type Resgate } from './data'
+import { HOJE, ITEM, MOV_TRAJE, MOVS_BASE, RESGATE_TRAJE, RESGATES_BASE, type CategoriaId, type Item, type Mov, type Resgate } from './data'
 
 /* =====================================================================
    Estado do protótipo Lojinha
@@ -67,6 +67,10 @@ type Ctx = {
   toasts: Toast[]
   toast: (texto: string, tipo?: Toast['tipo'], acao?: Toast['acao']) => void
   fecharToast: (id: number) => void
+  /** itens à venda nesta loja (a standalone mostra todos; a Squad filtra pela nação do explorador) */
+  visivel: (it: Item) => boolean
+  /** texto do vazio quando o filtro da plataforma deixa uma categoria sem itens */
+  textoVazio?: string
 }
 const C = createContext<Ctx | null>(null)
 export const useLoja = () => useContext(C)!
@@ -78,6 +82,10 @@ export type LigacaoLoja = {
   aoEquipar?: (itemId: string) => void
   salvo?: State
   aoSalvar?: (s: State) => void
+  /** opcional: só mostra os itens que passarem (ex.: trajes da nação do explorador) */
+  filtroItem?: (it: Item) => boolean
+  /** opcional: texto do vazio de uma categoria que o filtro esvaziou */
+  textoVazio?: string
 }
 
 export function LojaProvider({ start, children, ligacao }: { start: Inicio; children: ReactNode; ligacao?: LigacaoLoja }) {
@@ -152,5 +160,7 @@ export function LojaProvider({ start, children, ligacao }: { start: Inicio; chil
     }
   }, [toast])
 
-  return <C.Provider value={{ s, toasts, toast, fecharToast, ...api }}>{children}</C.Provider>
+  const filtro = ligacao?.filtroItem
+  const visivel = useCallback((it: Item) => (filtro ? filtro(it) : true), [filtro])
+  return <C.Provider value={{ s, toasts, toast, fecharToast, visivel, textoVazio: ligacao?.textoVazio, ...api }}>{children}</C.Provider>
 }
