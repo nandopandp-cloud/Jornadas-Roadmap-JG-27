@@ -456,8 +456,8 @@ function RankingNacoes() {
                 </span>
               </motion.div>
               <motion.img
-                className="lg-nacao__heroi"
-                src={arte(n.personagem)}
+                className={cx('lg-nacao__heroi', p.pos === 1 && n.personagemLider && 'lg-nacao__heroi--lider')}
+                src={arte(p.pos === 1 ? (n.personagemLider ?? n.personagem) : n.personagem)}
                 alt=""
                 initial={{ y: 200 }}
                 animate={{ y: p.pos === 1 ? [0, -10, 0] : 0 }}

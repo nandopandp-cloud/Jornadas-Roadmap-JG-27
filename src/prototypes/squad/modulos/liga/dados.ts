@@ -6,7 +6,7 @@ import type { Nacao } from './regras'
 
 const l = (n: string) => `liga-das-estrelas/${n}`
 
-export const NACOES: Record<Nacao, { id: Nacao; nome: string; cor: string; corEscura: string; emblema: string; bandeira: string; filtroBandeira?: string; personagem: string; corredor: string; explorador: string }> = {
+export const NACOES: Record<Nacao, { id: Nacao; nome: string; cor: string; corEscura: string; emblema: string; bandeira: string; filtroBandeira?: string; personagem: string; personagemLider?: string; corredor: string; explorador: string }> = {
   natuur: {
     id: 'natuur',
     nome: 'Natuur',
@@ -14,7 +14,8 @@ export const NACOES: Record<Nacao, { id: Nacao; nome: string; cor: string; corEs
     corEscura: '#237A1E',
     emblema: 'comum/emblema-natuur',
     bandeira: l('bandeira-verde'),
-    personagem: 'comum/explorador-natuur',
+    personagem: 'batalhas/personagem-natuur-punho',
+    personagemLider: 'batalhas/personagem-natuur-vitoria',
     corredor: l('corredor-natuur'),
     explorador: 'comum/explorador-natuur',
   },
@@ -26,7 +27,7 @@ export const NACOES: Record<Nacao, { id: Nacao; nome: string; cor: string; corEs
     emblema: 'comum/emblema-yugen',
     // não existe bandeira roxa: usamos a verde com a cor girada para o roxo
     bandeira: l('bandeira-verde'),
-    filtroBandeira: 'hue-rotate(150deg) saturate(1.1)',
+    filtroBandeira: 'hue-rotate(150deg) saturate(2.4) brightness(0.8)',
     personagem: l('personagem-yugen-comemorando'),
     corredor: l('corredor-yugen'),
     explorador: 'comum/explorador-yugen',
@@ -118,8 +119,8 @@ const cache = new Map<string, Aluno[]>()
 /**
  * Universo de alunos que pontuaram na temporada (o explorador NÃO está aqui).
  * A escola do explorador entra com ~1 em cada 10 alunos, então a turma dele tem ~20 colegas.
- * Estrelas: 100 por missão (até 4) + estrelas avulsas de outras atividades, teto de 400 por temporada.
- * `lider`: cenário do atalho "1º lugar" (ninguém passa de 380 estrelas).
+ * Estrelas: só das missões da Liga, 100 por missão (até 4 = 400).
+ * `lider`: cenário do atalho "1º lugar" (ninguém passa de 300 estrelas).
  */
 export function universo(escolaDoExplorador: string, lider: boolean): Aluno[] {
   const chave = `${escolaDoExplorador}|${lider}`
@@ -135,12 +136,12 @@ export function universo(escolaDoExplorador: string, lider: boolean): Aluno[] {
     const turma = `${ano} ${LETRAS[Math.floor(r() * LETRAS.length)]}`
     const x = r()
     const nacao: Nacao = x < 0.36 ? 'natuur' : x < 0.69 ? 'yugen' : 'astra'
-    // missões concluídas (1 a 4) com pesos; estrelas avulsas em dezenas
+    // missões concluídas (1 a 4) com pesos
     const y = r()
     const missoes = y < 0.36 ? 1 : y < 0.68 ? 2 : y < 0.96 ? 3 : 4
-    // estrelas avulsas de outras atividades (múltiplos de 3); 4 missões já é o máximo da temporada
-    let estrelas = missoes === 4 ? 400 : Math.min(400, missoes * 100 + Math.floor(r() * 33) * 3)
-    if (lider) estrelas = Math.min(380, Math.round(estrelas * 0.95))
+    // estrelas só vêm das missões da Liga: 100 por missão, 400 no máximo
+    let estrelas = missoes * 100
+    if (lider) estrelas = Math.min(300, estrelas)
     // nomes sem repetição: combinação única de nome + sobrenome (+ inicial do meio quando acabam as combinações)
     const k = (i * 7919) % N
     const base = PRIMEIROS.length * SOBRENOMES.length

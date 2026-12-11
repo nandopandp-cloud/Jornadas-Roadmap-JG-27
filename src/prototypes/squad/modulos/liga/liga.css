@@ -1368,6 +1368,9 @@ h3.lg-h2 {
   z-index: 2;
   filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.4));
 }
+.lg-nacao--1 .lg-nacao__heroi--lider {
+  height: 54%;
+}
 .lg-minha-nacao {
   --c: #3fa535;
   display: flex;
