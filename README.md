@@ -62,7 +62,7 @@ Navegável completo da nova plataforma do estudante (Exploradores, Ensino Fundam
 - **Avatar por nação:** editor de avatar, banner, avatar do topo e Lojinha embutida mostram só os itens da nação do estudante (+ neutros). No Figma, Astra e Yugen só têm explorador padrão, plataforma e fundos; os demais itens são Natuur. Atalhos `perfil.avatar-astra|yugen|natuur`, `lojinha.avatares-astra|yugen|natuur`.
 - **Sidebar:** Lojinha no grupo Destaques.
 - **Planetas:** o carrossel mostra o mesmo planeta 3D girando da Home (sem arrastar); clicar nele leva direto à trilha; cabeçalho da trilha refeito pelo frame "Planetas | Nível - Trilha Início".
-- **Pontos dos quizzes:** batalhas, treinos e biblioteca dão 10 pts por acerto e +10 de bônus quando acerta todas. Narrativas, Lição e Olimpíadas mantêm 20 por acerto (fora do pedido).
+- **Pontos (regra única):** todo quiz, em qualquer modalidade (batalhas, treinos, biblioteca, narrativas, lição, Olimpíadas, Prova Genial, Raio-X), vale 10 pts por acerto e +10 de bônus quando acerta todas; parcial vale metade. Fica em `nucleo/regras.ts`.
 - **Estrelas da Liga:** vêm só das missões da área da Liga; `premiar()` ignora estrelas fora dela (`liga: true`).
 - **Teclado no quiz:** A, B, C, D marcam a alternativa (Enter responde), em todos os quizzes de múltipla escolha.
 - **Arena (Olimpíadas):** a roleta do Desafio para sozinha em 5 s, com contagem no botão; o traje dourado do onboarding só flutua (sem giro).
@@ -74,7 +74,7 @@ Navegável completo da nova plataforma do estudante (Exploradores, Ensino Fundam
 - **Escolas:** atividades abertas de Escolas mantêm Escolas marcada na navegação; o VOLTAR retorna ao card de origem.
 - **Poderes:** a conta começa com 2 de cada (Luz Cósmica, Missão Arriscada, Cartas da Verdade). Máximo de 2 por prova, um por questão.
 - **Prova Genial:** a 1ª saída da tela dá aviso, a 2ª alerta de bloqueio, a 3ª bloqueia e envia sem prêmio. Missão Arriscada tira o valor da questão ao errar (e não o dobro, como no Figma).
-- **Batalhas:** pontos = acertos × 10 + bônus de 10 se acertar todas + 100 extras na vitória (50 no empate). Sem estrelas.
+- **Batalhas:** só os pontos dos acertos (+ bônus); vencer ou empatar não dá pontos extras nem estrelas. Missão Arriscada (Prova Genial): +10 ao acertar, −10 ao errar.
 - **Galáxia dos Campeões:** o elo sobe um nível a cada baú aberto.
 - **Planeta Terra (cronograma):** 4 níveis, um por bimestre; hoje simulado em 11/12/2026, com seletor de data na trilha.
 - **Desafio Adaptativo:** a entrada por Escolas abre sempre "Grande viagem ao Egito", como no Figma.
