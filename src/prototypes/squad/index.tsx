@@ -14,8 +14,11 @@ type Inicio = { rota: Rota; conta?: Partial<Conta> }
 
 /** atalhos especiais (além de <modulo> e <modulo>.<tela>) */
 const ESPECIAIS: Record<string, () => Inicio> = {
-  entrada: () => ({ rota: { mod: 'login' }, conta: { logado: false } }),
+  // 1º acesso: login → onboarding das nações → Home (é a entrada padrão de #/p/squad)
+  entrada: () => ({ rota: { mod: 'login' }, conta: { logado: false, onboardingFeito: false } }),
   'primeiro-acesso': () => ({ rota: { mod: 'login' }, conta: { logado: false, onboardingFeito: false } }),
+  // quem já escolheu a nação: login → Home
+  'entrada-retorno': () => ({ rota: { mod: 'login' }, conta: { logado: false } }),
   'olimpiadas-ligadas': () => ({ rota: { mod: 'olimpiadas' }, conta: { olimpiadas: { ativa: true, fase: 'abertura', encerrou: false, novo: false } } }),
 }
 
@@ -25,7 +28,7 @@ function resolver(screen?: string | null): Inicio {
   const [mod, ...resto] = screen.split('.')
   const tela = resto.join('.') || undefined
   if (!MODULO[mod]) return { rota: { mod: 'home' } }
-  if (mod === 'login') return { rota: { mod, tela }, conta: { logado: false } }
+  if (mod === 'login') return { rota: { mod, tela }, conta: { logado: false, onboardingFeito: false } }
   if (mod === 'onboarding') return { rota: { mod, tela }, conta: { onboardingFeito: false } }
   if (mod === 'olimpiadas' && tela === 'ranking-final') return { rota: { mod, tela }, conta: { olimpiadas: { ativa: false, fase: 'venceu', encerrou: true, novo: true } } }
   if (mod === 'olimpiadas') return { rota: { mod, tela }, conta: { olimpiadas: { ativa: true, fase: 'aberta', encerrou: false, novo: false } } }

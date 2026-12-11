@@ -31,26 +31,56 @@ const NAV_CEL = ['home', 'escolas', 'planetas', 'batalhas']
 /** ícone da Classificação/Olimpíadas (coroa de louros dourada) */
 const IC_OLIMP = 'olimpiadas/icone-trofeu'
 
-function IconeLateral({ id, ativo, onClick, children, rotulo, borda, ponto }: { id?: string; ativo?: boolean; onClick: () => void; children?: ReactNode; rotulo: string; borda?: boolean; ponto?: boolean }) {
+/** rótulos da sidebar expandida (Figma "Sidebar" Open=true) */
+const ROT_LATERAL: Record<string, string> = {
+  home: 'Página inicial',
+  escolas: 'Escola',
+  biblioteca: 'Biblioteca',
+  liga: 'Liga das Estrelas',
+  treinos: 'Treinos',
+  batalhas: 'Batalhas',
+  narrativas: 'Narrativas',
+  planetas: 'Planetas',
+}
+/** legendas dos grupos, na ordem dos separadores de LATERAL */
+const CAP_LATERAL = ['Destaques', 'Sua trilha']
+
+/** desktop (> 1100 px): a sidebar expande no lugar; abaixo disso o ☰ abre a gaveta */
+function useDesktop() {
+  const q = '(min-width: 1101px)'
+  const [d, setD] = useState(() => typeof window === 'undefined' || window.matchMedia(q).matches)
+  useEffect(() => {
+    const m = window.matchMedia(q)
+    const f = () => setD(m.matches)
+    m.addEventListener('change', f)
+    return () => m.removeEventListener('change', f)
+  }, [])
+  return d
+}
+
+function IconeLateral({ id, ativo, onClick, children, rotulo, borda, ponto, aberta, semRotulo }: { id?: string; ativo?: boolean; onClick: () => void; children?: ReactNode; rotulo: string; borda?: boolean; ponto?: boolean; aberta?: boolean; semRotulo?: boolean }) {
   const [dica, setDica] = useState<{ x: number; y: number } | null>(null)
+  const comRotulo = aberta && !semRotulo
   return (
     <>
       <button
         type="button"
         aria-label={rotulo}
         aria-current={ativo ? 'page' : undefined}
-        className={cx('sq-ic', ativo && 'sq-ic--ativo', borda && 'sq-ic--borda')}
+        className={cx('sq-ic', ativo && 'sq-ic--ativo', borda && 'sq-ic--borda', comRotulo && 'sq-ic--rotulo')}
         onClick={onClick}
         onMouseEnter={(e) => {
+          if (comRotulo) return
           const r = e.currentTarget.getBoundingClientRect()
           setDica({ x: r.right + 10, y: r.top + r.height / 2 })
         }}
         onMouseLeave={() => setDica(null)}
       >
-        {children ?? <Arte n={icModulo(id!)} />}
+        <span className="sq-ic__arte">{children ?? <Arte n={icModulo(id!)} />}</span>
+        {comRotulo && <span className="sq-ic__rot">{rotulo}</span>}
         {ponto && <span className="sq-ic__ponto" />}
       </button>
-      {dica && (
+      {dica && !comRotulo && (
         <span className="sq-dica-lat" style={{ left: dica.x, top: dica.y }}>
           {rotulo}
         </span>
@@ -65,6 +95,18 @@ export function Casca({ children }: { children: ReactNode }) {
   const menu = painel === 'menu'
   const setMenu = (v: boolean) => abrirPainel(v ? 'menu' : null)
   const [sair, setSair] = useState(false)
+  const desktop = useDesktop()
+  // desktop: ☰ expande/recolhe a própria sidebar (84 ↔ 260 px), empurrando o conteúdo
+  const [expandida, setExpandida] = useState(false)
+  const aberta = desktop && expandida
+  useEffect(() => {
+    // pedidos de abrirPainel('menu') no desktop expandem a sidebar em vez de abrir a gaveta
+    if (desktop && painel === 'menu') {
+      setExpandida(true)
+      abrirPainel(null)
+    }
+  }, [desktop, painel, abrirPainel])
+  const alternarMenu = () => (desktop ? setExpandida((v) => !v) : setMenu(true))
   const olimp = c.olimpiadas.ativa
   const naoLidas = c.notificacoes.filter((n) => !n.lida).length
   // telas de atividade abertas a partir de Escolas mantêm Escolas marcada na navegação
@@ -74,36 +116,56 @@ export function Casca({ children }: { children: ReactNode }) {
   const fecharTudo = () => abrirPainel(null)
 
   return (
-    <div className={cx('sq-casca', cheia && 'sq-casca--cheia', olimp && 'sq-casca--olimp')}>
+    <div className={cx('sq-casca', cheia && 'sq-casca--cheia', olimp && 'sq-casca--olimp', aberta && 'sq-casca--aberta')}>
       {/* ---------------- sidebar ---------------- */}
       <nav className="sq-lateral" aria-label="Navegação principal">
-        <IconeLateral rotulo="Menu" borda onClick={() => setMenu(true)}>
-          <Menu size={22} />
-        </IconeLateral>
+        <div className="sq-lateral__topo">
+          {aberta && <img className="sq-lateral__logo" src={arte('comum/logo-jovens-genios')} alt="Jovens Gênios" />}
+          <IconeLateral rotulo={aberta ? 'Recolher menu' : 'Expandir menu'} borda semRotulo aberta={aberta} onClick={alternarMenu}>
+            <Menu size={22} />
+          </IconeLateral>
+        </div>
         {olimp ? (
           <>
-            <IconeLateral id="home" rotulo="Página inicial" ativo={rota.mod === 'olimpiadas' && rota.tela !== 'classificacao'} onClick={() => ir('olimpiadas')} />
+            <IconeLateral id="home" rotulo="Página inicial" aberta={aberta} ativo={rota.mod === 'olimpiadas' && rota.tela !== 'classificacao'} onClick={() => ir('olimpiadas')} />
             <div className="sq-lateral__sep" />
-            <IconeLateral rotulo="Classificação" ativo={rota.mod === 'olimpiadas' && rota.tela === 'classificacao'} onClick={() => ir('olimpiadas', 'classificacao')}>
+            <IconeLateral rotulo="Classificação" aberta={aberta} ativo={rota.mod === 'olimpiadas' && rota.tela === 'classificacao'} onClick={() => ir('olimpiadas', 'classificacao')}>
               <Arte n={IC_OLIMP} />
             </IconeLateral>
           </>
         ) : (
-          LATERAL.flatMap((id, i) => (c.olimpiadas.encerrou && i === 5 ? ['olimpiadas', id] : [id])).map((id, i) =>
-            id === '-' ? (
-              <div key={i} className="sq-lateral__sep" />
-            ) : (
-              <IconeLateral key={id} id={id} rotulo={id === 'olimpiadas' ? 'Olimpíadas · Ranking final' : MODULO[id]?.nome ?? id} ativo={ativo(id)} ponto={id === 'olimpiadas' && c.olimpiadas.novo} onClick={() => (id === 'olimpiadas' ? ir('olimpiadas', 'ranking-final') : ir(id))}>
-                {id === 'olimpiadas' ? <Arte n={IC_OLIMP} /> : undefined}
-              </IconeLateral>
-            ),
-          )
+          (() => {
+            let sep = 0
+            return LATERAL.flatMap((id, i) => (c.olimpiadas.encerrou && i === 5 ? ['olimpiadas', id] : [id])).map((id, i) =>
+              id === '-' ? (
+                aberta ? (
+                  <div key={i} className="sq-lateral__cap">
+                    {CAP_LATERAL[sep++]}
+                  </div>
+                ) : (
+                  <div key={i} className="sq-lateral__sep" />
+                )
+              ) : (
+                <IconeLateral
+                  key={id}
+                  id={id}
+                  aberta={aberta}
+                  rotulo={id === 'olimpiadas' ? (aberta ? 'Olimpíadas' : 'Olimpíadas · Ranking final') : (ROT_LATERAL[id] ?? MODULO[id]?.nome ?? id)}
+                  ativo={ativo(id)}
+                  ponto={id === 'olimpiadas' && c.olimpiadas.novo}
+                  onClick={() => (id === 'olimpiadas' ? ir('olimpiadas', 'ranking-final') : ir(id))}
+                >
+                  {id === 'olimpiadas' ? <Arte n={IC_OLIMP} /> : undefined}
+                </IconeLateral>
+              ),
+            )
+          })()
         )}
         <div className="sq-lateral__fim">
-          <IconeLateral rotulo="Ajuda" borda onClick={() => abrirPainel('ajuda')}>
+          <IconeLateral rotulo={aberta ? 'Me ajuda' : 'Ajuda'} borda aberta={aberta} onClick={() => abrirPainel('ajuda')}>
             <CircleHelp size={22} />
           </IconeLateral>
-          <IconeLateral rotulo="Sair" borda onClick={() => setSair(true)}>
+          <IconeLateral rotulo="Sair" borda aberta={aberta} onClick={() => setSair(true)}>
             <LogOut size={22} />
           </IconeLateral>
         </div>
@@ -184,7 +246,7 @@ export function Casca({ children }: { children: ReactNode }) {
       </nav>
 
       {/* ---------------- painéis ---------------- */}
-      <AnimatePresence>{menu && <MenuExpandido key="menu" onFechar={() => setMenu(false)} onSair={() => setSair(true)} />}</AnimatePresence>
+      <AnimatePresence>{menu && !desktop && <MenuExpandido key="menu" onFechar={() => setMenu(false)} onSair={() => setSair(true)} />}</AnimatePresence>
       <AnimatePresence>
         {painel === 'notificacoes' && <PopNotificacoes key="n" />}
         {painel === 'usuario' && <PopUsuario key="u" onSair={() => setSair(true)} />}
