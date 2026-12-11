@@ -3,7 +3,7 @@ import { Box, Check, ChevronLeft, ChevronRight, CircleCheck, Clock, Gem, Package
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Btn, ItemArte, Pontos } from '../components/ui'
-import { CAT, ITEM, dataCurta, fmt, type Resgate, type StatusResgate } from '../data'
+import { CAT, dataCurta, fmt, type Resgate, type StatusResgate } from '../data'
 import { useLoja } from '../store'
 import { Banner } from './Historico'
 
@@ -56,6 +56,7 @@ export default function Resgates({ abrir }: { abrir?: string }) {
 }
 
 function Miniatura({ r }: { r: Resgate }) {
+  const { ITEM } = useLoja()
   const it = ITEM[r.item]
   return <span className="lj-tabela__thumb">{r.img ? <img src={r.img} alt="" /> : <ItemArte item={it} />}</span>
 }
@@ -84,6 +85,7 @@ function ChipTipo({ tipo }: { tipo: 'digital' | 'fisico' }) {
 }
 
 function Linha({ r, i, onAbrir }: { r: Resgate; i: number; onAbrir: () => void }) {
+  const { ITEM } = useLoja()
   const it = ITEM[r.item]
   return (
     <motion.div layout className="lj-tabela__linha" initial={{ opacity: 0, y: -10, backgroundColor: '#e3f7f4' }} animate={{ opacity: 1, y: 0, backgroundColor: 'rgba(255,255,255,0)' }} transition={{ delay: i * 0.05, backgroundColor: { duration: 1.6 } }}>
@@ -115,7 +117,7 @@ function Linha({ r, i, onAbrir }: { r: Resgate; i: number; onAbrir: () => void }
 
 /* ---------------- painel lateral de detalhes ---------------- */
 function Detalhe({ r, onFechar }: { r?: Resgate; onFechar: () => void }) {
-  const { s, ir, equipar, toast } = useLoja()
+  const { s, ir, equipar, toast, ITEM } = useLoja()
   useEffect(() => {
     if (!r) return
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && onFechar()

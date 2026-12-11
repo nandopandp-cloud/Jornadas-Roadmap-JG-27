@@ -2,10 +2,11 @@
 // Cada item pertence a uma nação (ou a 'todas'): o editor só mostra os da nação do explorador (c.usuario.nacao).
 // Fonte principal: pasta do Drive "Assets por nação" (public/squad/drive): 12 personagens, 4 Yunaras e os efeitos de cada
 // nação, mais os cenários (Conquistas › Cenários). Plataforma = Perfil › Componentes › Plataforma; Planeta = Batalhas ›
-// Background=<nação>; Base da Nação = Onboarding › Bases. Trajes, pets coloridos e fundos da Lojinha seguem da Natuur.
-import { ITEM as ITEM_LOJA, RESGATES_BASE, type Resgate } from '../../../lojinha/data'
+// Background=<nação>; Base da Nação = Onboarding › Bases. A Lojinha da Squad vende estes mesmos itens (campo `loja`):
+// resgatou lá, libera aqui. Os padrões de cada nação (e as armaduras) já vêm liberados.
+import type { Resgate } from '../../../lojinha/data'
 import type { Conta } from '../../nucleo/dados'
-import { cenariosConquistados, nacaoDoCenario } from '../conquistas/dados'
+import { CENARIOS_LOJA, cenariosConquistados, nacaoDoCenario } from '../conquistas/dados'
 
 export type Raridade = 'comum' | 'raro' | 'lendario' | 'especial'
 export type AbaAvatar = 'personagem' | 'pets' | 'efeitos' | 'fundo'
@@ -26,6 +27,8 @@ export type ItemAvatar = {
   bloqueado?: boolean
   /** id do item na Lojinha: desbloqueia quando for resgatado lá */
   loja?: string
+  /** preço na Lojinha (pontos) */
+  preco?: number
   /** já vem liberado mesmo tendo par na Lojinha */
   livre?: boolean
   /** item de evento (Armadura Olímpica) */
@@ -52,6 +55,9 @@ const CATEGORIA: Record<string, { nome: string; raridade: Raridade }> = {
   ferias: { nome: 'Férias', raridade: 'lendario' },
   fantasia: { nome: 'Fantasia', raridade: 'especial' },
 }
+/** item vendido na Lojinha da Squad (id da Lojinha = drive-<id do editor>) */
+const vende = (it: ItemAvatar, preco: number): ItemAvatar => ({ ...it, loja: `drive-${it.id}`, preco })
+const PRECO_PERSONAGEM: Record<string, number> = { pijama: 50000, ferias: 100000 }
 /** variações de cada nação (arquivos <nação>-<categoria>-<variação>) */
 const VARIACOES: Record<Nacao, string[]> = {
   natuur: ['armadura-comum', 'armadura-camuflado', 'armadura-guerreiro', 'pijama-comum', 'pijama-lua', 'pijama-tigre', 'ferias-explorador', 'ferias-safari', 'ferias-ferramentas', 'fantasia-magia', 'fantasia-masmorra', 'fantasia-pixel'],
@@ -70,22 +76,12 @@ const PERSONAGENS_DRIVE: ItemAvatar[] = (Object.keys(VARIACOES) as Nacao[]).flat
     const base: ItemAvatar = { id: `${n}-${v}`, nome: `${CATEGORIA[cat].nome} ${NOME_VAR[varia] ?? varia}`, aba: 'personagem', nacao: n, raridade: CATEGORIA[cat].raridade, arte: D(`avatares/${n}-${v}`) }
     if (v === 'armadura-comum') return { ...base, ...PADRAO[n], nome: 'Explorador' }
     // os especiais (Fantasia) chegam por eventos: bloqueados no protótipo
-    return cat === 'fantasia' ? { ...base, bloqueado: true } : base
+    if (cat === 'fantasia') return { ...base, bloqueado: true }
+    // armaduras já vêm liberadas; pijamas e férias são vendidos na Lojinha
+    if (cat === 'armadura') return base
+    return vende(base, PRECO_PERSONAGEM[v.split('-')[0]] + (varia === 'explorador' ? 20000 : 0))
   }),
 )
-
-/** trajes da Lojinha oferecidos no editor (os demais aparecem quando resgatados) */
-const TRAJES_LOJA = ['traje-galactico', 'traje-cosmico', 'traje-minerador', 'traje-solar', 'traje-nebulosa', 'traje-tech']
-const rarLoja = (r: string): Raridade => (r === 'comum' ? 'comum' : r === 'raro' ? 'raro' : 'lendario')
-const skinLoja = (id: string): ItemAvatar => {
-  const i = ITEM_LOJA[id]
-  return { id: `loja-${id}`, nome: i.nome, aba: 'personagem', nacao: nacaoItemLoja(i), raridade: rarLoja(i.raridade), arte: i.img, filtro: i.filtro, loja: id }
-}
-/** Lojinha: trajes (de capuz), pets e cenários são artes da Natuur; o resto (cards, personalização, recompensas) é neutro.
- * A vitrine da Lojinha mostra tudo para todas as nações; no editor, item de outra nação só aparece depois de resgatado. */
-export function nacaoItemLoja(i: { cat: string }): Nacao | 'todas' {
-  return i.cat === 'avatares' || i.cat === 'pets' || i.cat === 'backgrounds' ? 'natuur' : 'todas'
-}
 
 export const SKIN_OLIMPICA: ItemAvatar = { id: 'olimpica', nome: 'Armadura Olímpica', aba: 'personagem', nacao: 'todas', raridade: 'especial', arte: 'olimpiadas/traje-dourado', evento: 'olimpiadas' }
 
@@ -106,18 +102,22 @@ const NOME_YUNARA: Record<string, string> = {
 }
 const YUNARAS: Record<Nacao, string[]> = { natuur: ['hanari', 'zela', 'sivaru', 'arave'], astra: ['talo', 'sivaru', 'hanari-cacto', 'arave'], yugen: ['nori', 'zela', 'bip-azul-e-branco', 'hanari-vitoria-regia'] }
 const RAR_YUNARA: Raridade[] = ['comum', 'comum', 'raro', 'lendario']
-const yunara = (n: Nacao, y: string, k: number, extra: Partial<ItemAvatar> = {}): ItemAvatar => ({ id: `${n}-${y}`, nome: NOME_YUNARA[y] ?? y, aba: 'pets', nacao: n, raridade: RAR_YUNARA[k], arte: D(`yunaras/${n}-${y}`), ...extra })
+const PRECO_YUNARA = [30000, 35000, 60000, 95000]
+/** a 1ª Yunara de cada nação é a padrão (liberada); as outras são vendidas na Lojinha */
+const yunara = (n: Nacao, y: string, k: number, extra: Partial<ItemAvatar> = {}): ItemAvatar => {
+  const it: ItemAvatar = { id: `${n}-${y}`, nome: NOME_YUNARA[y] ?? y, aba: 'pets', nacao: n, raridade: RAR_YUNARA[k], arte: D(`yunaras/${n}-${y}`), ...extra }
+  return k === YUNARA_PADRAO[n] ? it : vende(it, PRECO_YUNARA[k])
+}
+/** Yunara padrão de cada nação (índice em YUNARAS) */
+const YUNARA_PADRAO: Record<Nacao, number> = { natuur: 2, astra: 0, yugen: 0 }
 const PETS: ItemAvatar[] = [
   { id: 'nenhum-pet', nome: 'Nenhum', aba: 'pets', nacao: 'todas', raridade: 'comum' },
-  // Natuur: Sivaru e Aravé continuam ligados à Lojinha (já vêm liberados)
+  // Natuur: Sivaru (padrão) e Aravé mantêm os ids de antes (seleções salvas)
   yunara('natuur', 'hanari', 0),
   yunara('natuur', 'zela', 1),
-  yunara('natuur', 'sivaru', 2, { id: 'raposa-sivaru', loja: 'pet-raposa', livre: true }),
-  yunara('natuur', 'arave', 3, { id: 'passaro-arave', loja: 'pet-passaro', livre: true }),
+  yunara('natuur', 'sivaru', 2, { id: 'raposa-sivaru' }),
+  yunara('natuur', 'arave', 3, { id: 'passaro-arave' }),
   { id: 'abelhoninha', nome: 'Abelhoninha', aba: 'pets', nacao: 'natuur', raridade: 'comum', arte: P('pet-abelhoninha') },
-  { id: 'raposa-glacial', nome: 'Sivaru Glacial', aba: 'pets', nacao: 'natuur', raridade: 'raro', arte: D('yunaras/natuur-sivaru'), filtro: ITEM_LOJA['pet-raposa-glacial']?.filtro, loja: 'pet-raposa-glacial' },
-  { id: 'passaro-solar', nome: 'Aravé Solar', aba: 'pets', nacao: 'natuur', raridade: 'raro', arte: D('yunaras/natuur-arave'), filtro: ITEM_LOJA['pet-passaro-solar']?.filtro, loja: 'pet-passaro-solar' },
-  { id: 'raposa-lunar', nome: 'Sivaru Lunar', aba: 'pets', nacao: 'natuur', raridade: 'comum', arte: D('yunaras/natuur-sivaru'), filtro: ITEM_LOJA['pet-raposa-lunar']?.filtro, loja: 'pet-raposa-lunar' },
   ...(['astra', 'yugen'] as const).flatMap((n) => YUNARAS[n].map((y, k) => yunara(n, y, k))),
 ]
 /** efeitos: Drive › <Nação> › Efeitos de background (camadas 16:9 por cima do fundo) */
@@ -127,10 +127,12 @@ const EFEITOS_NACAO: Record<Nacao, [string, string][]> = {
   yugen: [['pixels-de-energia', 'Pixels de Energia'], ['aneis-tecnologicos', 'Anéis Tecnológicos'], ['cristais', 'Cristais'], ['fragmentos', 'Fragmentos']],
 }
 const RAR_EFEITO: Raridade[] = ['comum', 'raro', 'raro', 'lendario', 'lendario', 'especial']
+/** o 1º efeito de cada nação é o padrão (liberado); os outros são vendidos na Lojinha */
+const PRECO_EFEITO = [0, 40000, 45000, 80000, 85000, 90000]
 const EFEITOS: ItemAvatar[] = [
   { id: 'nenhum-efeito', nome: 'Nenhum', aba: 'efeitos', nacao: 'todas', raridade: 'comum' },
   ...(Object.keys(EFEITOS_NACAO) as Nacao[]).flatMap((n) =>
-    EFEITOS_NACAO[n].map(([e, nome], k): ItemAvatar => ({
+    EFEITOS_NACAO[n].map(([e, nome], k): ItemAvatar => (k === 0 ? (x: ItemAvatar) => x : (x: ItemAvatar) => vende(x, PRECO_EFEITO[k]))({
       // Folhas e Pólen da Natuur mantêm os ids de antes (seleções salvas)
       id: n === 'natuur' && e === 'folhas' ? 'folhas' : n === 'natuur' && e === 'polen' ? 'polem' : `${n}-${e}`,
       nome,
@@ -142,29 +144,41 @@ const EFEITOS: ItemAvatar[] = [
   ),
 ]
 const FUNDOS_FIGMA: ItemAvatar[] = [
-  { id: 'planeta-natuur', nome: 'Planeta Natuur', aba: 'fundo', nacao: 'natuur', raridade: 'comum', arte: P('fundo-planeta-natuur') },
-  { id: 'base-da-nacao', nome: 'Base da Nação', aba: 'fundo', nacao: 'natuur', raridade: 'raro', arte: P('fundo-base-da-nacao'), loja: 'bg-base-nacao', livre: true, paisagem: true },
+  vende({ id: 'planeta-natuur', nome: 'Planeta Natuur', aba: 'fundo', nacao: 'natuur', raridade: 'comum', arte: P('fundo-planeta-natuur') }, 30000),
+  { id: 'base-da-nacao', nome: 'Base da Nação', aba: 'fundo', nacao: 'natuur', raridade: 'raro', arte: P('fundo-base-da-nacao'), paisagem: true },
   { id: 'arena', nome: 'Arena', aba: 'fundo', nacao: 'todas', raridade: 'raro', arte: P('fundo-arena') },
 ]
 /** Astra e Yugen: Planeta (Batalhas › Background=<nação>) e Base da Nação (Onboarding › Bases) */
 const FUNDOS_NACAO: ItemAvatar[] = [
   ...(['natuur', 'astra', 'yugen'] as const).map((n): ItemAvatar => ({ id: `espaco-${n}`, nome: `Espaço ${n[0].toUpperCase()}${n.slice(1)}`, aba: 'fundo', nacao: n, raridade: 'comum', arte: D(`cenarios/nacoes/espaco-${n}`), paisagem: true })),
-  { id: 'planeta-astra', nome: 'Planeta Astra', aba: 'fundo', nacao: 'astra', raridade: 'comum', arte: 'batalhas/fundo-deserto-astra', paisagem: true },
+  vende({ id: 'planeta-astra', nome: 'Planeta Astra', aba: 'fundo', nacao: 'astra', raridade: 'comum', arte: 'batalhas/fundo-deserto-astra', paisagem: true }, 30000),
   { id: 'base-astra', nome: 'Base da Nação', aba: 'fundo', nacao: 'astra', raridade: 'raro', arte: 'onboarding/base-astra', paisagem: true },
-  { id: 'planeta-yugen', nome: 'Planeta Yugen', aba: 'fundo', nacao: 'yugen', raridade: 'comum', arte: 'batalhas/fundo-cidade-yugen', paisagem: true },
+  vende({ id: 'planeta-yugen', nome: 'Planeta Yugen', aba: 'fundo', nacao: 'yugen', raridade: 'comum', arte: 'batalhas/fundo-cidade-yugen', paisagem: true }, 30000),
   { id: 'base-yugen', nome: 'Base da Nação', aba: 'fundo', nacao: 'yugen', raridade: 'raro', arte: 'onboarding/base-yugen', paisagem: true },
 ]
-const FUNDOS_LOJA = ['bg-floresta-lunar', 'bg-deserto-solar', 'bg-vale-neon', 'bg-oceano', 'bg-aurora']
-const fundoLoja = (id: string): ItemAvatar => {
-  const i = ITEM_LOJA[id]
-  return { id: `loja-${id}`, nome: i.nome, aba: 'fundo', nacao: nacaoItemLoja(i), raridade: rarLoja(i.raridade), arte: P('fundo-base-da-nacao'), filtro: i.filtro, loja: id, paisagem: true }
-}
+/** cenários do Drive vendidos na Lojinha (Lugares e Reinos), para todas as nações */
+const CENARIOS_A_VENDA: ItemAvatar[] = CENARIOS_LOJA.map((x) =>
+  vende({ id: `cenario-${x.id}`, nome: x.nome, aba: 'fundo', nacao: 'todas', raridade: x.grupo === 'Reinos' ? 'lendario' : 'raro', arte: x.arte, paisagem: true }, x.grupo === 'Reinos' ? 85000 : 55000),
+)
 
 /* ---------------- montagem do catálogo (depende da conta) ---------------- */
 type Lojinha = { resgates?: Resgate[] }
+/** resgates de exemplo da conta (os mesmos que a Lojinha mostra em Meus Resgates): um cenário, a Yunara lendária e os cards */
+export function resgatesIniciais(n: Nacao): Resgate[] {
+  const lendaria = PETS.find((x) => x.nacao === n && x.raridade === 'lendario' && x.loja)!
+  return [
+    { id: 'r2', item: 'drive-cenario-campus', pontos: 55000, data: new Date(2026, 10, 1, 9, 17).getTime(), status: 'concluido' },
+    { id: 'r3', item: 'cards-estelar', pontos: 25000, data: new Date(2026, 9, 28, 11, 3).getTime(), status: 'enviado', img: './loja/t-pacote.webp' },
+    { id: 'r4', item: lendaria.loja!, pontos: lendaria.preco!, data: new Date(2026, 9, 27, 15, 26).getTime(), status: 'concluido' },
+  ]
+}
+/** item da Lojinha resgatado antes (o pedido em processamento das telas de Histórico/Resgates) */
+export const resgateEmProcessamento = (n: Nacao) => PERSONAGENS_DRIVE.find((x) => x.id === `${n}-ferias-explorador`)!
+/** onde a Lojinha da Squad guarda o estado (um por nação: cada nação tem a sua vitrine) */
+export const chaveLoja = (n: Nacao) => `lojinha-${n}`
 /** ids da Lojinha resgatados e liberados (não cancelados nem em processamento) */
 export function resgatadosLoja(c: Conta): Set<string> {
-  const r = ((c.mods.lojinha as Lojinha | undefined)?.resgates ?? RESGATES_BASE) as (Resgate | string)[]
+  const r = ((c.mods[chaveLoja(nacaoDe(c))] as Lojinha | undefined)?.resgates ?? resgatesIniciais(nacaoDe(c))) as (Resgate | string)[]
   return new Set(r.map((x) => (typeof x === 'string' ? x : x.status === 'cancelado' || x.status === 'processamento' ? '' : x.item)).filter(Boolean))
 }
 
@@ -176,16 +190,12 @@ export const PLATAFORMA: Record<Nacao, string> = { natuur: P('avatar-plataforma'
 /** catálogo do explorador: só itens da nação dele + neutros */
 export function catalogo(c: Conta): ItemAvatar[] {
   const n = nacaoDe(c)
-  const loja = resgatadosLoja(c)
-  return catalogoCompleto(c).filter((it) => it.nacao === 'todas' || it.nacao === n || (!!it.loja && loja.has(it.loja)))
+  return catalogoCompleto(c).filter((it) => it.nacao === 'todas' || it.nacao === n)
 }
 
 function catalogoCompleto(c: Conta): ItemAvatar[] {
-  const loja = resgatadosLoja(c)
-  const trajes = [...TRAJES_LOJA, ...[...loja].filter((id) => ITEM_LOJA[id]?.cat === 'avatares' && !TRAJES_LOJA.includes(id))]
   const bau = recompensasBau(c)
-  const personagens = [...PERSONAGENS_DRIVE, ...trajes.filter((id) => ITEM_LOJA[id]).map(skinLoja), SKIN_OLIMPICA, ...(bau.has('traje-halloween') ? [SKIN_HALLOWEEN] : [])]
-  const fundosLoja = [...FUNDOS_LOJA, ...[...loja].filter((id) => ITEM_LOJA[id]?.cat === 'backgrounds' && id !== 'bg-base-nacao' && !FUNDOS_LOJA.includes(id))]
+  const personagens = [...PERSONAGENS_DRIVE, SKIN_OLIMPICA, ...(bau.has('traje-halloween') ? [SKIN_HALLOWEEN] : [])]
   // Espaço da nação já entra em FUNDOS_NACAO
   const cenarios: ItemAvatar[] = cenariosConquistados()
     .filter((x) => !x.id.startsWith('espaco-') || x.id === 'espaco-cosmico')
@@ -196,7 +206,7 @@ function catalogoCompleto(c: Conta): ItemAvatar[] {
     ...EFEITOS,
     ...FUNDOS_FIGMA,
     ...FUNDOS_NACAO,
-    ...fundosLoja.filter((id) => ITEM_LOJA[id]).map(fundoLoja),
+    ...CENARIOS_A_VENDA,
     ...(bau.has('fundo-halloween') ? [FUNDO_HALLOWEEN] : []),
     ...cenarios,
   ]
@@ -249,7 +259,7 @@ export const PERFIL_INICIAL: EstadoPerfil = {
 
 /** itens liberados que ainda não estavam no início (resgates novos da Lojinha e prêmios de evento) */
 export function itensNovos(c: Conta): ItemAvatar[] {
-  const base = new Set(RESGATES_BASE.map((r) => r.item))
+  const base = new Set(resgatesIniciais(nacaoDe(c)).map((r) => r.item))
   const loja = resgatadosLoja(c)
   return catalogo(c).filter((it) => ((it.evento && liberado(it, c, loja)) || (it.loja && !it.livre && !base.has(it.loja) && loja.has(it.loja))))
 }
@@ -302,3 +312,10 @@ export function selecaoDaConta(c: Conta, salvaBruta: Selecao, cat: ItemAvatar[])
   const achada = cat.find((x) => x.aba === 'personagem' && eh(x))
   return achada ? { ...salva, personagem: achada.id } : salva
 }
+
+/** tudo o que a Lojinha da Squad vende para uma nação (itens do editor com `loja`) */
+export function vitrineLoja(n: Nacao): ItemAvatar[] {
+  return [...PERSONAGENS_DRIVE, ...PETS, ...EFEITOS, ...FUNDOS_FIGMA, ...FUNDOS_NACAO, ...CENARIOS_A_VENDA].filter((it) => it.loja && (it.nacao === 'todas' || it.nacao === n))
+}
+/** item do editor pelo id da Lojinha */
+export const itemDaLoja = (idLoja: string) => [...PERSONAGENS_DRIVE, ...PETS, ...EFEITOS, ...FUNDOS_FIGMA, ...FUNDOS_NACAO, ...CENARIOS_A_VENDA].find((it) => it.loja === idLoja)

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { HOJE, ITEM, MOV_TRAJE, MOVS_BASE, RESGATE_TRAJE, RESGATES_BASE, type CategoriaId, type Item, type Mov, type Resgate } from './data'
+import { DESTAQUES, HOJE, ITEM, ITENS, MOV_TRAJE, MOVS_BASE, RESGATE_TRAJE, RESGATES_BASE, type CategoriaId, type Item, type Mov, type Resgate } from './data'
 
 /* =====================================================================
    Estado do protótipo Lojinha
@@ -71,6 +71,11 @@ type Ctx = {
   visivel: (it: Item) => boolean
   /** texto do vazio quando o filtro da plataforma deixa uma categoria sem itens */
   textoVazio?: string
+  /** catálogo em uso (o da Lojinha ou o que a plataforma passou) */
+  itens: Item[]
+  /** busca por id: catálogo em uso + itens originais (resgates antigos continuam com nome e arte) */
+  ITEM: Record<string, Item>
+  destaques: string[]
 }
 const C = createContext<Ctx | null>(null)
 export const useLoja = () => useContext(C)!
@@ -86,12 +91,17 @@ export type LigacaoLoja = {
   filtroItem?: (it: Item) => boolean
   /** opcional: texto do vazio de uma categoria que o filtro esvaziou */
   textoVazio?: string
+  /** opcional: catálogo próprio da plataforma (a Squad vende os mesmos itens do editor de avatar) */
+  catalogo?: { itens: Item[]; destaques: string[] }
+  /** opcional: ajusta o estado inicial (resgates e movimentações de exemplo coerentes com o catálogo) */
+  ajustarInicio?: (s: State) => State
 }
 
 export function LojaProvider({ start, children, ligacao }: { start: Inicio; children: ReactNode; ligacao?: LigacaoLoja }) {
   const [s, setS] = useState<State>(() => {
     if (!ligacao) return inicial(start)
-    const base = ligacao.salvo ? { ...ligacao.salvo, view: inicial(start).view, dir: 1 as const } : inicial(start)
+    const ini = ligacao.ajustarInicio ? ligacao.ajustarInicio(inicial(start)) : inicial(start)
+    const base = ligacao.salvo ? { ...ligacao.salvo, view: ini.view, dir: 1 as const } : ini
     return { ...base, pontos: ligacao.pontos }
   })
   const lig = useRef(ligacao)
@@ -108,6 +118,12 @@ export function LojaProvider({ start, children, ligacao }: { start: Inicio; chil
   const seq = useRef(0)
   const ref = useRef(s)
   ref.current = s
+  // catálogo: o da plataforma (se houver) por cima do original
+  const itens = ligacao?.catalogo?.itens ?? ITENS
+  const mapa = useMemo(() => ({ ...ITEM, ...Object.fromEntries(itens.map((i) => [i.id, i])) }) as Record<string, Item>, [itens])
+  const mapaRef = useRef(mapa)
+  mapaRef.current = mapa
+  const destaques = ligacao?.catalogo?.destaques ?? DESTAQUES
 
   const fecharToast = useCallback((id: number) => setToasts((t) => t.filter((x) => x.id !== id)), [])
   const toast = useCallback(
@@ -128,7 +144,7 @@ export function LojaProvider({ start, children, ligacao }: { start: Inicio; chil
       },
       possui: (itemId: string) => ref.current.resgates.find((r) => r.item === itemId && r.status !== 'cancelado'),
       resgatar: (itemId: string) => {
-        const it = ITEM[itemId]
+        const it = mapaRef.current[itemId]
         const agora = HOJE + 60_000 * (1 + ref.current.resgates.length)
         const r: Resgate = { id: `r${Date.now()}`, item: itemId, pontos: it.pontos, data: agora, status: 'processamento' }
         const m: Mov = { id: `m${Date.now()}`, tipo: 'resgate', titulo: 'Resgate de recompensa', desc: it.nome, valor: -it.pontos, data: agora }
@@ -162,5 +178,5 @@ export function LojaProvider({ start, children, ligacao }: { start: Inicio; chil
 
   const filtro = ligacao?.filtroItem
   const visivel = useCallback((it: Item) => (filtro ? filtro(it) : true), [filtro])
-  return <C.Provider value={{ s, toasts, toast, fecharToast, visivel, textoVazio: ligacao?.textoVazio, ...api }}>{children}</C.Provider>
+  return <C.Provider value={{ s, toasts, toast, fecharToast, visivel, textoVazio: ligacao?.textoVazio, itens, ITEM: mapa, destaques, ...api }}>{children}</C.Provider>
 }

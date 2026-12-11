@@ -507,9 +507,10 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  /* o explorador fica de pé no chão do cenário (parte de baixo), não flutuando no meio */
+  justify-content: flex-end;
   gap: 20px;
-  padding: 40px 24px;
+  padding: 40px 24px clamp(32px, 7vh, 72px);
   min-width: 0;
 }
 .onb-palco__meio {
@@ -519,7 +520,7 @@
 }
 .onb-personagem {
   position: relative;
-  height: min(400px, 52vh);
+  height: min(460px, 56vh);
   aspect-ratio: 450 / 780;
   cursor: grab;
   touch-action: pan-y;
@@ -531,7 +532,6 @@
   position: absolute;
   inset: 0;
   z-index: 1;
-  animation: onb-flutua 3.6s ease-in-out infinite;
 }
 .onb-flutua img {
   position: absolute;
@@ -540,17 +540,17 @@
   height: 100%;
   object-fit: contain;
   pointer-events: none;
-  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.35));
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.3));
 }
+/* sombra de contato colada aos pés */
 .onb-sombra {
   position: absolute;
-  left: 8%;
-  right: 8%;
-  bottom: -14px;
+  left: 6%;
+  right: 6%;
+  bottom: -12px;
   height: 30px;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), transparent);
-  animation: onb-sombra 3.6s ease-in-out infinite;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.25) 60%, transparent);
 }
 @keyframes onb-sombra {
   0%,

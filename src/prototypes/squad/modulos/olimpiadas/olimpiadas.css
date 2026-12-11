@@ -819,7 +819,8 @@
 
 /* --- ranking ------------------------------------------------------------ */
 .ol-rank {
-  max-width: 1040px;
+  /* mesma largura do conteúdo do Figma (1116 px + 24 px de respiro de cada lado) */
+  max-width: 1164px;
 }
 .ol-rank__topo {
   margin-top: 8px;
@@ -863,7 +864,7 @@
 .ol-chips {
   display: flex;
   gap: 8px;
-  margin: 18px 0 16px;
+  margin: 24px 0;
   overflow-x: auto;
   scrollbar-width: none;
   padding-bottom: 4px;
@@ -872,7 +873,26 @@
   display: none;
 }
 .ol-chips .sq-chip {
+  /* filtros como no Figma (iguais aos da Liga): botões de 44 px, cantos de 8 px, ativo em teal cheio */
   flex-shrink: 0;
+  height: 44px;
+  padding: 0 22px 2px;
+  border-radius: 8px;
+  border: 1px solid #e0e0e0;
+  background: #fff;
+  box-shadow: inset 0 -3px 0 #e8e8e8;
+  font-weight: 800;
+  font-size: 16px;
+  color: #2e2e2e;
+}
+.ol-chips .sq-chip:hover:not(.sq-chip--ativo) {
+  background: #f7f7f7;
+}
+.ol-chips .sq-chip--ativo {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #fff;
+  box-shadow: inset 0 -4px 0 var(--teal-2);
 }
 .ol-rank__secao {
   font-size: 18px;
@@ -992,35 +1012,6 @@
   object-position: center 40%;
   z-index: -1;
 }
-.ol-banner__est {
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 16px;
-  padding-top: 20px;
-}
-.ol-banner__exploradores {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -4px;
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  gap: 16px;
-  pointer-events: none;
-}
-.ol-banner__exp {
-  width: 160px;
-  height: 118px;
-  object-fit: contain;
-  object-position: bottom;
-  filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.35));
-}
-.ol-banner__exp--1 {
-  width: 178px;
-  height: 140px;
-}
 .ol-banner--vazio {
   height: 270px;
 }
@@ -1053,6 +1044,158 @@
 }
 .ol-banner__msg span {
   font-size: 13px;
+}
+/* pódio das nações (O15 · Figma 12397:153059, card 1116×496).
+   O palco é um container: tudo é medido em cqw a partir do card de 1116 px do projeto
+   (1cqw = 11,16 px), então bandeiras, pílulas e personagens escalam juntos. */
+.ol-banner.ol-nacoes {
+  height: auto;
+  container-type: inline-size;
+}
+.ol-nacoes .ol-banner__fundo {
+  object-position: center 62%;
+  filter: blur(2px);
+  transform: scale(1.04);
+}
+.ol-nacoes__grade {
+  --gap: 0.9cqw;
+  position: relative;
+  height: 44.45cqw; /* 496 / 1116 */
+  display: flex;
+  justify-content: center;
+  gap: var(--gap);
+}
+.ol-nacao {
+  /* 2º e 3º: bandeira de 210 px a 32 px do topo; personagem ~285 px, cortado pela borda */
+  --bw: 18.8cqw;
+  --bt: 2.9cqw;
+  --hh: 25cqw;
+  --hb: -9cqw;
+  --hx: 0cqw;
+  position: relative;
+  width: var(--bw);
+  height: 100%;
+  flex-shrink: 0;
+}
+.ol-nacao--1 {
+  /* 1º: bandeira de 232 px a 14 px do topo */
+  --bw: 20.8cqw;
+  --bt: 1.25cqw;
+  --hh: 27.5cqw;
+  --hb: -9.5cqw;
+}
+/* os personagens dos lados ficam puxados para o centro, como no projeto */
+.ol-nacao--2 {
+  --hx: 3cqw;
+}
+.ol-nacao--3 {
+  --hx: -3cqw;
+}
+.ol-nacao__bandeira {
+  position: relative;
+  margin-top: var(--bt);
+  z-index: 1;
+  /* sombra no conjunto: a bandeira roxa já usa filter inline (hue-rotate) no pano */
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.35));
+}
+.ol-nacao__pano {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ol-nacao__coroa {
+  position: absolute;
+  top: 14.5%;
+  left: 50%;
+  width: 17%;
+  translate: -50% 0;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3));
+}
+.ol-nacao__emblema {
+  position: absolute;
+  top: 28%;
+  left: 50%;
+  width: 40%;
+  translate: -50% 0;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.3));
+}
+.ol-pts.ol-nacao__pts {
+  position: absolute;
+  top: 65%;
+  left: 50%;
+  translate: -50% 0;
+  max-width: 94%;
+  font-size: clamp(10px, 1.08cqw, 13px);
+  padding: 0.62cqw 0.8cqw;
+  gap: 0.4cqw;
+  border: 0;
+  border-radius: 8px;
+  background: #e1f6e8;
+  color: #1f7a3a;
+}
+.ol-nacao__heroi {
+  position: absolute;
+  left: 50%;
+  bottom: var(--hb);
+  height: var(--hh);
+  width: auto;
+  max-width: none;
+  translate: calc(-50% + var(--hx)) 0;
+  z-index: 2;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.4));
+}
+.ol-nacao__heroi--lider {
+  /* Natuur de punho erguido (366 px de altura no Figma, 138 px abaixo da borda) */
+  height: 32.8cqw;
+  bottom: -12.4cqw;
+  translate: calc(-50% - 1.7cqw) 0;
+}
+/* palco estreito: número curto na pílula para não passar da ponta da bandeira */
+@container (max-width: 700px) {
+  .ol-nacao__pts .ol-pts__num,
+  .ol-nacao__pts .ol-pts__suf {
+    display: none;
+  }
+  .ol-nacao__pts .ol-pts__curto {
+    display: inline;
+  }
+}
+/* celular: palco mais alto e bandeiras proporcionalmente maiores */
+@container (max-width: 560px) {
+  .ol-nacoes__grade {
+    --gap: 1.5cqw;
+    height: 300px;
+  }
+  .ol-nacao {
+    --bw: 29cqw;
+    --bt: 14px;
+    --hh: 47cqw;
+    --hb: -15cqw;
+  }
+  .ol-nacao--1 {
+    --bw: 32cqw;
+    --bt: 6px;
+    --hh: 50cqw;
+    --hb: -15cqw;
+  }
+  .ol-nacao--2 {
+    --hx: 4cqw;
+  }
+  .ol-nacao--3 {
+    --hx: -4cqw;
+  }
+  .ol-nacao__heroi--lider {
+    height: 59cqw;
+    bottom: -21cqw;
+    translate: calc(-50% - 2cqw) 0;
+  }
+  .ol-pts.ol-nacao__pts {
+    font-size: 11px;
+    padding: 3px 7px;
+    gap: 3px;
+    border-radius: 6px;
+  }
 }
 .ol-rank__vazio {
   text-align: center;
@@ -1719,18 +1862,11 @@
   .ol-onb__texto {
     padding: 24px;
   }
-  .ol-banner__est,
-  .ol-banner__exploradores {
-    gap: 10px;
-  }
   .ol-est {
     --w: 124px;
   }
   .ol-est--1 {
     --w: 140px;
-  }
-  .ol-banner__exp {
-    width: 144px;
   }
   .ol-podio {
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
@@ -1739,6 +1875,11 @@
 }
 
 @media (max-width: 760px) {
+  .ol-chips .sq-chip {
+    font-size: 14px;
+    padding: 0 14px 2px;
+    height: 40px;
+  }
   .ol-pagina {
     padding: 4px 10px 12px;
   }
@@ -1838,13 +1979,6 @@
   .ol-banner {
     height: 270px;
   }
-  .ol-banner__est,
-  .ol-banner__exploradores {
-    gap: 6px;
-  }
-  .ol-banner__est {
-    padding-top: 12px;
-  }
   .ol-est {
     --w: 92px;
   }
@@ -1885,14 +2019,6 @@
   .ol-est__coroa {
     width: 26px;
     height: 22px;
-  }
-  .ol-banner__exp {
-    width: 98px;
-    height: 84px;
-  }
-  .ol-banner__exp--1 {
-    width: 110px;
-    height: 100px;
   }
   .ol-banner__msg b {
     font-size: 18px;

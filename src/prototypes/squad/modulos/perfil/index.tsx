@@ -42,7 +42,7 @@ const ESTADOS: Record<string, Estado> = {
   'avatar-fundo': { rot: 'Editor · Fundo', editor: { aba: 'fundo' } },
   'avatar-nao-salvo': { rot: 'Editor · mudanças não salvas', editor: { rascunho: CAMUFLADO } },
   'avatar-bloqueado': { rot: 'Editor · aviso de item bloqueado (Fantasia Magia)', editor: { raridade: 'especial', bloqueado: 'natuur-fantasia-magia' } },
-  'avatar-bloqueado-loja': { rot: 'Editor · item da Lojinha bloqueado', editor: { bloqueado: 'loja-traje-galactico' } },
+  'avatar-bloqueado-loja': { rot: 'Editor · item da Lojinha bloqueado', editor: { bloqueado: 'natuur-pijama-lua' } },
   'avatar-sair': { rot: 'Editor · quer sair sem salvar?', editor: { rascunho: CAMUFLADO, sair: true } },
   'avatar-salvo': { rot: 'Editor · avatar salvo (toast)', editor: { rascunho: CAMUFLADO, salvar: true } },
   'avatar-erro': { rot: 'Editor · erro ao salvar (toast)', editor: { rascunho: CAMUFLADO, falhar: true } },

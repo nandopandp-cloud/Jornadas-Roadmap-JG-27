@@ -3,12 +3,12 @@ import { ArrowLeft, ChevronLeft, ChevronRight, Clock, Gem, Gift, Heart, Info, Lo
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Btn, Confete, Contador, Estrelas, Modal, Pontos, Selo } from '../components/ui'
-import { CAT, ITEM, RARIDADES, caracteristicas, fmt, type Item } from '../data'
+import { CAT, RARIDADES, caracteristicas, fmt, type Item } from '../data'
 import { useLoja } from '../store'
 
 /** Detalhe de um item da Lojinha */
 export default function ItemDetalhe({ id, de }: { id: string; de?: string }) {
-  const { s, ir, favoritar, toast, possui, equipar, resgatar } = useLoja()
+  const { s, ir, favoritar, toast, possui, equipar, resgatar, ITEM } = useLoja()
   const it = ITEM[id]
   const [etapa, setEtapa] = useState<null | 'confirmar' | 'processando' | 'sucesso'>(null)
   const [voo, setVoo] = useState(0)

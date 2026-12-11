@@ -2,12 +2,12 @@ import { motion } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
 import { ItemCard } from '../components/cards'
 import { Estrelas } from '../components/ui'
-import { CATEGORIAS, DESTAQUES, ITEM, ITENS } from '../data'
+import { CATEGORIAS } from '../data'
 import { useLoja } from '../store'
 
 /** Loja — início */
 export default function Loja() {
-  const { ir, visivel } = useLoja()
+  const { ir, visivel, itens: ITENS, ITEM, destaques: DESTAQUES } = useLoja()
   const destaques = DESTAQUES.filter((id) => visivel(ITEM[id]))
   const categorias = CATEGORIAS.filter((c) => ITENS.some((i) => i.cat === c.id && visivel(i)))
   return (
