@@ -54,12 +54,18 @@ Navegável completo da nova plataforma do estudante (Exploradores, Ensino Fundam
 
 ## Decisões
 
+- **OCR na Redação:** fotos e PDF são lidos de verdade (tesseract.js em português + pdfjs-dist; PDF escaneado vira imagem e passa pelo OCR). Se falhar, mostra a transcrição de exemplo com selo.
+
 - **Sidebar (desktop):** o ☰ expande/recolhe a própria sidebar (84 px só ícones com dica ↔ 260 px com logo, rótulos e as legendas Destaques / Sua trilha), empurrando o conteúdo. Tablet e celular usam a gaveta.
 - **Captura real:** tudo que envolve câmera ou microfone usa o que o estudante faz de verdade (APIs nativas do navegador, `nucleo/captura.ts`): ditado da Redação, do Edu, da resposta por voz do Quiz e da T3 de Projetos (Web Speech API, pt-BR); gravação real na questão de fluência, com player; câmera real para fotografar a redação; QR Code da carteirinha lido pela câmera (BarcodeDetector); texto real de arquivos .txt e .docx; anexos de Projetos com nome, tamanho e prévia reais.
 - **Avatar:** editor segue a versão nova do Figma (página "Handoff: Perfil": 4 abas Personagem, Pets, Efeitos, Fundo); efeitos têm micro animação de entrada e loop na prévia. O avatar do topo mostra o rosto.
 - **Avatar por nação:** editor de avatar, banner, avatar do topo e Lojinha embutida mostram só os itens da nação do estudante (+ neutros). No Figma, Astra e Yugen só têm explorador padrão, plataforma e fundos; os demais itens são Natuur. Atalhos `perfil.avatar-astra|yugen|natuur`, `lojinha.avatares-astra|yugen|natuur`.
 - **Sidebar:** Lojinha no grupo Destaques.
-- **Planetas:** clicar num planeta leva direto à trilha; cabeçalho da trilha refeito pelo frame "Planetas | Nível - Trilha Início".
+- **Planetas:** o carrossel mostra o mesmo planeta 3D girando da Home (sem arrastar); clicar nele leva direto à trilha; cabeçalho da trilha refeito pelo frame "Planetas | Nível - Trilha Início".
+- **Pontos dos quizzes:** batalhas, treinos e biblioteca dão 10 pts por acerto e +10 de bônus quando acerta todas. Narrativas, Lição e Olimpíadas mantêm 20 por acerto (fora do pedido).
+- **Estrelas da Liga:** vêm só das missões da área da Liga; `premiar()` ignora estrelas fora dela (`liga: true`).
+- **Teclado no quiz:** A, B, C, D marcam a alternativa (Enter responde), em todos os quizzes de múltipla escolha.
+- **Arena (Olimpíadas):** a roleta do Desafio para sozinha em 5 s, com contagem no botão; o traje dourado do onboarding só flutua (sem giro).
 
 - **Uma conta só:** Franciscleudo, 6º ano A da Escola Edebê, nação Natuur, 245.800 pts (para casar com os preços da Lojinha), ofensiva de 12 dias.
 - **Olimpíadas = modo evento:** com o evento ligado, a sidebar mostra só Página inicial e Classificação, o topo só o usuário, e qualquer navegação para outro módulo volta à Arena com o aviso "Durante as Olimpíadas, só a Arena está aberta". Os pontos da Arena não entram nos pontos gerais.
@@ -68,7 +74,7 @@ Navegável completo da nova plataforma do estudante (Exploradores, Ensino Fundam
 - **Escolas:** atividades abertas de Escolas mantêm Escolas marcada na navegação; o VOLTAR retorna ao card de origem.
 - **Poderes:** a conta começa com 2 de cada (Luz Cósmica, Missão Arriscada, Cartas da Verdade). Máximo de 2 por prova, um por questão.
 - **Prova Genial:** a 1ª saída da tela dá aviso, a 2ª alerta de bloqueio, a 3ª bloqueia e envia sem prêmio. Missão Arriscada tira o valor da questão ao errar (e não o dobro, como no Figma).
-- **Batalhas:** vitória 100 pts e 10 estrelas; empate paga a metade.
+- **Batalhas:** pontos = acertos × 10 + bônus de 10 se acertar todas + 100 extras na vitória (50 no empate). Sem estrelas.
 - **Galáxia dos Campeões:** o elo sobe um nível a cada baú aberto.
 - **Planeta Terra (cronograma):** 4 níveis, um por bimestre; hoje simulado em 11/12/2026, com seletor de data na trilha.
 - **Desafio Adaptativo:** a entrada por Escolas abre sempre "Grande viagem ao Egito", como no Figma.
@@ -85,7 +91,6 @@ Navegável completo da nova plataforma do estudante (Exploradores, Ensino Fundam
 
 ## Pendências
 
-- **Leitura automática (OCR) de fotos e PDF da Redação:** precisa de biblioteca (ex.: tesseract.js / pdfjs-dist), ainda não autorizada. Até lá, fotos e PDF mostram a transcrição de exemplo com o selo "Transcrição de exemplo · leitura automática em breve" ao lado da foto real (função isolada em `modulos/redacao/leitura.ts`).
 - Artes faltantes por nação (Figma): personagens além do explorador, pets, efeitos, trajes/pets/cenários da Lojinha e traje de Halloween para Astra e Yugen; banners da Lojinha seguem com arte Natuur.
 - O ditado depende do navegador (Chrome/Edge/Safari; Firefox não tem). A leitura de QR depende do BarcodeDetector (Chrome; nos demais aparece "Simular leitura").
 
