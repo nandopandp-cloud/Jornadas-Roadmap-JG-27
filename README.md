@@ -67,13 +67,15 @@ Navegável completo da nova plataforma do estudante (Exploradores, Ensino Fundam
 - **Sidebar:** Lojinha no grupo Destaques.
 - **Planetas:** o carrossel mostra o mesmo planeta 3D girando da Home (sem arrastar); clicar nele leva direto à trilha; cabeçalho da trilha refeito pelo frame "Planetas | Nível - Trilha Início".
 - **Pontos (regra única):** todo quiz, em qualquer modalidade (batalhas, treinos, biblioteca, narrativas, lição, Olimpíadas, Prova Genial, Raio-X), vale 10 pts por acerto e +10 de bônus quando acerta todas; parcial vale metade. Fica em `nucleo/regras.ts`.
-- **Estrelas da Liga:** vêm só das missões da área da Liga; `premiar()` ignora estrelas fora dela (`liga: true`).
+- **Estrelas da Liga:** vêm só das missões da área da Liga; `premiar()` ignora estrelas fora dela (`liga: true`). No ranking, cada aluno tem 0 a 400 estrelas, de 100 em 100, e o total de cada nação é a soma delas. O pódio das nações segue o Figma (nação em 1º comemora com o punho erguido).
+- **Pré-batalha:** a nave ocupa todo o espaço entre o topo e o rodapé, como no Figma.
+- **Narrativas · escolher planeta:** céu da galáxia em toda a área, o planeta chega ao centro, as nuvens sobem até cobrir tudo e depois se abrem sobre a página do planeta.
 - **Teclado no quiz:** A, B, C, D marcam a alternativa (Enter responde), em todos os quizzes de múltipla escolha.
 - **Arena (Olimpíadas):** a roleta do Desafio para sozinha em 5 s, com contagem no botão; o traje dourado do onboarding só flutua (sem giro).
 
 - **Uma conta só:** Franciscleudo, 6º ano A da Escola Edebê, nação Natuur, 245.800 pts (para casar com os preços da Lojinha), ofensiva de 12 dias.
 - **Olimpíadas = modo evento:** com o evento ligado, a sidebar mostra só Página inicial e Classificação, o topo só o usuário, e qualquer navegação para outro módulo volta à Arena com o aviso "Durante as Olimpíadas, só a Arena está aberta". Os pontos da Arena não entram nos pontos gerais.
-- **Lojinha integrada:** a pílula de pontos do topo abre a Lojinha; resgates descontam dos pontos da Squad e os itens aparecem no editor de avatar.
+- **Lojinha integrada:** a pílula de pontos do topo abre a Lojinha; resgates descontam dos pontos da Squad e os itens aparecem no editor de avatar. A vitrine é a mesma da jornada da Lojinha para todas as nações (6 categorias, 4 destaques). No editor, item da Lojinha de outra nação só aparece depois de resgatado.
 - **Pontos e prêmios:** tudo passa por `premiar()` (pontos, estrelas, elo, liga e ofensiva do dia). A primeira atividade do dia abre o modal da ofensiva quando o estudante sai da tela cheia.
 - **Escolas:** atividades abertas de Escolas mantêm Escolas marcada na navegação; o VOLTAR retorna ao card de origem.
 - **Poderes:** a conta começa com 2 de cada (Luz Cósmica, Missão Arriscada, Cartas da Verdade). Máximo de 2 por prova, um por questão.
