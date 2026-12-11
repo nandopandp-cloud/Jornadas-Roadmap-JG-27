@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="243.862" height="234.897" viewBox="0 0 243.862 234.897" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Aura violeta &#226;&#128;&#162; ambiente" opacity="0.18" filter="url(#filter0_f_0_407)">
+<ellipse cx="121.931" cy="117.448" rx="89.6552" ry="85.1724" fill="#522EC7"/>
+</g>
+<defs>
+<filter id="filter0_f_0_407" x="0" y="0" width="243.862" height="234.897" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="16.1379" result="effect1_foregroundBlur_0_407"/>
+</filter>
+</defs>
+</svg>

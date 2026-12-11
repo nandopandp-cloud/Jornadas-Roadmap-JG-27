@@ -3,7 +3,7 @@ import { Bell, ChevronDown, CircleHelp, Clock, Copy, CreditCard, FileText, LogOu
 import { useEffect, useRef, useState } from 'react'
 import type { PrototypeProps } from '../../platform/journeys'
 import { HOJE, ITEM, dataCurta, fmt } from './data'
-import { LojaProvider, abaDe, useLoja, type Aba, type Inicio, type View } from './store'
+import { LojaProvider, abaDe, useLoja, type Aba, type Inicio, type LigacaoLoja, type View } from './store'
 import { Contador, Pop, Toasts } from './components/ui'
 import Loja from './screens/Loja'
 import Categoria from './screens/Categoria'
@@ -22,6 +22,57 @@ export default function Lojinha({ startScreen }: PrototypeProps) {
     <LojaProvider start={start}>
       <Shell />
     </LojaProvider>
+  )
+}
+
+/** Lojinha dentro de outra plataforma (Squad): sem menu lateral nem topo próprios; pontos e avatar ligados à plataforma */
+export function LojinhaEmbutida({ start = 'loja', ligacao }: { start?: Inicio; ligacao: LigacaoLoja }) {
+  return (
+    <LojaProvider start={ATALHOS.includes(start) ? start : 'loja'} ligacao={ligacao}>
+      <div className="lj lj--embutida">
+        <main className="lj-main">
+          <div className="lj-conteudo">
+            <Corpo />
+          </div>
+        </main>
+        <Toasts />
+      </div>
+    </LojaProvider>
+  )
+}
+
+function Corpo() {
+  const { s } = useLoja()
+  const v = s.view
+  return (
+    <>
+      <header className="lj-titulo">
+        <motion.img src="./loja/lojinha.webp" alt="" initial={{ scale: 0.6, rotate: -10, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 14 }} whileHover={{ rotate: [0, -8, 8, 0], transition: { duration: 0.5 } }} />
+        <div>
+          <h1>Lojinha</h1>
+          <p>Troque seus pontos por itens exclusivos, personalize seu avatar e conquiste recompensas incríveis do Clube Jovens Gênios!</p>
+        </div>
+      </header>
+      <Abas atual={abaDe(v)} />
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={chave(v)}
+          className="lj-pagina"
+          initial={{ opacity: 0, y: 14 * s.dir }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 * s.dir, transition: { duration: 0.13 } }}
+          transition={{ type: 'spring', stiffness: 320, damping: 32 }}
+        >
+          {v.id === 'loja' && <Loja />}
+          {v.id === 'categoria' && <Categoria cat={v.cat} />}
+          {v.id === 'item' && <ItemDetalhe id={v.item} de={v.de} />}
+          {v.id === 'cartao' && <Cartao />}
+          {v.id === 'historico' && <Historico />}
+          {v.id === 'resgates' && <Resgates abrir={v.abrir} />}
+          {v.id === 'regras' && <Regras topico={v.topico} />}
+        </motion.div>
+      </AnimatePresence>
+    </>
   )
 }
 

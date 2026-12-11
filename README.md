@@ -29,7 +29,7 @@ Antes de uma iniciativa virar produto, o time precisa mostrar como ela vai funci
 
 <!-- jornadas:inicio (gerado automaticamente a partir de src/platform/journeys.ts — não edite à mão) -->
 
-A plataforma tem hoje **17 jornadas**. Cada uma vive na sua própria branch, com um README dedicado.
+A plataforma tem hoje **18 jornadas**. Cada uma vive na sua própria branch, com um README dedicado.
 
 ### Alfabetização
 
@@ -166,6 +166,14 @@ Relatórios da Educadores e BIs externos viram uma coisa só, com indicadores re
 Criação e edição de lições no celular, em 6 etapas: configurações iniciais, disciplinas (até 5), tópicos da BNCC com busca, filtros e subtópicos, conteúdos por tópico (resumo, vídeo do YouTube, áudio e quiz, com o quiz de avaliação sempre no fim), recado para a turma e resumo para enviar ou agendar.
 
 [Protótipo navegável](https://jornadas-roadmap-jg-27.vercel.app/#/p/licao-celular) · [Ver na plataforma](https://jornadas-roadmap-jg-27.vercel.app/#/jornada/licao-celular) · [Branch `prototipo-licao-celular`](https://github.com/nandopandp-cloud/Jornadas-Roadmap-JG-27/tree/prototipo-licao-celular)
+
+### Squad
+
+**Exploradores · Plataforma do Estudante** · Estudantes do Ensino Fundamental
+
+A plataforma nova dos Exploradores, de ponta a ponta: login, primeiro acesso com escolha da nação, Home com galáxias e planetas, Escolas, Prova Genial, Tarefas, Raio-x, Redação, Projetos, Planetas, Lições, Narrativas, Treinos, Desafio Adaptativo, Batalhas, Campeonato, Liga das Estrelas, Galáxia dos Campeões, Poderes, Lojinha, Perfil, Conquistas, Ofensiva e o Edu. Tudo clicável e integrado, com o modo Olimpíadas (evento sazonal que trava a plataforma na arena).
+
+[Protótipo navegável](https://jornadas-roadmap-jg-27.vercel.app/#/p/squad) · [Ver na plataforma](https://jornadas-roadmap-jg-27.vercel.app/#/jornada/squad) · [Branch `prototipo-squad`](https://github.com/nandopandp-cloud/Jornadas-Roadmap-JG-27/tree/prototipo-squad)
 
 <!-- jornadas:fim -->
 

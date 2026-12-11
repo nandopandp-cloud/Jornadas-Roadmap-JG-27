@@ -1,0 +1,345 @@
+/* Campeonato · Squad (prefixo .cp-) — o resto vem de ../batalhas/batalhas.css */
+
+.cp-pagina {
+  padding-top: 0;
+}
+.cp-cab {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin: 0 -24px;
+  padding: 22px 24px 26px;
+  background: #fbfaf7 top center / cover no-repeat;
+  text-align: center;
+}
+.cp-cab__trofeu {
+  width: 130px;
+  height: 130px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 14px rgba(200, 90, 0, 0.25));
+}
+.cp-tag {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: #fff1e0;
+  color: #c45f00;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.cp-cab__tit {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--tinta);
+  max-width: 760px;
+}
+.cp-cab__sub {
+  color: var(--suave);
+  font-weight: 600;
+}
+.cp-chip-det {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--linha);
+  background: #fff;
+  font-size: 13px;
+  font-weight: 800;
+}
+.cp-chip-det:hover {
+  border-color: var(--teal);
+}
+.cp-chip-det svg {
+  width: 16px;
+  height: 16px;
+  color: var(--teal);
+}
+.cp-miolo {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+  width: min(720px, 100%);
+  margin: 0 auto;
+  padding-bottom: 28px;
+}
+
+/* cartão do professor */
+.cp-prof {
+  display: grid;
+  gap: 14px;
+  padding: 22px 22px 24px;
+  text-align: left;
+}
+.cp-prof__topo {
+  display: flex;
+  gap: 18px;
+}
+.cp-prof__msg {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  color: var(--texto);
+  line-height: 1.55;
+}
+.cp-prof__quem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cp-prof__ini {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--teal-claro);
+  color: var(--teal-2);
+  font-size: 13px;
+  font-weight: 800;
+}
+.cp-prof__img {
+  position: relative;
+  width: 200px;
+  flex-shrink: 0;
+  align-self: start;
+}
+.cp-prof__img img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.cp-prof__img button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: rgba(20, 20, 20, 0.75);
+  color: #fff;
+}
+.cp-prof__info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 16px;
+  border-top: 1px solid var(--linha);
+  font-size: 13px;
+  color: var(--suave);
+}
+.cp-prof__disc {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.cp-prof__disc b {
+  color: var(--tinta);
+}
+.cp-prof__datas {
+  text-align: right;
+}
+.cp-link {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--teal-2);
+  font-weight: 800;
+  font-size: 14px;
+}
+.cp-link svg {
+  width: 16px;
+  height: 16px;
+}
+.cp-link:hover {
+  text-decoration: underline;
+}
+
+/* estádio sem batalhas */
+.cp-estadio {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 220px;
+  padding: 20px;
+  border-radius: 20px;
+  background: center / cover;
+  overflow: hidden;
+}
+.cp-estadio__pers {
+  position: absolute;
+  left: 7%;
+  top: 14px;
+  width: 170px;
+}
+.cp-sem {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(330px, 100%);
+  padding: 18px;
+  border-radius: 16px;
+  background: rgba(20, 20, 40, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(10px);
+  color: #fff;
+}
+.cp-sem > div {
+  display: grid;
+  gap: 6px;
+  flex: 1;
+}
+.cp-sem b {
+  font-size: 24px;
+  font-weight: 900;
+}
+.cp-sem small {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.cp-sem img {
+  width: 70px;
+  height: 70px;
+}
+.cp-alerta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #ffebe7;
+  border: 1px solid #f5c2bb;
+  color: #d31510;
+  font-weight: 700;
+  text-align: center;
+}
+.cp-alerta svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.cp-comemorar {
+  justify-self: end;
+  margin-top: -10px;
+  padding: 8px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--linha);
+  background: #fff;
+  box-shadow: var(--sombra);
+  font-weight: 800;
+}
+.cp-comemorar:hover {
+  border-color: var(--teal);
+}
+
+/* tópicos */
+.cp-topicos {
+  text-align: left;
+  padding: 14px 18px;
+  border: 1px solid var(--linha);
+  border-radius: 14px;
+}
+.cp-topicos__disc {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cp-topicos ul {
+  margin: 8px 0 0;
+  padding-left: 46px;
+  color: var(--texto);
+  font-size: 14px;
+}
+.cp-folha-rod {
+  display: flex;
+  justify-content: flex-end;
+  padding: 14px 24px;
+}
+
+/* oponente */
+.cp-op-cab {
+  text-align: center;
+  display: grid;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+.cp-op-cab h1 {
+  font-size: 22px;
+  font-weight: 800;
+}
+.cp-op-cab p {
+  color: var(--suave);
+  font-size: 14px;
+}
+.cp-rk-sub {
+  text-align: center;
+  color: var(--suave);
+  margin-top: -8px;
+}
+.cp-rk-sub b {
+  color: var(--tinta);
+}
+
+@media (max-width: 1100px) {
+  .cp-cab {
+    margin: 0 -16px;
+  }
+}
+@media (max-width: 760px) {
+  .cp-cab {
+    margin: 0 -12px;
+    padding: 14px 12px 18px;
+  }
+  .cp-cab__trofeu {
+    width: 90px;
+    height: 90px;
+  }
+  .cp-cab__tit {
+    font-size: 20px;
+  }
+  .cp-prof {
+    padding: 16px 14px 18px;
+  }
+  .cp-prof__topo {
+    flex-direction: column-reverse;
+  }
+  .cp-prof__img {
+    width: 100%;
+  }
+  .cp-prof__img img {
+    aspect-ratio: 16 / 10;
+  }
+  .cp-prof__datas {
+    text-align: left;
+  }
+  .cp-estadio {
+    min-height: 300px;
+    align-items: flex-end;
+  }
+  .cp-estadio__pers {
+    left: 50%;
+    transform: translateX(-50%);
+    width: 140px;
+  }
+  .cp-sem {
+    width: 100%;
+  }
+}

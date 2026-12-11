@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { HOJE, ITEM, MOV_TRAJE, MOVS_BASE, RESGATE_TRAJE, RESGATES_BASE, type CategoriaId, type Mov, type Resgate } from './data'
 
 /* =====================================================================
@@ -19,7 +19,7 @@ export const abaDe = (v: View): Aba => (v.id === 'categoria' || v.id === 'item' 
 export type Notificacao = { id: string; texto: string; data: number; lida: boolean; ir?: View }
 export type Toast = { id: number; texto: string; tipo: 'ok' | 'info' | 'erro'; acao?: { rotulo: string; fn: () => void } }
 
-type State = {
+export type State = {
   view: View
   dir: 1 | -1
   pontos: number
@@ -71,8 +71,31 @@ type Ctx = {
 const C = createContext<Ctx | null>(null)
 export const useLoja = () => useContext(C)!
 
-export function LojaProvider({ start, children }: { start: Inicio; children: ReactNode }) {
-  const [s, setS] = useState<State>(() => inicial(start))
+/** ligação com uma plataforma maior (Squad): pontos compartilhados, avatar e estado guardado entre visitas */
+export type LigacaoLoja = {
+  pontos: number
+  aoMudarPontos: (delta: number, motivo: string) => void
+  aoEquipar?: (itemId: string) => void
+  salvo?: State
+  aoSalvar?: (s: State) => void
+}
+
+export function LojaProvider({ start, children, ligacao }: { start: Inicio; children: ReactNode; ligacao?: LigacaoLoja }) {
+  const [s, setS] = useState<State>(() => {
+    if (!ligacao) return inicial(start)
+    const base = ligacao.salvo ? { ...ligacao.salvo, view: inicial(start).view, dir: 1 as const } : inicial(start)
+    return { ...base, pontos: ligacao.pontos }
+  })
+  const lig = useRef(ligacao)
+  lig.current = ligacao
+  // na plataforma, os pontos vêm de fora (podem mudar em outras áreas)
+  const pontosFora = ligacao?.pontos
+  useEffect(() => {
+    if (pontosFora !== undefined) setS((x) => (x.pontos === pontosFora ? x : { ...x, pontos: pontosFora }))
+  }, [pontosFora])
+  useEffect(() => {
+    lig.current?.aoSalvar?.(s)
+  }, [s])
   const [toasts, setToasts] = useState<Toast[]>([])
   const seq = useRef(0)
   const ref = useRef(s)
@@ -102,6 +125,7 @@ export function LojaProvider({ start, children }: { start: Inicio; children: Rea
         const r: Resgate = { id: `r${Date.now()}`, item: itemId, pontos: it.pontos, data: agora, status: 'processamento' }
         const m: Mov = { id: `m${Date.now()}`, tipo: 'resgate', titulo: 'Resgate de recompensa', desc: it.nome, valor: -it.pontos, data: agora }
         up((x) => ({ ...x, pontos: x.pontos - it.pontos, resgates: [r, ...x.resgates], movs: [m, ...x.movs], pulso: -it.pontos }))
+        lig.current?.aoMudarPontos(-it.pontos, `Resgate na Lojinha: ${it.nome}`)
         // item digital: liberado alguns segundos depois (simula o processamento)
         if (it.tipo === 'digital') {
           window.setTimeout(() => {
@@ -115,7 +139,10 @@ export function LojaProvider({ start, children }: { start: Inicio; children: Rea
         }
         return r
       },
-      equipar: (itemId: string) => up((x) => ({ ...x, avatar: itemId })),
+      equipar: (itemId: string) => {
+        up((x) => ({ ...x, avatar: itemId }))
+        lig.current?.aoEquipar?.(itemId)
+      },
       favoritar: (itemId: string) => {
         const tinha = ref.current.favoritos.includes(itemId)
         up((x) => ({ ...x, favoritos: tinha ? x.favoritos.filter((y) => y !== itemId) : [...x.favoritos, itemId] }))

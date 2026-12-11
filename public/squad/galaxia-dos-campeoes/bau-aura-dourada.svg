@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Aura dourada &#226;&#128;&#162; explos&#195;&#163;o" opacity="0" filter="url(#filter0_f_0_420)">
+<ellipse cx="79.7931" cy="61.8621" rx="79.7931" ry="61.8621" fill="#FF9E1A"/>
+</g>
+<defs>
+<filter id="filter0_f_0_420" x="inf" y="inf" width="-inf" height="-inf" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="11.6552" result="effect1_foregroundBlur_0_420"/>
+</filter>
+</defs>
+</svg>

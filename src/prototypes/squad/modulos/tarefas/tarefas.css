@@ -1,0 +1,195 @@
+/* =====================================================================
+   Tarefas · tópicos e resultado (prefixo .tf-)
+   ===================================================================== */
+.tf .ec-col {
+  width: min(100%, 693px);
+}
+
+/* cards de tópico */
+.tf-topicos {
+  display: grid;
+  gap: 12px;
+}
+.tf-topico {
+  width: 100%;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 10px 16px 14px 10px;
+  border: 1px solid #e0e0e0 !important;
+  border-radius: 12px;
+  background: #fff !important;
+  box-shadow: inset 0 -4px 0 #e0e0e0;
+  text-align: left;
+  min-width: 0;
+  transition: background 0.15s, transform 0.08s, box-shadow 0.08s;
+}
+.tf-topico:hover {
+  background: #f8f8f8 !important;
+}
+.tf-topico:active {
+  transform: translateY(3px);
+  box-shadow: inset 0 -1px 0 #e0e0e0;
+}
+.tf-topico__mini {
+  position: relative;
+  width: 108px;
+  height: 108px;
+  border-radius: 8px;
+  background: #e8e8e8;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.tf-topico:hover .ec-hex {
+  transform: scale(1.06) rotate(-4deg);
+}
+.tf-topico .ec-hex {
+  transition: transform 0.2s;
+}
+.tf-topico__selo {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 2px 8px 2px 12px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+}
+.tf-topico__selo svg {
+  width: 20px;
+  height: 20px;
+}
+.tf-topico__selo--and {
+  background: #e46f00;
+}
+.tf-topico__selo--ok {
+  background: #00a19a;
+}
+.tf-topico__selo--ok svg {
+  stroke-width: 3;
+}
+.tf-topico__info {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+}
+.tf-topico__info small {
+  font-size: 12px;
+  font-weight: 700;
+  color: #808080;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.tf-topico__info > b {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 800;
+  color: #2e2e2e;
+}
+.tf-topico .sq-barra {
+  height: 10px;
+}
+.tf-topico__linha {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: #808080;
+  flex-wrap: wrap;
+}
+.tf-topico__linha > i {
+  width: 1px;
+  height: 20px;
+  background: #e0e0e0;
+}
+.tf-topico__linha b {
+  font-weight: 700;
+}
+
+/* resultado */
+.tf-res {
+  justify-items: stretch;
+}
+.tf-res > .ec-detalhes {
+  justify-self: center;
+}
+.tf-res__lista {
+  display: grid;
+  gap: 16px;
+}
+.tf-res__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 200px auto auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 8px 10px;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+}
+.tf-res__item > b {
+  font-size: 16px;
+  font-weight: 800;
+  color: #2e2e2e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tf-res__ok,
+.tf-res__erro {
+  width: 22px;
+  height: 22px;
+}
+.tf-res__ok {
+  color: #fff;
+  fill: #1e9e5a;
+}
+.tf-res__erro {
+  color: #fff;
+  fill: #d31510;
+}
+.tf-res__pts {
+  font-size: 14px;
+  font-weight: 700;
+  color: #808080;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .tf-topico {
+    gap: 12px;
+    padding: 8px 12px 12px 8px;
+    align-items: flex-start;
+  }
+  .tf-topico__mini {
+    width: 72px;
+    height: 72px;
+  }
+  .tf-topico__mini .ec-hex {
+    width: 42px !important;
+    height: 42px !important;
+  }
+  .tf-topico__selo {
+    width: 26px;
+    height: 26px;
+  }
+  .tf-topico__selo svg {
+    width: 15px;
+    height: 15px;
+  }
+  .tf-topico__info > b {
+    font-size: 15px;
+  }
+  .tf-res__item {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    row-gap: 6px;
+  }
+  .tf-res__item .sq-barra {
+    grid-column: 2 / -1;
+    grid-row: 2;
+  }
+}
