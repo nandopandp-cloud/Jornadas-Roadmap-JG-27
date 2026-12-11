@@ -11,7 +11,7 @@ const norm = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
 
 /** Página de uma categoria (ou de todos os itens) */
 export default function Categoria({ cat }: { cat: CategoriaId | 'todos' }) {
-  const { ir } = useLoja()
+  const { ir, visivel, textoVazio } = useLoja()
   const [rar, setRar] = useState<Raridade | 'todos'>('todos')
   const [ordem, setOrdem] = useState<Ordem>('recentes')
   const [subcat, setSubcat] = useState<CategoriaId | 'todas'>('todas')
@@ -19,7 +19,7 @@ export default function Categoria({ cat }: { cat: CategoriaId | 'todos' }) {
   const todos = cat === 'todos'
   const c = todos ? null : CAT[cat]
 
-  const base = useMemo(() => ITENS.filter((i) => (todos ? subcat === 'todas' || i.cat === subcat : i.cat === cat) && (!busca.trim() || norm(i.nome).includes(norm(busca.trim())))), [cat, todos, subcat, busca])
+  const base = useMemo(() => ITENS.filter((i) => visivel(i) && (todos ? subcat === 'todas' || i.cat === subcat : i.cat === cat) && (!busca.trim() || norm(i.nome).includes(norm(busca.trim())))), [cat, todos, subcat, busca, visivel])
   const conta = (r: Raridade) => base.filter((i) => i.raridade === r).length
   const lista = useMemo(
     () =>
@@ -94,7 +94,7 @@ export default function Categoria({ cat }: { cat: CategoriaId | 'todos' }) {
               setSubcat(v)
               setRar('todos')
             }}
-            opcoes={[{ valor: 'todas' as const, texto: 'Todas as categorias' }, ...CATEGORIAS.map((x) => ({ valor: x.id, texto: x.nome }))]}
+            opcoes={[{ valor: 'todas' as const, texto: 'Todas as categorias' }, ...CATEGORIAS.filter((x) => ITENS.some((i) => i.cat === x.id && visivel(i))).map((x) => ({ valor: x.id, texto: x.nome }))]}
           />
         )}
         {todos && (
@@ -132,7 +132,7 @@ export default function Categoria({ cat }: { cat: CategoriaId | 'todos' }) {
       {!lista.length && (
         <div className="lj-vazio">
           <Search size={22} />
-          <p>Nenhum item encontrado com esses filtros.</p>
+          <p>{textoVazio && rar === 'todos' && !busca.trim() ? textoVazio : 'Nenhum item encontrado com esses filtros.'}</p>
         </div>
       )}
     </div>

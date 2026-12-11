@@ -16,7 +16,7 @@ const TELAS_DEF: Record<string, DefTela> = {
   'lista-galaxias': { tipo: 'lista', menuGalaxias: true, rot: 'Lista · dropdown Galáxias' },
   'lista-busca': { tipo: 'lista', busca: 'Mit', status: ['andamento'], menuFiltro: true, rot: 'Lista · busca "Mit" + filtro Em andamento' },
   'lista-vazio': { tipo: 'lista', busca: 'Netuno', rot: 'Lista · busca sem resultado' },
-  planeta: { tipo: 'trilha', planeta: MITO, chegada: true, rot: 'Planeta · chegada (Mitologia) e trilha' },
+  planeta: { tipo: 'trilha', planeta: MITO, rot: 'Planeta · trilha aberta pelo EXPLORAR (Mitologia)' },
   trilha: { tipo: 'trilha', planeta: MITO, cenario: { prog: kraken(1) }, rot: 'Trilha · Nível 1 O Kraken (Missão 2 atual)' },
   'trilha-bloqueada': { tipo: 'trilha', planeta: MITO, cenario: { prog: kraken(1), modal: { k: 'bloq', ni: 0, i: 2 } }, rot: 'Modal · missão bloqueada' },
   missao: { tipo: 'trilha', planeta: MITO, cenario: { prog: kraken(1), modal: { k: 'missao', ni: 0, i: 1 } }, rot: 'Modal · missão (Batalha Solo)' },

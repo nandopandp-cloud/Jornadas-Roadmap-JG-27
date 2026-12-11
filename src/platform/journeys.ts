@@ -666,8 +666,9 @@ export const journeys: Journey[] = [
     dispositivo: 'desktop',
     dominio: 'squad.jovensgenios.com',
     flows: [
-      { id: 'entrada', label: 'Login', icon: './3d/locked.png' },
-      { id: 'primeiro-acesso', label: 'Primeiro acesso', icon: './3d/sparkles.png' },
+      { id: 'entrada', label: 'Login (1º acesso)', icon: './3d/locked.png' },
+      { id: 'onboarding', label: 'Escolha da nação', icon: './3d/sparkles.png' },
+      { id: 'entrada-retorno', label: 'Login (já com nação)', icon: './3d/locked.png' },
       { id: 'home', label: 'Início', icon: './3d/house.png' },
       { id: 'escolas', label: 'Escolas', icon: './3d/books.png' },
       { id: 'prova-genial', label: 'Prova Genial', icon: './3d/bulb.png' },

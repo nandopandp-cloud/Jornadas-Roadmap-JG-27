@@ -9,7 +9,7 @@ const n1 = (pos: number) => ({ nivel: 0, pos })
 
 const TELAS_DEF: Record<string, DefTela> = {
   galaxia: { tipo: 'galaxia', galaxia: 'orion', destaque: TERRA, rot: 'Explorar · Galáxia Órion com o Planeta Terra' },
-  planeta: { tipo: 'trilha', planeta: TERRA, chegada: true, rot: 'Planeta Terra · chegada e trilha' },
+  planeta: { tipo: 'trilha', planeta: TERRA, rot: 'Planeta Terra · trilha aberta pelo EXPLORAR' },
   trilha: { tipo: 'trilha', planeta: TERRA, cenario: { prog: n1(0), hoje: HOJE }, rot: 'Trilha · 1° Bimestre hoje (11/12/2026): bloqueio por condição e por data' },
   'trilha-data': { tipo: 'trilha', planeta: TERRA, cenario: { prog: n1(0), hoje: '2026-11-25' }, rot: 'Trilha · Missão 3 bloqueada por data (hoje simulado 25/11/2026)' },
   'trilha-condicao': { tipo: 'trilha', planeta: TERRA, cenario: { prog: n1(1), hoje: HOJE }, rot: 'Trilha · data passou, mas bloqueada por condição' },

@@ -1,16 +1,15 @@
-// Editor de avatar: pré-visualização em camadas, 5 abas-ícone, filtros de raridade, itens bloqueados, salvar e sair sem salvar.
+// Editor de avatar (versão mais nova do Figma, página Handoff): pré-visualização em camadas, 4 abas-ícone (sem Aparência), filtros de raridade, itens bloqueados, salvar e sair sem salvar.
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft, Ban, Check, Image as IcImagem, Lock, Palette, PawPrint, Save, ShoppingBag, Sparkles, User } from 'lucide-react'
+import { ArrowLeft, Ban, Check, Image as IcImagem, Lock, PawPrint, Save, ShoppingBag, Sparkles, User } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useModulo, useSquad } from '../../nucleo/estado'
 import { Botao, Modal, arte, cx } from '../../nucleo/ui'
 import { CenaAvatar, Toast, type ToastPerfil } from './cena'
-import { ABAS_AVATAR, PERFIL_INICIAL, RARIDADES, aparenciasDe, camadas, catalogo, itensNovos, liberado, resgatadosLoja, selecaoDaConta, type AbaAvatar, type ItemAvatar, type Raridade, type Selecao } from './dados'
+import { ABAS_AVATAR, PERFIL_INICIAL, PLATAFORMA, RARIDADES, avatarDe, nacaoDe, camadas, catalogo, itensNovos, liberado, resgatadosLoja, selecaoDaConta, type AbaAvatar, type ItemAvatar, type Raridade, type Selecao } from './dados'
 import { limparVindoDoPerfil, veioDoPerfil } from './navegacao'
 
 const IC_ABA: Record<AbaAvatar, ReactNode> = {
   personagem: <User />,
-  aparencia: <Palette />,
   pets: <PawPrint />,
   efeitos: <Sparkles />,
   fundo: <IcImagem />,
@@ -80,7 +79,8 @@ export function EditorAvatar({ cfg }: { cfg: CfgEditor }) {
       v.avatar = s
     })
     set((x) => {
-      if (ap.avatar) x.usuario.avatar = ap.avatar
+      const v = avatarDe(ap)
+      if (v) x.usuario.avatar = v
     })
   }
 
@@ -98,7 +98,7 @@ export function EditorAvatar({ cfg }: { cfg: CfgEditor }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const itensAba = aba === 'aparencia' ? aparenciasDe(rasc.personagem, cat) : cat.filter((x) => x.aba === aba)
+  const itensAba = cat.filter((x) => x.aba === aba)
   const lista = rar === 'todos' ? itensAba : itensAba.filter((x) => x.raridade === rar)
   const disponiveis = itensAba.filter((x) => liberado(x, c, loja)).length
   const temEspecial = itensAba.some((x) => x.raridade === 'especial')
@@ -116,14 +116,7 @@ export function EditorAvatar({ cfg }: { cfg: CfgEditor }) {
       setM((v) => {
         v.experimentados = [...v.experimentados, it.id]
       })
-    setRasc((r) => {
-      if (aba === 'personagem') {
-        if (r.personagem === it.id) return r
-        const ap = aparenciasDe(it.id, cat)[0]
-        return { ...r, personagem: it.id, aparencia: ap?.id ?? r.aparencia }
-      }
-      return { ...r, [aba]: it.id }
-    })
+    setRasc((r) => (r[aba] === it.id ? r : { ...r, [aba]: it.id }))
   }
 
   const cam = camadas(rasc, cat)
@@ -154,7 +147,7 @@ export function EditorAvatar({ cfg }: { cfg: CfgEditor }) {
 
       <div className="pe-ed__grade">
         <div className="pe-ed__prev">
-          <CenaAvatar modo="preview" avatar={cam.avatar} pet={cam.pet} efeito={cam.efeito} fundo={cam.fundo} />
+          <CenaAvatar modo="preview" plataforma={PLATAFORMA[nacaoDe(c)]} avatar={cam.avatar} pet={cam.pet} efeito={cam.efeito} fundo={cam.fundo} />
         </div>
 
         <div className="pe-ed__abas" role="tablist" aria-label="Partes do avatar">
@@ -192,7 +185,9 @@ export function EditorAvatar({ cfg }: { cfg: CfgEditor }) {
           <div className="pe-ed__ptit">
             <h2>{titulo}</h2>
             <span>
-              {disponiveis} {disponiveis === 1 ? 'item disponível' : 'itens disponíveis'}
+              {rar === 'todos'
+                ? `${disponiveis} ${disponiveis === 1 ? 'item disponível' : 'itens disponíveis'}`
+                : `${lista.length} ${lista.length === 1 ? 'item' : 'itens'}`}
             </span>
           </div>
           <div className="pe-ed__chips" role="group" aria-label="Raridade">
@@ -237,7 +232,14 @@ export function EditorAvatar({ cfg }: { cfg: CfgEditor }) {
                       <span className={cx('pe-item__img', it.paisagem && 'pe-item__img--paisagem', aba === 'efeitos' && 'pe-item__img--efeito')}>
                         {it.arte ? <img src={arte(it.arte)} style={{ filter: it.filtro }} alt="" loading="lazy" draggable={false} /> : <Ban className="pe-item__nenhum" />}
                       </span>
-                      <span className="pe-item__nome">{it.nome}</span>
+                      {livre ? (
+                        <span className="pe-item__nome">{it.nome}</span>
+                      ) : (
+                        <span className="pe-item__nome pe-item__nome--bloq">
+                          <span className="pe-item__rot-bloq">Bloqueado</span>
+                          <span className="pe-item__rot-hover">{it.nome}</span>
+                        </span>
+                      )}
                       {it.raridade !== 'comum' && <span className={cx('pe-gema', `pe-gema--${it.raridade}`)} title={RARIDADES.find((r) => r.id === it.raridade)?.rot} />}
                       {sel && (
                         <span className="pe-item__ok">

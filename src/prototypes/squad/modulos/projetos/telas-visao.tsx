@@ -14,10 +14,9 @@ import {
   Hex,
   ModalArte,
   Rodape,
-  TipoArq,
+  Miniatura,
   TituloLinhas,
   Visualizar,
-  extDe,
   kb,
   useProjeto,
 } from './comum'
@@ -247,12 +246,12 @@ export function Grupo({ aba: abaIni = 'conteudos', aberto: abertoIni }: { aba?: 
   const { p, mudar } = useProjeto()
   const [aba, setAba] = useState<Aba>(abaIni)
   const [abertos, setAbertos] = useState<string[]>(abertoIni ? [abertoIni] : [])
-  const [ver, setVer] = useState<{ nome: string; bytes: number; url?: string } | null>(null)
+  const [ver, setVer] = useState<{ nome: string; bytes: number; url?: string; real?: boolean } | null>(null)
   const sair = () => (podeVoltar ? voltar() : tela('visao'))
 
   const pessoas = [
-    { id: 'voce', nome: `${c.usuario.nome} (você)`, avatar: c.usuario.avatar, arquivos: p.t2.arquivos.map((a) => ({ nome: a.nome, bytes: a.bytes, url: a.url, quando: p.t2.enviada ? p.t2.quando : undefined })) },
-    ...MEMBROS.map((m) => ({ ...m, arquivos: m.arquivos.map((a) => ({ ...a, url: undefined as string | undefined, quando: '04/12/26' as string | undefined })) })),
+    { id: 'voce', nome: `${c.usuario.nome} (você)`, avatar: c.usuario.avatar, arquivos: p.t2.arquivos.map((a) => ({ nome: a.nome, bytes: a.bytes, url: a.url, real: a.real, quando: p.t2.enviada ? p.t2.quando : undefined })) },
+    ...MEMBROS.map((m) => ({ ...m, arquivos: m.arquivos.map((a) => ({ ...a, url: undefined as string | undefined, real: false as boolean | undefined, quando: '04/12/26' as string | undefined })) })),
   ]
   const nomeDe = (id: string) => (id === 'voce' ? c.usuario.nome : MEMBROS.find((m) => m.id === id)?.nome ?? id)
   const avatarDe = (id: string) => (id === 'voce' ? c.usuario.avatar : MEMBROS.find((m) => m.id === id)?.avatar ?? c.usuario.avatar)
@@ -300,7 +299,7 @@ export function Grupo({ aba: abaIni = 'conteudos', aberto: abertoIni }: { aba?: 
                                 {m.arquivos.map((a) => (
                                   <div key={a.nome} className="pj-arq">
                                     <div className="pj-arq__linha">
-                                      <TipoArq ext={extDe(a.nome)} />
+                                      <Miniatura arq={a} />
                                       <div className="pj-arq__txt">
                                         <b className="sq-trunc">{a.nome}</b>
                                         <small>

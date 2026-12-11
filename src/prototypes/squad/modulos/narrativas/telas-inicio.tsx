@@ -308,6 +308,13 @@ export function Planeta() {
   const g = GALAXIA[pl.galaxia]
   const lista = NARRATIVAS.filter((n) => n.planeta === pl.id)
   const [gaveta, setGaveta] = useState<string | null>(p.gaveta ? pl.galaxia : null)
+  // a cortina de nuvens sai de cena ao terminar (e, por garantia, depois de 1,6 s), para nunca ficar presa sobre o banner
+  const [chegou, setChegou] = useState(false)
+  useEffect(() => {
+    if (!p.chegando) return
+    const t = window.setTimeout(() => setChegou(true), 1600)
+    return () => window.clearTimeout(t)
+  }, [p.chegando])
   const faixa = useRef<HTMLDivElement>(null)
   const [setas, setSetas] = useState({ esq: false, dir: false })
   const medir = () => {
@@ -323,8 +330,8 @@ export function Planeta() {
 
   return (
     <div className="nr-planeta" style={{ ['--cor' as string]: pl.cor }}>
-      {!!p.chegando && (
-        <motion.div className="nr-chegada" aria-hidden initial={{ y: 0 }} animate={{ y: '-110%' }} transition={{ duration: 0.9, ease: [0.6, 0, 0.3, 1] }}>
+      {!!p.chegando && !chegou && (
+        <motion.div className="nr-chegada" aria-hidden initial={{ y: 0 }} animate={{ y: '-110%' }} transition={{ duration: 0.9, ease: [0.6, 0, 0.3, 1] }} onAnimationComplete={() => setChegou(true)}>
           <div />
           <img src={arte('narrativas/nuvem-base.svg')} alt="" />
         </motion.div>

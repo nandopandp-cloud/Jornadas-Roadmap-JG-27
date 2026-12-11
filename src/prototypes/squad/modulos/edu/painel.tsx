@@ -8,7 +8,7 @@ import { useModulo, useSquad } from '../../nucleo/estado'
 import { arte } from '../../nucleo/ui'
 import { lerQuestao, norm, responder, saudacao, tituloPara } from './cerebro'
 import { AtalhosFixos, AvisoIA, Entrada, Esqueleto, Mensagens, ModalFeedback, uid, useChat, useDitado } from './chat'
-import { CONVERSAS_INICIAIS, FALA_QUESTAO, FALAS_EXTRA, type Msg } from './dados'
+import { CONVERSAS_INICIAIS, type Msg } from './dados'
 import { ESTADO_EDU, type EstadoEdu } from './estado'
 
 export function PainelEdu() {
@@ -51,7 +51,7 @@ function Drawer() {
   const [texto, setTexto] = useState('')
   const [feedback, setFeedback] = useState<string | null>(null)
   const lista = useRef<HTMLDivElement>(null)
-  const ditado = useDitado(setTexto)
+  const ditado = useDitado(texto, setTexto)
   const demo = useRef(m.demo)
 
   const msgs = m.painel.chave === chave ? m.painel.msgs : []
@@ -80,7 +80,7 @@ function Drawer() {
           v.painel.msgs.forEach((x) => delete x.sugestoes)
         }
       })
-      if (demo.current === 'ditado') window.setTimeout(() => ditado.iniciar(FALA_QUESTAO), 300)
+      if (demo.current === 'ditado') window.setTimeout(() => ditado.iniciar(true), 300)
     }, 700)
     return () => window.clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -151,7 +151,6 @@ function Drawer() {
             ocupado={chat.ocupado}
             onParar={chat.parar}
             compacto
-            fala={questao ? FALA_QUESTAO : FALAS_EXTRA[Math.floor(Date.now() / 1000) % FALAS_EXTRA.length]}
             ditado={ditado}
             autoFoco={!demo.current}
           />

@@ -6,7 +6,7 @@ import { useModulo, useSquad } from '../../nucleo/estado'
 import { Botao, Campo, Modal, arte, cx } from '../../nucleo/ui'
 import { responder, tituloPara } from './cerebro'
 import { AtalhosFixos, AvisoIA, Entrada, Mensagens, ModalFeedback, uid, useChat, useDitado } from './chat'
-import { FALA_PAGINA, type Conversa, type Msg } from './dados'
+import { type Conversa, type Msg } from './dados'
 import { ESTADO_EDU, type EstadoEdu } from './estado'
 
 export type UiInicial = { texto?: string; ditar?: boolean; menuTitulo?: boolean; menuItem?: string; renomear?: string; nome?: string; excluir?: string; feedback?: string; feedbackTexto?: string; enviar?: string }
@@ -25,7 +25,7 @@ export function PaginaEdu({ ui }: { ui: UiInicial }) {
   const [histCel, setHistCel] = useState(false)
   const lista = useRef<HTMLDivElement>(null)
   const alvo = useRef<string | null>(m.atual)
-  const ditado = useDitado(setTexto)
+  const ditado = useDitado(texto, setTexto)
 
   const conv = m.conversas.find((x) => x.id === m.atual) ?? null
   alvo.current = conv?.id ?? alvo.current
@@ -41,8 +41,12 @@ export function PaginaEdu({ ui }: { ui: UiInicial }) {
 
   // atalhos de demonstração: ditado e envio automático
   useEffect(() => {
-    if (ui.ditar) window.setTimeout(() => ditado.iniciar(FALA_PAGINA), 400)
-    if (ui.enviar) window.setTimeout(() => enviar(ui.enviar!), 300)
+    const t1 = ui.ditar ? window.setTimeout(() => ditado.iniciar(true), 400) : 0
+    const t2 = ui.enviar ? window.setTimeout(() => enviar(ui.enviar!), 300) : 0
+    return () => {
+      window.clearTimeout(t1)
+      window.clearTimeout(t2)
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -199,7 +203,7 @@ export function PaginaEdu({ ui }: { ui: UiInicial }) {
             </div>
             <div className="edu-pg__pe">
               <div className="edu-pg__col">
-                <Entrada valor={texto} setValor={setTexto} onEnviar={enviar} ocupado={chat.ocupado} onParar={chat.parar} placeholder="Escreva uma mensagem..." fala={FALA_PAGINA} ditado={ditado} />
+                <Entrada valor={texto} setValor={setTexto} onEnviar={enviar} ocupado={chat.ocupado} onParar={chat.parar} placeholder="Escreva uma mensagem..." ditado={ditado} />
                 <AvisoIA />
               </div>
             </div>
@@ -210,7 +214,7 @@ export function PaginaEdu({ ui }: { ui: UiInicial }) {
               <motion.img src={arte('edu/edu-robo.svg')} alt="" className="edu-pg__robo" animate={{ y: [0, -6, 0] }} transition={{ repeat: Infinity, duration: 3, ease: 'easeInOut' }} />
               <h1>Olá, {c.usuario.nome}</h1>
               <p>Pergunte qualquer coisa ou escolha um exemplo abaixo para começar.</p>
-              <Entrada valor={texto} setValor={setTexto} onEnviar={enviar} ocupado={chat.ocupado} onParar={chat.parar} fala={FALA_PAGINA} ditado={ditado} autoFoco={!ui.ditar} />
+              <Entrada valor={texto} setValor={setTexto} onEnviar={enviar} ocupado={chat.ocupado} onParar={chat.parar} ditado={ditado} autoFoco={!ui.ditar} />
               <AtalhosFixos questao={false} onEscolher={enviar} disabled={chat.ocupado} />
             </motion.div>
             <AvisoIA />

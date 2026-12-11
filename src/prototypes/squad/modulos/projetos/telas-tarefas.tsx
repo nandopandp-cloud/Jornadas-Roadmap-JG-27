@@ -2,6 +2,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { AlertCircle, Check, CheckCircle2, ChevronDown, Clock, CloudUpload, Delete, Loader2, Mic, RefreshCw, Send, Square, Trash2, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent, type ReactNode } from 'react'
+import { MSG_ERRO, useFala } from '../../nucleo/captura'
 import { useSquad } from '../../nucleo/estado'
 import { Arte, Botao, IcBotao, cx } from '../../nucleo/ui'
 import { Quiz, type Questao, type ResultadoQuiz } from '../../quiz'
@@ -11,9 +12,9 @@ import {
   BotaoVoltar,
   CabTarefa,
   Hex,
+  Miniatura,
   ModalArte,
   Rodape,
-  TipoArq,
   TituloLinhas,
   Visualizar,
   extDe,
@@ -134,6 +135,8 @@ const ACEITOS = ['jpg', 'jpeg', 'png', 'pdf', 'docx']
 const MAX_MB = 10
 let seq = 0
 const novoId = () => `a${Date.now()}-${++seq}`
+/** arquivo de verdade do estudante: nome, tamanho real e o próprio conteúdo (prévia) */
+const deArquivo = (f: File) => ({ nome: f.name, bytes: f.size, url: URL.createObjectURL(f), real: true })
 const EX_DOCX = (): Item => ({ id: novoId(), nome: 'horta_plano_do_grupo.docx', bytes: 120 * 1024, ext: 'docx', estado: 'ok', progresso: 100 })
 const EX_PNG = (): Item => ({ id: novoId(), nome: 'horta_mapa_canteiros.png', bytes: 120 * 1024, ext: 'png', estado: 'ok', progresso: 100 })
 const EXEMPLOS_T2 = [
@@ -172,7 +175,7 @@ export function T2({ variante }: { variante?: VarT2 }) {
   // guarda os arquivos carregados (antes do envio)
   useEffect(() => {
     if (entregue || variante) return
-    mudar((v) => void (v.t2.arquivos = itens.filter((i) => i.estado === 'ok').map(({ id, nome, bytes, ext, url }) => ({ id, nome, bytes, ext, url }))))
+    mudar((v) => void (v.t2.arquivos = itens.filter((i) => i.estado === 'ok').map(({ id, nome, bytes, ext, url, real }) => ({ id, nome, bytes, ext, url, real }))))
   }, [itens, entregue, variante, mudar])
 
   // progresso simulado: +8–18% a cada 220 ms
@@ -196,10 +199,10 @@ export function T2({ variante }: { variante?: VarT2 }) {
     return () => window.clearInterval(t)
   }, [carregando, aviso])
 
-  const adicionar = (lista: { nome: string; bytes: number; url?: string; falhar?: boolean }[]) => {
+  const adicionar = (lista: { nome: string; bytes: number; url?: string; falhar?: boolean; real?: boolean }[]) => {
     const novos: Item[] = lista.map((f) => {
       const ext = extDe(f.nome)
-      const base = { id: novoId(), nome: f.nome, bytes: f.bytes, ext, url: f.url, progresso: 0 }
+      const base = { id: novoId(), nome: f.nome, bytes: f.bytes, ext, url: f.url, real: f.real, progresso: 0 }
       if (!ACEITOS.includes(ext)) return { ...base, estado: 'erro', progresso: 100, motivo: 'Formato não aceito!' }
       if (f.bytes > MAX_MB * 1024 * 1024) return { ...base, estado: 'erro', progresso: 100, motivo: `Arquivo maior que ${MAX_MB} MB!` }
       return { ...base, estado: 'carregando', falhar: f.falhar }
@@ -211,14 +214,14 @@ export function T2({ variante }: { variante?: VarT2 }) {
   const doInput = (ev: ChangeEvent<HTMLInputElement>) => {
     const fs = Array.from(ev.target.files ?? [])
     ev.target.value = ''
-    adicionar(fs.map((f) => ({ nome: f.name, bytes: f.size, url: f.type.startsWith('image/') ? URL.createObjectURL(f) : undefined })))
+    adicionar(fs.map(deArquivo))
   }
   const soltar = (ev: DragEvent) => {
     ev.preventDefault()
     setSobre(false)
     if (entregue) return
     const fs = Array.from(ev.dataTransfer.files ?? [])
-    adicionar(fs.map((f) => ({ nome: f.name, bytes: f.size, url: f.type.startsWith('image/') ? URL.createObjectURL(f) : undefined })))
+    adicionar(fs.map(deArquivo))
   }
   const remover = (id: string) => setItens((l) => l.filter((i) => i.id !== id))
   const tentar = (id: string) => setItens((l) => l.map((i) => (i.id === id ? { ...i, estado: 'carregando', progresso: 0, motivo: undefined } : i)))
@@ -227,7 +230,7 @@ export function T2({ variante }: { variante?: VarT2 }) {
   const enviar = () => {
     const quando = hojeCurto()
     mudar((v) => {
-      v.t2.arquivos = prontos.map(({ id, nome, bytes, ext, url }) => ({ id, nome, bytes, ext, url, quando }))
+      v.t2.arquivos = prontos.map(({ id, nome, bytes, ext, url, real }) => ({ id, nome, bytes, ext, url, real, quando }))
       v.t2.enviada = true
       v.t2.quando = quando
     })
@@ -285,7 +288,7 @@ export function T2({ variante }: { variante?: VarT2 }) {
             {lista.map((i) => (
               <motion.div key={i.id} layout className={cx('pj-arq', i.estado === 'erro' && 'pj-arq--erro')} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: 30 }}>
                 <div className="pj-arq__linha">
-                  <TipoArq ext={i.ext} />
+                  <Miniatura arq={i} />
                   <div className="pj-arq__txt">
                     <b className="sq-trunc">{i.nome}</b>
                     {i.estado === 'carregando' && (
@@ -394,7 +397,7 @@ export function T2({ variante }: { variante?: VarT2 }) {
 export type VarT3 = 'emocao' | 'ruim' | 'pergunta' | 'gravando' | 'preenchida' | 'apagar' | 'pergunta-2'
 
 export function T3({ variante }: { variante?: VarT3 }) {
-  const { premiar } = useSquad()
+  const { premiar, aviso } = useSquad()
   const { p, mudar } = useProjeto()
   const sair = useSair()
   const marcar = useMarcarAtividade()
@@ -404,9 +407,9 @@ export function T3({ variante }: { variante?: VarT3 }) {
   const [resp, setResp] = useState<string[]>(() =>
     variante === 'preenchida' || variante === 'apagar' ? [PERGUNTAS[0].exemplo, ''] : variante === 'pergunta-2' ? [PERGUNTAS[0].exemplo, PERGUNTAS[1].exemplo] : variante ? ['', ''] : [...p.t3.respostas],
   )
-  const [gravando, setGravando] = useState(variante === 'gravando')
+  // atalho "gravando" = só o estado visual; o ditado de verdade usa o microfone (Web Speech API)
+  const [demo, setDemo] = useState(variante === 'gravando')
   const [apagar, setApagar] = useState(variante === 'apagar')
-  const iFala = useRef(0)
 
   useEffect(() => {
     if (variante) return
@@ -417,23 +420,33 @@ export function T3({ variante }: { variante?: VarT3 }) {
   }, [emocao, resp, variante, mudar])
 
   const q = passo - 2
-  // ditado simulado: 2 caracteres a cada 40 ms até terminar a frase
+  // ditado real: cada trecho falado entra no fim da resposta, exatamente como foi dito
+  const qRef = useRef(q)
+  qRef.current = q
+  const fala = useFala((trecho) => {
+    const k = qRef.current
+    if (k < 0) return
+    setResp((r) => r.map((x, i) => (i === k ? (x && !/\s$/.test(x) ? `${x} ${trecho}` : x + trecho).slice(0, 1000) : x)))
+  })
+  const gravando = demo || fala.ouvindo
   useEffect(() => {
-    if (!gravando || q < 0) return
-    const frase = PERGUNTAS[q].fala
-    const base = resp[q] && !/\s$/.test(resp[q]) ? resp[q] + ' ' : resp[q]
-    iFala.current = 0
-    const t = window.setInterval(() => {
-      iFala.current = Math.min(frase.length, iFala.current + 2)
-      setResp((r) => r.map((x, k) => (k === q ? base + frase.slice(0, iFala.current) : x)))
-      if (iFala.current >= frase.length) {
-        window.clearInterval(t)
-        setGravando(false)
-      }
-    }, 40)
-    return () => window.clearInterval(t)
+    if (!fala.erro) return
+    aviso('erro', ...MSG_ERRO[fala.erro])
+    fala.limparErro()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gravando, q])
+  }, [fala.erro])
+  const setGravando = (v: boolean) => {
+    if (!v) {
+      setDemo(false)
+      fala.parar()
+      return
+    }
+    if (!fala.suportado) {
+      aviso('erro', ...MSG_ERRO['sem-suporte'])
+      return
+    }
+    fala.iniciar()
+  }
 
   const finalizar = () => {
     mudar((v) => {
@@ -513,7 +526,7 @@ export function T3({ variante }: { variante?: VarT3 }) {
           <button type="button" className={cx('pj-mic', gravando && 'pj-mic--rec')} aria-label={gravando ? 'Parar gravação' : 'Responder falando'} onClick={() => setGravando(!gravando)}>
             {gravando ? <Square /> : <Mic />}
           </button>
-          {gravando && <span className="pj-ouvindo">Estou ouvindo…</span>}
+          {gravando && <span className="pj-ouvindo">{fala.parcial ? `“${fala.parcial}”` : 'Estou ouvindo…'}</span>}
         </div>
         <p className="pj-mini pj-suave pj-dir">{resp[q].length}/1000</p>
       </>

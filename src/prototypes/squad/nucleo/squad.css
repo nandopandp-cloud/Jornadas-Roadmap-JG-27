@@ -1612,3 +1612,104 @@
     margin-left: 8px;
   }
 }
+
+/* --- Sidebar expandida (desktop): Figma "Sidebar" Open=true, 260 px, empurra o conteúdo --- */
+.sq-casca {
+  transition: grid-template-columns 0.25s ease;
+}
+.sq-casca--aberta {
+  --lateral: 260px;
+}
+.sq-lateral__topo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.sq-lateral__logo {
+  height: 40px;
+  width: auto;
+  min-width: 0;
+  object-fit: contain;
+}
+.sq-ic__arte {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.sq-lateral__cap {
+  display: none;
+}
+.sq-casca--aberta .sq-lateral {
+  align-items: stretch;
+  padding: 16px;
+}
+.sq-casca--aberta .sq-lateral__topo {
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.sq-casca--aberta .sq-lateral__fim {
+  padding-top: 16px;
+}
+.sq-casca--aberta .sq-lateral__cap {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #808080;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  margin: 14px 4px 2px;
+  white-space: nowrap;
+}
+.sq-ic--rotulo {
+  width: 100%;
+  display: flex;
+  justify-content: flex-start;
+  gap: 14px;
+  padding: 0 12px;
+  overflow: hidden;
+}
+.sq-ic__rot {
+  font-size: 14px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--tinta);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: sq-rot-entra 0.25s ease;
+}
+.sq-ic--ativo .sq-ic__rot {
+  color: var(--teal-escuro, #008c87);
+}
+.sq-ic--rotulo .sq-ic__ponto {
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+}
+@keyframes sq-rot-entra {
+  from { opacity: 0; transform: translateX(-6px); }
+  to { opacity: 1; transform: none; }
+}
+.sq-casca--aberta .sq-lateral__sep {
+  width: auto;
+  margin: 6px 4px;
+}
+
+/* avatar redondo do topo/menu: recorte no rosto (as artes são de corpo inteiro) */
+.sq-avatar {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.sq-avatar > img {
+  position: absolute;
+  left: 50%;
+  top: 6%;
+  width: 150%;
+  max-width: none;
+  height: auto;
+  transform: translateX(-50%);
+}
