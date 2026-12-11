@@ -14,7 +14,7 @@ export const PLACAR_INICIAL: Record<NacaoId, number> = { natuur: 1_284_560, yuge
 
 /** pontos do explorador na Arena no início (balão "1000 pts" do Figma) */
 export const PONTOS_INICIAIS = 1000
-export const PONTOS_POR_ACERTO = 20
+export { PONTOS_ACERTO as PONTOS_POR_ACERTO } from '../../nucleo/regras'
 
 /** contagem "TERMINA EM 5 dias 22 horas 05 minutos" (em minutos) */
 export const TERMINA_EM_MIN = 5 * 24 * 60 + 22 * 60 + 5

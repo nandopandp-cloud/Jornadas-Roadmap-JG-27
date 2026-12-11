@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo } from 'react'
 import type { Questao } from '../../quiz/tipos'
 import { useModulo, useSquad } from '../../nucleo/estado'
+import { pontosQuiz } from '../../nucleo/regras'
 import { ANDAMENTO_VS, DISC_REAIS, HIST_SOLO, HIST_VS, QUESTOES, colega, hash, type Andamento, type DiscId, type Registro, type ResFinal } from './dados'
 
 export type Res = ResFinal | 'aguardando'
@@ -102,23 +103,13 @@ export function acertosOponente(p: Pick<Partida, 'id' | 'meus' | 'modo'>) {
 
 export const resultado = (meus: number, deles: number): ResFinal => (meus > deles ? 'venceu' : meus < deles ? 'perdeu' : 'empate')
 
-/** pontos extras de cada resultado (empate = metade da vitória). Batalha não dá estrelas: elas vêm só das missões da Liga */
-export const PREMIO: Record<ResFinal, { pontos: number }> = {
-  venceu: { pontos: 100 },
-  empate: { pontos: 50 },
-  perdeu: { pontos: 0 },
-}
+export { BONUS_PERFEITO, PONTOS_ACERTO } from '../../nucleo/regras'
 
-/** regra dos quizzes: 10 pontos por acerto e +10 de bônus quando acerta todas */
-export const PONTOS_ACERTO = 10
-export const BONUS_PERFEITO = 10
-
-/** pontos de uma partida terminada: acertos + bônus de quem gabarita + extra do resultado */
-export function pontosPartida(p: Pick<Partida, 'meus' | 'questoes'> & { res: ResFinal }) {
-  const acertos = p.meus * PONTOS_ACERTO
-  const bonus = p.questoes.length > 0 && p.meus === p.questoes.length ? BONUS_PERFEITO : 0
-  const resultado = PREMIO[p.res].pontos
-  return { acertos, bonus, resultado, total: acertos + bonus + resultado }
+/** pontos de uma partida terminada: regra única dos quizzes (10 por acerto, +10 se acertar todas).
+ *  Vencer ou empatar não dá pontos extras nem estrelas (estrelas só pelas missões da Liga). */
+export function pontosPartida(p: Pick<Partida, 'meus' | 'questoes'>) {
+  const r = pontosQuiz(p.meus, p.questoes.length)
+  return { acertos: r.base, bonus: r.bonus, total: r.total }
 }
 
 /** partida de demonstração (atalhos diretos para quiz/resultado/revisar) */
@@ -215,7 +206,7 @@ export function useArena(mod: 'batalhas' | 'campeonato', inicial: Arena) {
   const dar = useCallback(
     (p: Partida) => {
       if (p.res === 'aguardando') return
-      const { total } = pontosPartida({ ...p, res: p.res })
+      const { total } = pontosPartida(p)
       const contra = p.modo === 'solo' ? 'o Mistério' : colega(p.op).nome
       const motivo = p.res === 'venceu' ? (p.modo === 'solo' ? 'Você derrotou o Mistério!' : `Batalha vencida contra ${contra}`) : p.res === 'empate' ? `Empate com ${contra}` : `Batalha contra ${contra}`
       if (total) premiar({ pontos: total, motivo })
@@ -266,7 +257,7 @@ export function useArena(mod: 'batalhas' | 'campeonato', inicial: Arena) {
       dar(fim)
       if (!silencioso) {
         const nome = colega(p.op).nome
-        aviso(fim.res === 'venceu' ? 'ok' : 'info', `${nome} terminou a batalha!`, fim.res === 'venceu' ? 'Você venceu! Seus pontos já foram somados.' : fim.res === 'empate' ? 'Deu empate! Você leva os pontos dos acertos e metade do extra da vitória.' : 'Não foi dessa vez, mas os pontos dos seus acertos são seus. Que tal uma revanche?')
+        aviso(fim.res === 'venceu' ? 'ok' : 'info', `${nome} terminou a batalha!`, fim.res === 'venceu' ? 'Você venceu! Seus pontos já foram somados.' : fim.res === 'empate' ? 'Deu empate! Os pontos dos seus acertos já foram somados.' : 'Não foi dessa vez, mas os pontos dos seus acertos são seus. Que tal uma revanche?')
       }
       return fim
     },

@@ -234,7 +234,7 @@ const acharTopico = (t: string) => TOPICOS.find((x) => x.re.test(t))
 /* ------------------------------------------------------------ plataforma */
 type Area = { mod: string; re: RegExp; titulo: string; rot: string; texto: (c: Conta) => string }
 const AREAS: Area[] = [
-  { mod: 'batalhas', re: /batalha|desafiar alguem|duelo|\bvs\b/, titulo: 'Como funcionam as batalhas', rot: 'Ir para Batalhas', texto: () => 'Nas **Batalhas** você responde questões contra um colega (**VS**) ou contra o relógio (**Solo**) ⚔️. Quem acerta mais e mais rápido vence e ganha pontos. Dá até para usar **poderes** na rodada decisiva!' },
+  { mod: 'batalhas', re: /batalha|desafiar alguem|duelo|\bvs\b/, titulo: 'Como funcionam as batalhas', rot: 'Ir para Batalhas', texto: () => 'Nas **Batalhas** você responde questões contra um colega (**VS**) ou contra o relógio (**Solo**) ⚔️. Quem acerta mais e mais rápido vence. Cada acerto vale **10 pontos**, e acertando todas você ganha **+10 de bônus**. Dá até para usar **poderes** na rodada decisiva!' },
   { mod: 'campeonato', re: /campeonato|torneio/, titulo: 'Campeonato', rot: 'Ver o Campeonato', texto: () => 'O **Campeonato** é um torneio da sua escola 🏆. Você escolhe o conteúdo, responde as rodadas e vê sua turma subir no placar.' },
   { mod: 'planetas', re: /planeta/, titulo: 'Os Planetas', rot: 'Explorar Planetas', texto: () => 'Cada **planeta** é uma disciplina cheia de lições e missões 🪐. Conforme você conclui as atividades, o planeta sobe de nível e você desbloqueia novas áreas.' },
   { mod: 'narrativas', re: /narrativa|historias? interativ/, titulo: 'Narrativas', rot: 'Abrir Narrativas', texto: () => 'Em **Narrativas** você lê histórias interativas 📖 e responde perguntas no meio do caminho. Cada história concluída vale pontos e conta para a Liga das Estrelas!' },
@@ -285,7 +285,7 @@ function sobrePlataforma(t: string, c: Conta): Resposta | null {
   if (/\bpontos?\b|\bpts\b/.test(t)) {
     const ult = c.historico[0]
     return {
-      texto: `Você tem **${n(c.pontos)} pontos** 💎.${ult ? ` Seu último ganho foi **+${n(ult.pontos)}** (${ult.motivo}).` : ''}\n\nVocê ganha pontos concluindo **lições, treinos, batalhas, provas e projetos**. Eles servem para **trocar por itens na Lojinha** e também fazem você **subir de elo** na Galáxia dos Campeões.`,
+      texto: `Você tem **${n(c.pontos)} pontos** 💎.${ult ? ` Seu último ganho foi **+${n(ult.pontos)}** (${ult.motivo}).` : ''}\n\nVocê ganha pontos concluindo **lições, treinos, batalhas, provas e projetos**: em todo quiz, cada acerto vale **10 pontos** e acertar todas dá **+10 de bônus**. Eles servem para **trocar por itens na Lojinha** e também fazem você **subir de elo** na Galáxia dos Campeões.`,
       atalhos: [
         { rot: 'Abrir a Lojinha', mod: 'lojinha' },
         { rot: 'Galáxia dos Campeões', mod: 'galaxia' },

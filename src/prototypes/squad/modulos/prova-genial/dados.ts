@@ -1,5 +1,6 @@
 // Dados da Prova Genial (Figma 9vEVlpuGZRlVqbkwZffwMB · poderes rcKoKnF25iNUvN8YbhN0fq).
 // Provas de exemplo, poderes, regras de pontuação e a sessão de prova guardada no estado do módulo.
+import { PONTOS_ACERTO, pontosQuiz } from '../../nucleo/regras'
 import type { Atividade } from '../../nucleo/dados'
 import type { Questao } from '../../quiz/tipos'
 
@@ -511,9 +512,10 @@ export function corrigir(p: Prova, s: Sessao): Correcao {
     return { d, total: doD.length, acertos: doD.filter((i) => i.status === 'acertou').length, parciais: doD.filter((i) => i.status === 'parcial').length }
   })
   const missao = itens.filter((i) => i.poder === 'missao-arriscada')
-  const bonus = missao.reduce((a, i) => a + (i.status === 'acertou' ? 20 : i.status === 'errou' ? -20 : 0), 0)
+  // Missão Arriscada: +10 se acertar, −10 se errar (regra de 10 por acerto)
+  const arriscada = missao.reduce((a, i) => a + (i.status === 'acertou' ? PONTOS_ACERTO : i.status === 'errou' ? -PONTOS_ACERTO : 0), 0)
   const respondidas = itens.filter((i) => i.status !== 'nao-respondeu').length
-  const pontos = respondidas ? Math.max(0, 50 + acertos * 20 + parciais * 10 + bonus) : 0
+  const pontos = respondidas ? Math.max(0, pontosQuiz(acertos, itens.length, parciais).total + arriscada) : 0
   return { itens, acertos, parciais, respondidas, nota, porMateria, poderesUsados: Object.keys(s.poderes).length, pontos }
 }
 

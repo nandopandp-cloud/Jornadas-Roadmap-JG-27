@@ -6,7 +6,7 @@ import { useSquad } from '../../nucleo/estado'
 import { Barra, Botao, Confete, arte, cx, useConfete } from '../../nucleo/ui'
 import { Quiz } from '../../quiz'
 import { ModalIlustrado, Reportar, Visualizador, useFala } from './comum'
-import { MINIMO_QUIZ, NARRATIVA, NARRATIVAS, PLANETA, PONTOS_ACERTO, PONTOS_CAPITULO, TAMANHOS_FONTE, estDe, progressoDe, type Narrativa } from './dados'
+import { MINIMO_QUIZ, NARRATIVA, NARRATIVAS, PLANETA, PONTOS_ACERTO, TAMANHOS_FONTE, estDe, progressoDe, type Narrativa } from './dados'
 import { useNarr, useUmaVez } from './estado'
 
 const narrativaDe = (id: unknown): Narrativa => NARRATIVA[String(id)] ?? NARRATIVA['alan-turing'] ?? NARRATIVAS[0]
@@ -368,7 +368,7 @@ export function QuizCapitulo() {
           const atual = estDe(x, n.id)
           x.n[n.id] = { ...atual, feitos: Math.max(atual.feitos, ci + 1), lidoPendente: false }
         })
-        premiar({ pontos: PONTOS_CAPITULO + PONTOS_ACERTO * r.acertos, motivo: `Capítulo concluído · ${cap.titulo}` })
+        premiar({ pontos: r.pontos, motivo: `Capítulo concluído · ${cap.titulo}` })
         tela('detalhe', ultimo ? { id: n.id, fim: true } : { id: n.id, liberado: ci + 1 })
       }}
     />

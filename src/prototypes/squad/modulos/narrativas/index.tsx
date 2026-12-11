@@ -1,7 +1,7 @@
 // Módulo Narrativas · Squad (Figma ocx9cEoqU2TnaFt1IbSoxC).
 // Fluxo: galáxias (carrossel + busca) → gaveta "Escolha um Planeta" → transição de nuvens → página do planeta
 // → detalhe da narrativa (capítulos em sequência) → leitor paginado → fim do capítulo → quiz → conclusão → detalhe.
-// Regras: cada capítulo concluído vale 50 pts + 20 por acerto; o próximo capítulo libera com ≥ 50% no quiz.
+// Regras: o quiz do capítulo vale 10 pts por acerto (+10 se acertar todas); o próximo capítulo libera com ≥ 50% no quiz.
 // Outros módulos abrem uma narrativa com ir('narrativas', 'detalhe', { id }) — ids no topo de dados.ts.
 // Atalhos: #/p/squad?screen=narrativas.<id> (ver TELAS).
 import { motion } from 'framer-motion'

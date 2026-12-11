@@ -124,7 +124,7 @@ export type QuizProps = {
   etiqueta?: string
   /** 'treino' = feedback a cada questão (padrão); 'avaliacao' = sem correção até o fim (Prova Genial, Raio-x) */
   modo?: 'treino' | 'avaliacao'
-  /** pontos por acerto (padrão 10; parcial vale metade) — regra de Batalhas, Treinos e Biblioteca */
+  /** pontos por acerto (padrão 10, regra única da plataforma em nucleo/regras.ts; parcial vale metade) */
   pontosPorAcerto?: number
   /** bônus por acertar todas as questões (padrão 10) */
   bonusPerfeito?: number

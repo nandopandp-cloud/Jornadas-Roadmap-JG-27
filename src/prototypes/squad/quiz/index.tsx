@@ -12,6 +12,7 @@ import { completo, corrigir, textoParaLer, valorInicial, type Correcao, type Val
 import { CorpoClassificar, CorpoDiscursiva, CorpoDitado, CorpoFluencia, CorpoMultipla, CorpoOrdenar, CorpoRelacione, CorpoVF, Midia } from './questoes'
 import type { Questao, QuizProps, ResultadoQuiz } from './tipos'
 import { pararVoz } from './voz'
+import { BONUS_PERFEITO, PONTOS_ACERTO } from '../nucleo/regras'
 import './quiz.css'
 
 export type { Questao, QuizProps, ResultadoQuiz, RespostaQuiz, Alternativa, EstadoQuiz, TipoQuestao, QuestaoComum } from './tipos'
@@ -61,8 +62,8 @@ export function Quiz({
   titulo,
   etiqueta,
   modo = 'treino',
-  pontosPorAcerto = 10,
-  bonusPerfeito = 10,
+  pontosPorAcerto = PONTOS_ACERTO,
+  bonusPerfeito = BONUS_PERFEITO,
   aoSair,
   aoTerminar,
   semConclusao,
