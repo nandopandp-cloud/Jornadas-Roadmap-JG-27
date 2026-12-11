@@ -1,11 +1,11 @@
 // Dados do Perfil: itens do editor de avatar (Figma + Lojinha + eventos + cenários da coleção) e estado do módulo.
 // Cada item pertence a uma nação (ou a 'todas'): o editor só mostra os da nação do explorador (c.usuario.nacao).
-// Fontes das artes por nação: personagem padrão = Avatares de Batalhas/Onboarding (comum/explorador-<nação>);
-// plataforma = Perfil › Componentes › Plataforma; Planeta = Batalhas › Assets › Background=<nação>;
-// Base da Nação = Onboarding › Componentes › Bases. O resto do Figma do Perfil e da Lojinha só existe na Natuur.
+// Fonte principal: pasta do Drive "Assets por nação" (public/squad/drive): 12 personagens, 4 Yunaras e os efeitos de cada
+// nação, mais os cenários (Conquistas › Cenários). Plataforma = Perfil › Componentes › Plataforma; Planeta = Batalhas ›
+// Background=<nação>; Base da Nação = Onboarding › Bases. Trajes, pets coloridos e fundos da Lojinha seguem da Natuur.
 import { ITEM as ITEM_LOJA, RESGATES_BASE, type Resgate } from '../../../lojinha/data'
 import type { Conta } from '../../nucleo/dados'
-import { cenariosConquistados } from '../conquistas/dados'
+import { cenariosConquistados, nacaoDoCenario } from '../conquistas/dados'
 
 export type Raridade = 'comum' | 'raro' | 'lendario' | 'especial'
 export type AbaAvatar = 'personagem' | 'pets' | 'efeitos' | 'fundo'
@@ -40,18 +40,39 @@ export type ItemAvatar = {
 
 const P = (n: string) => `perfil/${n}`
 
-/* ---------------- Personagem (versão nova do Figma: a aba Aparência saiu e cada visual é um personagem) ---------------- */
-const PERSONAGENS_FIGMA: ItemAvatar[] = [
-  { id: 'explorador', nome: 'Explorador', aba: 'personagem', nacao: 'natuur', raridade: 'comum', arte: P('avatar-explorador'), avatar: 'comum/avatar-explorador-padrao', iguais: ['comum/explorador-natuur'] },
-  { id: 'cacador', nome: 'Caçador', aba: 'personagem', nacao: 'natuur', raridade: 'comum', arte: P('avatar-cacador') },
-  { id: 'camuflado', nome: 'Camuflado', aba: 'personagem', nacao: 'natuur', raridade: 'comum', arte: P('avatar-camuflado') },
-  { id: 'pijama-lua', nome: 'Pijama Lua', aba: 'personagem', nacao: 'natuur', raridade: 'raro', arte: P('avatar-pijama-lua') },
-  { id: 'pijama-comum', nome: 'Pijama Comum', aba: 'personagem', nacao: 'natuur', raridade: 'raro', arte: P('avatar-pijama') },
-  { id: 'ferias', nome: 'Férias', aba: 'personagem', nacao: 'natuur', raridade: 'lendario', arte: P('avatar-ferias'), bloqueado: true },
-  { id: 'ferias-safari', nome: 'Férias Safári', aba: 'personagem', nacao: 'natuur', raridade: 'especial', arte: P('avatar-ferias-safari'), bloqueado: true },
-]
-/** Astra e Yugen: no Figma só existe o explorador padrão de cada nação */
-const PERSONAGENS_NACAO: ItemAvatar[] = (['astra', 'yugen'] as const).map((n) => ({ id: `explorador-${n}`, nome: 'Explorador', aba: 'personagem', nacao: n, raridade: 'comum', arte: `comum/explorador-${n}`, avatar: `comum/explorador-${n}` }))
+/* ---------------- Personagem: Drive › Assets por nação › <Nação> › Avatares default ---------------- */
+const D = (n: string) => `drive/${n}`
+const NOME_VAR: Record<string, string> = {
+  comum: 'Comum', camuflado: 'Camuflado', guerreiro: 'Guerreiro', magia: 'Magia', masmorra: 'Masmorra', pixel: 'Pixel', explorador: 'Explorador',
+  safari: 'Safári', sandboard: 'Sandboard', ferramentas: 'Ferramentas', surfista: 'Surfista', dunas: 'Dunas', tigre: 'Tigre', lua: 'Lua',
+}
+const CATEGORIA: Record<string, { nome: string; raridade: Raridade }> = {
+  armadura: { nome: 'Armadura', raridade: 'comum' },
+  pijama: { nome: 'Pijama', raridade: 'raro' },
+  ferias: { nome: 'Férias', raridade: 'lendario' },
+  fantasia: { nome: 'Fantasia', raridade: 'especial' },
+}
+/** variações de cada nação (arquivos <nação>-<categoria>-<variação>) */
+const VARIACOES: Record<Nacao, string[]> = {
+  natuur: ['armadura-comum', 'armadura-camuflado', 'armadura-guerreiro', 'pijama-comum', 'pijama-lua', 'pijama-tigre', 'ferias-explorador', 'ferias-safari', 'ferias-ferramentas', 'fantasia-magia', 'fantasia-masmorra', 'fantasia-pixel'],
+  astra: ['armadura-comum', 'armadura-camuflado', 'armadura-guerreiro', 'pijama-comum', 'pijama-dunas', 'pijama-tigre', 'ferias-explorador', 'ferias-safari', 'ferias-sandboard', 'fantasia-magia', 'fantasia-masmorra', 'fantasia-pixel'],
+  yugen: ['armadura-comum', 'armadura-camuflado', 'armadura-guerreiro', 'pijama-comum', 'pijama-lua', 'pijama-tigre', 'ferias-explorador', 'ferias-safari', 'ferias-surfista', 'fantasia-magia', 'fantasia-masmorra', 'fantasia-pixel'],
+}
+/** a Armadura Comum é o explorador padrão da nação (o mesmo do onboarding): mantém o id e o valor gravado de antes */
+const PADRAO: Record<Nacao, Pick<ItemAvatar, 'id' | 'avatar' | 'iguais'>> = {
+  natuur: { id: 'explorador', avatar: 'comum/avatar-explorador-padrao', iguais: ['comum/explorador-natuur'] },
+  astra: { id: 'explorador-astra', avatar: 'comum/explorador-astra' },
+  yugen: { id: 'explorador-yugen', avatar: 'comum/explorador-yugen' },
+}
+const PERSONAGENS_DRIVE: ItemAvatar[] = (Object.keys(VARIACOES) as Nacao[]).flatMap((n) =>
+  VARIACOES[n].map((v): ItemAvatar => {
+    const [cat, varia] = v.split('-')
+    const base: ItemAvatar = { id: `${n}-${v}`, nome: `${CATEGORIA[cat].nome} ${NOME_VAR[varia] ?? varia}`, aba: 'personagem', nacao: n, raridade: CATEGORIA[cat].raridade, arte: D(`avatares/${n}-${v}`) }
+    if (v === 'armadura-comum') return { ...base, ...PADRAO[n], nome: 'Explorador' }
+    // os especiais (Fantasia) chegam por eventos: bloqueados no protótipo
+    return cat === 'fantasia' ? { ...base, bloqueado: true } : base
+  }),
+)
 
 /** trajes da Lojinha oferecidos no editor (os demais aparecem quando resgatados) */
 const TRAJES_LOJA = ['traje-galactico', 'traje-cosmico', 'traje-minerador', 'traje-solar', 'traje-nebulosa', 'traje-tech']
@@ -77,19 +98,47 @@ export function recompensasBau(c: Conta): Set<string> {
 }
 
 /* ---------------- Pets, efeitos, fundos ---------------- */
+/** Yunaras: Drive › <Nação> › Yunaras default (a Natuur mantém os pets da Lojinha com as variações de cor) */
+const NOME_YUNARA: Record<string, string> = {
+  arave: 'Aravé', sivaru: 'Sivaru', talo: 'Talo', 'hanari-cacto': 'Hanari Cacto', hanari: 'Hanari', zela: 'Zela', nori: 'Nori',
+  'bip-azul-e-branco': 'Bip Azul e Branco', 'hanari-vitoria-regia': 'Hanari Vitória-Régia',
+}
+const YUNARAS: Record<Nacao, string[]> = { natuur: ['hanari', 'zela', 'sivaru', 'arave'], astra: ['talo', 'sivaru', 'hanari-cacto', 'arave'], yugen: ['nori', 'zela', 'bip-azul-e-branco', 'hanari-vitoria-regia'] }
+const RAR_YUNARA: Raridade[] = ['comum', 'comum', 'raro', 'lendario']
+const yunara = (n: Nacao, y: string, k: number, extra: Partial<ItemAvatar> = {}): ItemAvatar => ({ id: `${n}-${y}`, nome: NOME_YUNARA[y] ?? y, aba: 'pets', nacao: n, raridade: RAR_YUNARA[k], arte: D(`yunaras/${n}-${y}`), ...extra })
 const PETS: ItemAvatar[] = [
   { id: 'nenhum-pet', nome: 'Nenhum', aba: 'pets', nacao: 'todas', raridade: 'comum' },
+  // Natuur: Sivaru e Aravé continuam ligados à Lojinha (já vêm liberados)
+  yunara('natuur', 'hanari', 0),
+  yunara('natuur', 'zela', 1),
+  yunara('natuur', 'sivaru', 2, { id: 'raposa-sivaru', loja: 'pet-raposa', livre: true }),
+  yunara('natuur', 'arave', 3, { id: 'passaro-arave', loja: 'pet-passaro', livre: true }),
   { id: 'abelhoninha', nome: 'Abelhoninha', aba: 'pets', nacao: 'natuur', raridade: 'comum', arte: P('pet-abelhoninha') },
-  { id: 'raposa-sivaru', nome: 'Raposa Sivaru', aba: 'pets', nacao: 'natuur', raridade: 'raro', arte: P('pet-raposa-sivaru'), loja: 'pet-raposa', livre: true },
-  { id: 'passaro-arave', nome: 'Pássaro Aravé', aba: 'pets', nacao: 'natuur', raridade: 'lendario', arte: P('pet-passaro-arave'), loja: 'pet-passaro', livre: true },
-  { id: 'raposa-glacial', nome: 'Raposa Glacial', aba: 'pets', nacao: 'natuur', raridade: 'raro', arte: P('pet-raposa-sivaru'), filtro: ITEM_LOJA['pet-raposa-glacial']?.filtro, loja: 'pet-raposa-glacial' },
-  { id: 'passaro-solar', nome: 'Pássaro Solar', aba: 'pets', nacao: 'natuur', raridade: 'raro', arte: P('pet-passaro-arave'), filtro: ITEM_LOJA['pet-passaro-solar']?.filtro, loja: 'pet-passaro-solar' },
-  { id: 'raposa-lunar', nome: 'Raposa Lunar', aba: 'pets', nacao: 'natuur', raridade: 'comum', arte: P('pet-raposa-sivaru'), filtro: ITEM_LOJA['pet-raposa-lunar']?.filtro, loja: 'pet-raposa-lunar' },
+  { id: 'raposa-glacial', nome: 'Sivaru Glacial', aba: 'pets', nacao: 'natuur', raridade: 'raro', arte: D('yunaras/natuur-sivaru'), filtro: ITEM_LOJA['pet-raposa-glacial']?.filtro, loja: 'pet-raposa-glacial' },
+  { id: 'passaro-solar', nome: 'Aravé Solar', aba: 'pets', nacao: 'natuur', raridade: 'raro', arte: D('yunaras/natuur-arave'), filtro: ITEM_LOJA['pet-passaro-solar']?.filtro, loja: 'pet-passaro-solar' },
+  { id: 'raposa-lunar', nome: 'Sivaru Lunar', aba: 'pets', nacao: 'natuur', raridade: 'comum', arte: D('yunaras/natuur-sivaru'), filtro: ITEM_LOJA['pet-raposa-lunar']?.filtro, loja: 'pet-raposa-lunar' },
+  ...(['astra', 'yugen'] as const).flatMap((n) => YUNARAS[n].map((y, k) => yunara(n, y, k))),
 ]
+/** efeitos: Drive › <Nação> › Efeitos de background (camadas 16:9 por cima do fundo) */
+const EFEITOS_NACAO: Record<Nacao, [string, string][]> = {
+  natuur: [['folhas', 'Folhas ao vento'], ['polen', 'Pólen'], ['brisa-verde', 'Brisa Verde'], ['dentes-de-leao', 'Dentes-de-leão'], ['esporos-e-samambaias', 'Esporos e Samambaias'], ['flor-de-cerejeira', 'Flor de Cerejeira']],
+  astra: [['estrelas-douradas', 'Estrelas Douradas'], ['areia-e-rochas', 'Areia e Rochas'], ['cristais-minerais', 'Cristais Minerais'], ['folhas-de-outono', 'Folhas de Outono']],
+  yugen: [['pixels-de-energia', 'Pixels de Energia'], ['aneis-tecnologicos', 'Anéis Tecnológicos'], ['cristais', 'Cristais'], ['fragmentos', 'Fragmentos']],
+}
+const RAR_EFEITO: Raridade[] = ['comum', 'raro', 'raro', 'lendario', 'lendario', 'especial']
 const EFEITOS: ItemAvatar[] = [
   { id: 'nenhum-efeito', nome: 'Nenhum', aba: 'efeitos', nacao: 'todas', raridade: 'comum' },
-  { id: 'folhas', nome: 'Folhas ao vento', aba: 'efeitos', nacao: 'natuur', raridade: 'comum', arte: P('efeito-folhas-ao-vento') },
-  { id: 'polem', nome: 'Pólem', aba: 'efeitos', nacao: 'natuur', raridade: 'raro', arte: P('efeito-polem') },
+  ...(Object.keys(EFEITOS_NACAO) as Nacao[]).flatMap((n) =>
+    EFEITOS_NACAO[n].map(([e, nome], k): ItemAvatar => ({
+      // Folhas e Pólen da Natuur mantêm os ids de antes (seleções salvas)
+      id: n === 'natuur' && e === 'folhas' ? 'folhas' : n === 'natuur' && e === 'polen' ? 'polem' : `${n}-${e}`,
+      nome,
+      aba: 'efeitos',
+      nacao: n,
+      raridade: RAR_EFEITO[k],
+      arte: D(`efeitos/${n}-${e}`),
+    })),
+  ),
 ]
 const FUNDOS_FIGMA: ItemAvatar[] = [
   { id: 'planeta-natuur', nome: 'Planeta Natuur', aba: 'fundo', nacao: 'natuur', raridade: 'comum', arte: P('fundo-planeta-natuur') },
@@ -98,6 +147,7 @@ const FUNDOS_FIGMA: ItemAvatar[] = [
 ]
 /** Astra e Yugen: Planeta (Batalhas › Background=<nação>) e Base da Nação (Onboarding › Bases) */
 const FUNDOS_NACAO: ItemAvatar[] = [
+  ...(['natuur', 'astra', 'yugen'] as const).map((n): ItemAvatar => ({ id: `espaco-${n}`, nome: `Espaço ${n[0].toUpperCase()}${n.slice(1)}`, aba: 'fundo', nacao: n, raridade: 'comum', arte: D(`cenarios/nacoes/espaco-${n}`), paisagem: true })),
   { id: 'planeta-astra', nome: 'Planeta Astra', aba: 'fundo', nacao: 'astra', raridade: 'comum', arte: 'batalhas/fundo-deserto-astra', paisagem: true },
   { id: 'base-astra', nome: 'Base da Nação', aba: 'fundo', nacao: 'astra', raridade: 'raro', arte: 'onboarding/base-astra', paisagem: true },
   { id: 'planeta-yugen', nome: 'Planeta Yugen', aba: 'fundo', nacao: 'yugen', raridade: 'comum', arte: 'batalhas/fundo-cidade-yugen', paisagem: true },
@@ -132,9 +182,12 @@ function catalogoCompleto(c: Conta): ItemAvatar[] {
   const loja = resgatadosLoja(c)
   const trajes = [...TRAJES_LOJA, ...[...loja].filter((id) => ITEM_LOJA[id]?.cat === 'avatares' && !TRAJES_LOJA.includes(id))]
   const bau = recompensasBau(c)
-  const personagens = [...PERSONAGENS_FIGMA, ...PERSONAGENS_NACAO, ...trajes.filter((id) => ITEM_LOJA[id]).map(skinLoja), SKIN_OLIMPICA, ...(bau.has('traje-halloween') ? [SKIN_HALLOWEEN] : [])]
+  const personagens = [...PERSONAGENS_DRIVE, ...trajes.filter((id) => ITEM_LOJA[id]).map(skinLoja), SKIN_OLIMPICA, ...(bau.has('traje-halloween') ? [SKIN_HALLOWEEN] : [])]
   const fundosLoja = [...FUNDOS_LOJA, ...[...loja].filter((id) => ITEM_LOJA[id]?.cat === 'backgrounds' && id !== 'bg-base-nacao' && !FUNDOS_LOJA.includes(id))]
-  const cenarios: ItemAvatar[] = cenariosConquistados().map((x) => ({ id: `cenario-${x.id}`, nome: x.nome, aba: 'fundo', nacao: x.id.includes('natuur') ? 'natuur' : 'todas', raridade: 'especial', arte: x.arte, paisagem: true }))
+  // Espaço da nação já entra em FUNDOS_NACAO
+  const cenarios: ItemAvatar[] = cenariosConquistados()
+    .filter((x) => !x.id.startsWith('espaco-') || x.id === 'espaco-cosmico')
+    .map((x) => ({ id: `cenario-${x.id}`, nome: x.nome, aba: 'fundo', nacao: nacaoDoCenario(x.id) ?? 'todas', raridade: 'especial', arte: x.arte, paisagem: true }))
   return [
     ...personagens,
     ...PETS,
@@ -164,11 +217,11 @@ export function liberado(it: ItemAvatar, c: Conta, loja = resgatadosLoja(c)): bo
 /* ---------------- seleção ---------------- */
 export type Selecao = { personagem: string; pets: string; efeitos: string; fundo: string }
 export const SELECAO_INICIAL: Selecao = { personagem: 'explorador', pets: 'raposa-sivaru', efeitos: 'folhas', fundo: 'base-da-nacao' }
-/** visual inicial de cada nação (Astra e Yugen não têm pets nem efeitos no Figma) */
+/** visual inicial de cada nação (Yunara, efeito e fundo do Drive) */
 export const SELECAO_NACAO: Record<Nacao, Selecao> = {
   natuur: SELECAO_INICIAL,
-  astra: { personagem: 'explorador-astra', pets: 'nenhum-pet', efeitos: 'nenhum-efeito', fundo: 'base-astra' },
-  yugen: { personagem: 'explorador-yugen', pets: 'nenhum-pet', efeitos: 'nenhum-efeito', fundo: 'base-yugen' },
+  astra: { personagem: 'explorador-astra', pets: 'astra-talo', efeitos: 'astra-estrelas-douradas', fundo: 'espaco-astra' },
+  yugen: { personagem: 'explorador-yugen', pets: 'yugen-nori', efeitos: 'yugen-pixels-de-energia', fundo: 'espaco-yugen' },
 }
 
 /** estado do módulo (c.mods.perfil) */
@@ -220,7 +273,7 @@ export const avatarDe = (it: ItemAvatar) => it.avatar ?? it.arte ?? ''
 export function camadas(sel: Selecao, cat: ItemAvatar[]) {
   const ach = (id: string) => cat.find((x) => x.id === id)
   return {
-    avatar: ach(sel.personagem) ?? cat.find((x) => x.aba === 'personagem') ?? PERSONAGENS_FIGMA[0],
+    avatar: ach(sel.personagem) ?? cat.find((x) => x.aba === 'personagem') ?? PERSONAGENS_DRIVE[0],
     pet: ach(sel.pets),
     efeito: ach(sel.efeitos),
     fundo: ach(sel.fundo) ?? cat.find((x) => x.aba === 'fundo' && x.arte) ?? FUNDOS_FIGMA[1],

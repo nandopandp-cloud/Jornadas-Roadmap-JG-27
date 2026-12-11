@@ -3,7 +3,8 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
 import { arte, cx } from '../../nucleo/ui'
 import { ModalBloqueado, ModalItem, SeletorGalaxia, Suspenso, TileBloqueado, Visualizador } from './comp'
-import { EVENTOS, GALAXIA, planetaCompleto, type ItemColecao } from './dados'
+import { useSquad } from '../../nucleo/estado'
+import { EVENTOS, GALAXIA, deOutraNacao, planetaCompleto, type ItemColecao } from './dados'
 
 type Aberto = { img: string; nome: string; texto: string; especial?: boolean }
 
@@ -108,12 +109,18 @@ const TEXTO_CENARIO = (
 export function AbaCenarios({ galaxia, setGalaxia, cfg }: { galaxia: string; setGalaxia: (g: string) => void; cfg: CfgColecao }) {
   const [tipo, setTipo] = useState<'planetas' | 'eventos'>(cfg.tipo ?? 'planetas')
   const g = GALAXIA[galaxia]
+  // cenários de outra nação (Espaço, Base, Olimpíadas 2024) não aparecem para o explorador
+  const nacao = useSquad().c.usuario.nacao ?? 'natuur'
+  const eventos = EVENTOS.map((e) => {
+    const todos = e.todos.filter((x) => !deOutraNacao(x.id, nacao))
+    return { ...e, total: todos.length, itens: e.itens.filter((x) => !deOutraNacao(x.id, nacao)) }
+  })
   const achar = (id: string): Aberto | undefined => {
     for (const p of g.planetas) {
       const it = p.cenarios.find((x) => x.id === id)
       if (it) return { img: it.arte!, nome: it.nome, texto: '' }
     }
-    for (const e of EVENTOS) {
+    for (const e of eventos) {
       const it = e.itens.find((x) => x.id === id)
       if (it) return { img: it.arte!, nome: it.nome, texto: '' }
     }
@@ -121,8 +128,8 @@ export function AbaCenarios({ galaxia, setGalaxia, cfg }: { galaxia: string; set
   const { aberto, setAberto, vis, setVis, bloq, setBloq } = useAbertos(cfg, achar)
   const grupos =
     tipo === 'planetas'
-      ? g.planetas.map((p) => ({ id: p.id, nome: p.nome, total: p.total, itens: p.cenarios }))
-      : EVENTOS
+      ? g.planetas.map((p) => ({ id: p.id, nome: p.nome, total: p.totalCenarios ?? p.total, itens: p.cenarios }))
+      : eventos
   return (
     <>
       <div className="cq-cab">
