@@ -86,7 +86,7 @@ Navegável completo da nova plataforma do estudante (Exploradores, Ensino Fundam
 - **Galáxia dos Campeões:** o elo sobe um nível a cada baú aberto.
 - **Planeta Terra (cronograma):** 4 níveis, um por bimestre; hoje simulado em 11/12/2026, com seletor de data na trilha.
 - **Desafio Adaptativo:** a entrada por Escolas abre sempre "Grande viagem ao Egito", como no Figma.
-- **Redação:** rascunho salvo automaticamente; a IA corrige na hora e o professor "revisa" 15 s depois.
+- **Redação:** o envio libera com 300 caracteres (a mesma medida da barra de tamanho; a dica diz quantos faltam) e sem trechos "[… complete aqui …]"; rascunho salvo automaticamente; a IA corrige na hora e o professor "revisa" 15 s depois.
 
 ## Estrutura do código (`src/prototypes/squad`)
 
