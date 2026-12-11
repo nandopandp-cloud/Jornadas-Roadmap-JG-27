@@ -13,7 +13,8 @@ export const raizSq = () => (document.querySelector('.sq') as HTMLElement | null
    Ao trocar de efeito toca uma entrada (onda + partículas saindo do avatar); enquanto equipado, um loop sutil
    (partículas + aura pulsando atrás do avatar). Com prefers-reduced-motion fica só o fade. */
 type TipoEfeito = 'folhas' | 'polem' | 'brilho'
-const tipoEfeito = (id: string): TipoEfeito => (id === 'folhas' ? 'folhas' : id === 'polem' ? 'polem' : 'brilho')
+// folhas e pétalas caem; pólen, dentes-de-leão e esporos sobem; o resto (estrelas, cristais, pixels…) brilha
+const tipoEfeito = (id: string): TipoEfeito => (/folhas|cerejeira/.test(id) ? 'folhas' : /polem|polen|dentes|esporos|areia/.test(id) ? 'polem' : 'brilho')
 const COR_EFEITO: Record<TipoEfeito, string[]> = {
   folhas: ['#7bbf3a', '#a9d65c', '#4e9a2c', '#d8c24a'],
   polem: ['#fff4b8', '#ffe27a', '#ffffff', '#ffd25c'],

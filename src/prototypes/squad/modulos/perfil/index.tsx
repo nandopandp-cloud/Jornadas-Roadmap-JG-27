@@ -9,7 +9,7 @@ import './perfil.css'
 
 type Estado = { rot: string; perfil?: CfgPerfil; editor?: CfgEditor; olimpiada?: boolean; nacao?: Nacao }
 
-const CAMUFLADO = { personagem: 'camuflado' }
+const CAMUFLADO = { personagem: 'natuur-armadura-camuflado' }
 
 /** atalhos: cada estado do Figma abre direto (#/p/squad?screen=perfil.<id>) */
 const ESTADOS: Record<string, Estado> = {
@@ -33,7 +33,7 @@ const ESTADOS: Record<string, Estado> = {
   'avatar-especiais': { rot: 'Editor · Personagem filtro Especiais', editor: { raridade: 'especial' } },
   // a aba Aparência saiu na versão nova do Figma: os visuais (Explorador, Caçador, Camuflado…) agora são personagens
   'avatar-aparencia': { rot: 'Editor · Personagem (antiga aba Aparência)', editor: {} },
-  'avatar-aparencia-vazio': { rot: 'Editor · raridade sem itens (Efeitos › Lendário)', editor: { aba: 'efeitos', raridade: 'lendario' } },
+  'avatar-aparencia-vazio': { rot: 'Editor · raridade sem itens (Pets › Especiais)', editor: { aba: 'pets', raridade: 'especial' } },
   'avatar-pets': { rot: 'Editor · Pets', editor: { aba: 'pets' } },
   'avatar-efeitos': { rot: 'Editor · Efeitos', editor: { aba: 'efeitos' } },
   'avatar-efeito-troca': { rot: 'Editor · troca de efeito (micro animação de entrada)', editor: { aba: 'efeitos' } },
@@ -41,7 +41,7 @@ const ESTADOS: Record<string, Estado> = {
   'avatar-efeitos-nenhum': { rot: 'Editor · Efeito "Nenhum" (não salvo)', editor: { aba: 'efeitos', rascunho: { efeitos: 'nenhum-efeito' } } },
   'avatar-fundo': { rot: 'Editor · Fundo', editor: { aba: 'fundo' } },
   'avatar-nao-salvo': { rot: 'Editor · mudanças não salvas', editor: { rascunho: CAMUFLADO } },
-  'avatar-bloqueado': { rot: 'Editor · aviso de item bloqueado', editor: { raridade: 'lendario', bloqueado: 'ferias' } },
+  'avatar-bloqueado': { rot: 'Editor · aviso de item bloqueado (Fantasia Magia)', editor: { raridade: 'especial', bloqueado: 'natuur-fantasia-magia' } },
   'avatar-bloqueado-loja': { rot: 'Editor · item da Lojinha bloqueado', editor: { bloqueado: 'loja-traje-galactico' } },
   'avatar-sair': { rot: 'Editor · quer sair sem salvar?', editor: { rascunho: CAMUFLADO, sair: true } },
   'avatar-salvo': { rot: 'Editor · avatar salvo (toast)', editor: { rascunho: CAMUFLADO, salvar: true } },
@@ -51,6 +51,10 @@ const ESTADOS: Record<string, Estado> = {
   'avatar-astra': { rot: 'Editor · explorador da Astra', editor: {}, nacao: 'astra' },
   'avatar-yugen': { rot: 'Editor · explorador da Yugen', editor: {}, nacao: 'yugen' },
   'avatar-astra-fundo': { rot: 'Editor · Astra › Fundo', editor: { aba: 'fundo' }, nacao: 'astra' },
+  'avatar-astra-pets': { rot: 'Editor · Astra › Yunaras', editor: { aba: 'pets' }, nacao: 'astra' },
+  'avatar-astra-efeitos': { rot: 'Editor · Astra › Efeitos', editor: { aba: 'efeitos' }, nacao: 'astra' },
+  'avatar-yugen-pets': { rot: 'Editor · Yugen › Yunaras', editor: { aba: 'pets' }, nacao: 'yugen' },
+  'avatar-yugen-efeitos': { rot: 'Editor · Yugen › Efeitos', editor: { aba: 'efeitos' }, nacao: 'yugen' },
   'avatar-yugen-fundo': { rot: 'Editor · Yugen › Fundo', editor: { aba: 'fundo' }, nacao: 'yugen' },
   'principal-astra': { rot: 'Perfil principal · Astra', perfil: {}, nacao: 'astra' },
   'principal-yugen': { rot: 'Perfil principal · Yugen', perfil: {}, nacao: 'yugen' },

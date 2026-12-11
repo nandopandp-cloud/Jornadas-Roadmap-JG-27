@@ -2,6 +2,7 @@
 // O Perfil importa daqui as conquistas (cards e vitrine de medalhas) e os cenários (fundos do avatar).
 import type { Conta } from '../../nucleo/dados'
 import { GALAXIAS as HOME_GALAXIAS } from '../home/dados'
+import { CENARIOS_DRIVE, type CenarioDrive } from './cenarios-drive'
 
 /* =====================================================================
    Conquistas por níveis
@@ -194,11 +195,19 @@ export function medalhasDoPerfil(c: Conta): Medalha[] {
    Medalhas e cenários por galáxia / planeta
    ===================================================================== */
 export type ItemColecao = { id: string; nome: string; arte?: string }
-export type Planeta = { id: string; nome: string; total: number; medalhas: ItemColecao[]; cenarios: ItemColecao[] }
+/** cenarios = os conquistados; totalCenarios = quantos o planeta tem no Drive (o resto aparece bloqueado) */
+export type Planeta = { id: string; nome: string; total: number; medalhas: ItemColecao[]; cenarios: ItemColecao[]; totalCenarios?: number }
 export type Galaxia = { id: string; nome: string; cor: string; planetas: Planeta[] }
 
 const M = (n: string) => `conquistas/medalha-${n}`
-const S = (n: string) => `conquistas/cenario-${n}`
+/* cenários do Drive (Cenários (Adaptados)/2026): o de um planeta é conquistado junto com a medalha de mesmo nome */
+const item = (c: CenarioDrive): ItemColecao => ({ id: c.id, nome: c.nome, arte: c.arte })
+const doGrupo = (grupo: string, sub = '') => CENARIOS_DRIVE.filter((c) => c.grupo === grupo && (!sub || c.sub === sub))
+function cenariosPlaneta(sub: string, medalhas: ItemColecao[]) {
+  const todos = doGrupo('Cenários por planeta', sub)
+  const ganhas = new Set(medalhas.map((m) => m.id))
+  return { cenarios: todos.filter((c) => ganhas.has(c.id)).map(item), totalCenarios: todos.length }
+}
 const MITO: [string, string][] = [
   ['kraken', 'Kraken'],
   ['baba-yaga', 'Baba Yaga'],
@@ -207,7 +216,7 @@ const MITO: [string, string][] = [
   ['bastet', 'Bastet'],
   ['kongamato', 'Kongamato'],
 ]
-const vazio = (id: string, nome: string, total = 6): Planeta => ({ id, nome, total, medalhas: [], cenarios: [] })
+const vazio = (id: string, nome: string, total = 6, sub = ''): Planeta => ({ id, nome, total, medalhas: [], ...(sub ? cenariosPlaneta(sub, []) : { cenarios: [] }) })
 
 export const GALAXIAS: Galaxia[] = [
   {
@@ -223,7 +232,7 @@ export const GALAXIAS: Galaxia[] = [
           { id: 'ada-lovelace', nome: 'Ada Lovelace', arte: M('ada-lovelace') },
           { id: 'alan-turing', nome: 'Alan Turing', arte: M('alan-turing') },
         ],
-        cenarios: [],
+        ...cenariosPlaneta('Planeta da Computação', [{ id: 'ada-lovelace', nome: '' }, { id: 'alan-turing', nome: '' }]),
       },
       vazio('empreendedorismo', 'Planeta do Empreendedorismo'),
       vazio('emocoes', 'Planeta das Emoções'),
@@ -239,7 +248,7 @@ export const GALAXIAS: Galaxia[] = [
         nome: 'Planeta da Mitologia',
         total: 6,
         medalhas: MITO.map(([id, nome]) => ({ id, nome, arte: M(id) })),
-        cenarios: MITO.map(([id, nome]) => ({ id, nome, arte: S(id) })),
+        ...cenariosPlaneta('Planeta da Mitologia', MITO.map(([id, nome]) => ({ id, nome }))),
       },
       {
         id: 'fantasia',
@@ -251,9 +260,9 @@ export const GALAXIAS: Galaxia[] = [
           { id: 'lobisomem', nome: 'Lobisomem', arte: M('lobisomem') },
           { id: 'dragao', nome: 'Dragão', arte: M('dragao') },
         ],
-        cenarios: [],
+        ...cenariosPlaneta('Planeta da Fantasia', ['unicornio', 'fadas', 'lobisomem', 'dragao'].map((id) => ({ id, nome: '' }))),
       },
-      vazio('artes', 'Planeta das Artes'),
+      vazio('artes', 'Planeta das Artes', 6, 'Planeta das Artes'),
       vazio('musica', 'Planeta da Música'),
     ],
   },
@@ -261,7 +270,7 @@ export const GALAXIAS: Galaxia[] = [
     id: 'nebular',
     nome: 'Nebular',
     cor: '#9d57f4',
-    planetas: [vazio('esportes', 'Planeta dos Esportes'), vazio('educacao-financeira', 'Planeta da Educação Financeira'), vazio('amizade', 'Planeta da Amizade')],
+    planetas: [vazio('esportes', 'Planeta dos Esportes', 6, 'Planeta dos Esportes'), vazio('educacao-financeira', 'Planeta da Educação Financeira'), vazio('amizade', 'Planeta da Amizade')],
   },
   {
     id: 'orion',
@@ -273,23 +282,41 @@ export const GALAXIAS: Galaxia[] = [
 export const GALAXIA = Object.fromEntries(GALAXIAS.map((g) => [g.id, g])) as Record<string, Galaxia>
 export const planetaCompleto = (p: Planeta) => p.medalhas.length >= p.total
 
-/** cenários de eventos (tipo "Eventos") */
-export type GrupoEvento = { id: string; nome: string; total: number; itens: ItemColecao[] }
+/** cenários de eventos (tipo "Eventos"): todos = o grupo inteiro; itens = os conquistados */
+export type GrupoEvento = { id: string; nome: string; total: number; itens: ItemColecao[]; todos: ItemColecao[] }
+function grupo(id: string, nome: string, lista: CenarioDrive[], ganho: (c: CenarioDrive, i: number) => boolean): GrupoEvento {
+  return { id, nome, total: lista.length, todos: lista.map(item), itens: lista.filter(ganho).map(item) }
+}
+const ids = (...l: string[]) => (c: CenarioDrive) => l.includes(c.id)
+const NIVEIS = ['aprendiz', 'contador-de-historias', 'guerreiro', 'planetario', 'sabio']
+const PROFISSOES: [string, string, number][] = [
+  ['Detetive', 'Detetive', 3],
+  ['Pesquisador', 'Pesquisador', 2],
+  ['Viajante', 'Viajante', 1],
+  ['Poeta', 'Poeta', 0],
+  ['Tradutor', 'Tradutor', 0],
+  ['Numerologo', 'Numerólogo', 0],
+]
+const datas = doGrupo('Eventos e datas comemorativas').filter((c) => !c.id.includes('olimpiada') && !c.id.includes('anos-iniciais'))
 export const EVENTOS: GrupoEvento[] = [
-  { id: 'nacao', nome: 'Nação', total: 1, itens: [{ id: 'espaco-natuur', nome: 'Espaço Natuur', arte: S('espaco-natuur') }] },
-  {
-    id: 'elos-2025',
-    nome: 'Elos 2025',
-    total: 5,
-    itens: [
-      { id: 'elo-bronze-2025', nome: 'Bronze 2025', arte: S('elo-bronze-2025') },
-      { id: 'elo-prata-2025', nome: 'Prata 2025', arte: S('elo-prata-2025') },
-      { id: 'elo-ouro-2025', nome: 'Ouro 2025', arte: S('elo-ouro-2025') },
-    ],
-  },
+  grupo('nacao', 'Nações', [...doGrupo('Nações'), ...doGrupo('Cenários por planeta', 'Outros').filter((c) => c.id === 'base-natuur')], () => true),
+  grupo('elos-2025', 'Elos 2025', ['bronze-2025', 'prata-2025', 'ouro-2025', 'diamante-2025', 'mestre-2025'].map((x) => doGrupo('Elos e ranking').find((c) => c.id === x)!), ids('bronze-2025', 'prata-2025', 'ouro-2025')),
+  grupo('elos-2024', 'Elos 2024', doGrupo('Elos e ranking').filter((c) => c.id.endsWith('2024')), ids('diamantes-2024')),
+  grupo('olimpiadas-2024', 'Olimpíadas 2024', doGrupo('Eventos e datas comemorativas').filter((c) => c.id.includes('olimpiada')), () => true),
+  grupo('datas', 'Datas comemorativas', [...datas, ...doGrupo('Cenários por planeta', 'Outros').filter((c) => c.id === 'dia-das-criancas-anos-finais')], (c) => !['pascoa-plei', 'festa-junina-em-sao-jose-dos-campos', 'ferias-aventuras-no-campo'].includes(c.id)),
+  grupo('lugares', 'Lugares', doGrupo('Lugares'), ids('campus', 'base-de-lancamento', 'laboratorio-computacional')),
+  grupo('reinos', 'Reinos', doGrupo('Reinos'), ids('reino-das-arvores', 'reino-do-gelo')),
+  ...PROFISSOES.map(([sub, nome, n]) =>
+    grupo(`profissao-${sub.toLowerCase()}`, `Profissão: ${nome}`, NIVEIS.map((nv) => doGrupo('Profissões por nível', sub).find((c) => c.id.endsWith(nv))!).filter(Boolean), (_, i) => i < n),
+  ),
 ]
 
-/** todos os cenários conquistados (o editor de avatar oferece como fundo) */
+/** cenários de uma nação que não é a do explorador (Espaço, Base, Olimpíadas 2024 de cada nação) ficam de fora para ele */
+const NACOES_CEN = ['astra', 'natuur', 'yugen']
+export const deOutraNacao = (id: string, nacao: string) => NACOES_CEN.some((n) => n !== nacao && id.includes(n))
+export const nacaoDoCenario = (id: string) => NACOES_CEN.find((n) => id.includes(n)) as 'astra' | 'natuur' | 'yugen' | undefined
+
+/** todos os cenários conquistados (o editor de avatar oferece como fundo; ele mesmo filtra pela nação) */
 export function cenariosConquistados(): ItemColecao[] {
   const l: ItemColecao[] = []
   for (const g of GALAXIAS) for (const p of g.planetas) l.push(...p.cenarios)
