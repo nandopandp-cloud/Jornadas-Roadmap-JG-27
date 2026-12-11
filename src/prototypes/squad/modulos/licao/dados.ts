@@ -41,7 +41,7 @@ export const DISCIPLINA: Record<Topico['id'], { cor: string; escuro: string; gli
   his: { cor: '#f2c230', escuro: '#b88a0a', glifo: 'licao/glifo-historia' },
 }
 /** pontos por acerto no quiz da lição */
-export const PONTOS_ACERTO = 20
+export { BONUS_PERFEITO, PONTOS_ACERTO } from '../../nucleo/regras'
 
 const MENSAGEM =
   'Olá, turminha!\n\nNesta atividade, vocês vão aprender mais sobre as pirâmides e descobrir a relação entre História e Matemática. Leia as questões com atenção, responda com calma e aproveite esse momento de aprendizagem.\n\nBoa atividade!'

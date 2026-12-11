@@ -680,7 +680,7 @@ export function QuizTopico() {
   const questoes = useMemo<Questao[]>(() => [...QUESTOES[id]].sort(() => Math.random() - 0.5).slice(0, 5), [id])
   const sair = () => (podeVoltar ? voltar() : tela('t4'))
   const terminar = (r: ResultadoQuiz) => {
-    // os pontos do quiz (20 por acerto) viram progresso do tópico; mínimo de 10 pela tentativa
+    // os pontos do quiz (10 por acerto, +10 se acertar todas) viram progresso do tópico; mínimo de 10 pela tentativa
     const ganho = Math.max(10, r.pontos)
     const antes = p.t4.pontos[id] ?? 0
     const depois = Math.min(PONTOS_POR_TOPICO, antes + ganho)

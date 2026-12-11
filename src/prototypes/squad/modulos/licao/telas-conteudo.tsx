@@ -32,7 +32,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useSquad, useTelaCheia } from '../../nucleo/estado'
 import { Barra, Botao, Confirmar, arte, cx, useTeclasAlternativas } from '../../nucleo/ui'
 import { Folha, ModalIlustrado, Reportar, Visualizador, useFala } from '../narrativas/comum'
-import { PONTOS_ACERTO, ROTULO_TIPO, fmtTempo, hojeBr, quizVazio, topicoVazio, type Conteudo as TConteudo, type Topico } from './dados'
+import { BONUS_PERFEITO, PONTOS_ACERTO, ROTULO_TIPO, fmtTempo, hojeBr, quizVazio, topicoVazio, type Conteudo as TConteudo, type Topico } from './dados'
 import { useLicao } from './estado'
 import { FolhaTopicos } from './telas-intro'
 
@@ -596,6 +596,8 @@ function QuizLicao({
     }
     const acertos = c.questoes.filter((qq, i) => qz.respostas[i] === qq.correta).length
     const aprovado = acertos > n / 2
+    // bônus de quem acerta todas: uma vez só por tópico
+    if (acertos === n && qz.acertos < n) premiar({ pontos: BONUS_PERFEITO, motivo: 'Quiz da lição · acertou todas', silencioso: true })
     if (aprovado || qz.aprovado) {
       mudar((x) => {
         const z = x.topicos[topico].quiz
@@ -618,7 +620,7 @@ function QuizLicao({
         </motion.span>
         <h2>Quiz concluído!</h2>
         <p>
-          Você acertou <b>{qz.acertos}</b> de <b>{n}</b> questões e ganhou <b>+{qz.premiadas.length * PONTOS_ACERTO} pontos</b>.
+          Você acertou <b>{qz.acertos}</b> de <b>{n}</b> questões e ganhou <b>+{qz.premiadas.length * PONTOS_ACERTO + (qz.acertos === n ? BONUS_PERFEITO : 0)} pontos</b>.
         </p>
         <p className="lc-quiz-ok__dica">Agora você já pode concluir este tópico.</p>
         <div className="lc-quiz-ok__acoes">

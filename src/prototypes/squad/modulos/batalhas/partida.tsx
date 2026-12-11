@@ -8,7 +8,7 @@ import { useSquad, useTelaCheia } from '../../nucleo/estado'
 import { Botao, Confete, Modal, arte, cx, mmss, useConfete, useTeclasAlternativas } from '../../nucleo/ui'
 import { Avatar, BtVoltar, Folha, Hex, Rodape, useEu } from './comum'
 import { COLEGAS, DISC, DISC_REAIS, NACAO, colega, hash, personagem, type DiscId, type Nacao } from './dados'
-import { BONUS_PERFEITO, PONTOS_ACERTO, PREMIO, pontosPartida, type DiscReal, type Partida } from './estado'
+import { BONUS_PERFEITO, PONTOS_ACERTO, pontosPartida, type DiscReal, type Partida } from './estado'
 
 export type Cenario = 'nave' | 'estadio' | 'misterio'
 type Multipla = Extract<Questao, { tipo: 'multipla' }>
@@ -570,7 +570,7 @@ export function Resultado({
   const [tit, sub] = TEXTOS[solo ? 'solo' : 'vs'][p.res]
   const total = p.questoes.length
   const pct = Math.round((p.meus / total) * 100)
-  const premio = p.res === 'aguardando' ? null : pontosPartida({ ...p, res: p.res })
+  const premio = p.res === 'aguardando' ? null : pontosPartida(p)
 
   useEffect(() => setP(partida), [partida])
   useEffect(() => {
@@ -639,7 +639,7 @@ export function Resultado({
                     <>
                       <span className="bt-res__pts">{premio.total ? `+${premio.total} pts` : '0 pts'}</span>
                       <p>
-                        {[`${premio.acertos} dos acertos`, premio.bonus && `${premio.bonus} de bônus`, premio.resultado && `${premio.resultado} ${p.res === 'venceu' ? 'da vitória' : 'do empate'}`].filter(Boolean).join(' + ')}
+                        {premio.bonus ? `${premio.acertos} dos acertos + ${premio.bonus} de bônus` : `${PONTOS_ACERTO} pts por acerto`}
                       </p>
                     </>
                   ) : (
@@ -709,12 +709,6 @@ export function ModalRegras({ aberto, onFechar }: { aberto: boolean; onFechar: (
       <ul className="bt-regras-lista">
         <li>
           <b>Cada acerto:</b> +{PONTOS_ACERTO} pts, e acertando todas, +{BONUS_PERFEITO} de bônus
-        </li>
-        <li>
-          <b>Vitória:</b> +{PREMIO.venceu.pontos} pts extras
-        </li>
-        <li>
-          <b>Empate:</b> metade do extra da vitória (+{PREMIO.empate.pontos} pts)
         </li>
         <li>
           <b>Estrelas da Liga:</b> não vêm das batalhas, só das missões da Liga

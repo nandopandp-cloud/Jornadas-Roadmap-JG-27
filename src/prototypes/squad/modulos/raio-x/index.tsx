@@ -1,6 +1,7 @@
 // Raio-X · avaliação enviada pelo professor: missão, questões com navegação livre e timer (sem feedback),
 // gaveta de progresso com pendências, sair, tempo esgotado, sem conexão, resultado e revisão das questões.
 // Entrada: ir('raio-x', 'missao' | 'resultado', { id }). Sem poderes no Raio-X.
+import { pontosQuiz } from '../../nucleo/regras'
 import { AnimatePresence, motion } from 'framer-motion'
 import { AlertCircle, ArrowLeft, ArrowRight, Check, ChevronRight, CircleMinus, Flag, List, MoreHorizontal, Pause, Timer, TriangleAlert, Wifi, WifiOff, X } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react'
@@ -275,7 +276,7 @@ function Prova({ a, p }: { a: Atividade; p: P }) {
         y.nota = Math.round((bem / n) * 100) / 10
       }
     })
-    premiar({ pontos: 50 + bem * 20, motivo: 'Raio-X finalizado' })
+    premiar({ pontos: pontosQuiz(bem, n).total, motivo: 'Raio-X finalizado' })
     if (podeVoltar) {
       voltar()
       tela('resultado', { id: a.id })

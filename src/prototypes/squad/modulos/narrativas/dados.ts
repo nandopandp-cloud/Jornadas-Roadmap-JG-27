@@ -794,9 +794,8 @@ export const ESTADO_INICIAL: ModNarr = {
 export const TAMANHOS_FONTE = [16, 18, 20, 22]
 /** % mínimo de acertos no quiz do capítulo para liberar o próximo */
 export const MINIMO_QUIZ = 0.5
-/** pontos por capítulo concluído (mais 20 por acerto) */
-export const PONTOS_CAPITULO = 50
-export const PONTOS_ACERTO = 20
+/** pontos do quiz do capítulo: regra única da plataforma (10 por acerto, +10 se acertar todas) */
+export { PONTOS_ACERTO } from '../../nucleo/regras'
 
 export type Status = 'nao-iniciado' | 'andamento' | 'concluido' | 'novo'
 export const ROTULO_STATUS: Record<Status, string> = { 'nao-iniciado': 'Não iniciado', andamento: 'Em andamento', concluido: 'Concluído', novo: 'Novo' }

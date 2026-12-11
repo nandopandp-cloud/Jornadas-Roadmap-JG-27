@@ -1,7 +1,7 @@
 // Módulo Lição (lição de trilha, lado do estudante) · Squad · Figma k8R5RAzWwvLpiwwGvPFw6v.
 // Intro (mensagem do professor + tópicos) → tela cheia do tópico (resumo, vídeo, áudio e quiz obrigatório, em ordem livre)
 // → concluir tópico → "Parabéns, você concluiu a lição!" → resultado (finalizada ou expirada) + avaliação da experiência.
-// Regras: quiz aprova com MAIS da metade de acertos (50% exato reprova); +20 pontos por acerto.
+// Regras: quiz aprova com MAIS da metade de acertos (50% exato reprova); +10 pontos por acerto e +10 de bônus se acertar todas.
 // Entradas: ir('licao', undefined, { id }) — ver dados.ts. Atalhos: #/p/squad?screen=licao.<id> (ver TELAS).
 import { motion } from 'framer-motion'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -24,7 +24,7 @@ export const TELAS: { id: string; rot: string }[] = [
   { id: 'audio', rot: 'Conteúdo · áudio' },
   { id: 'quiz', rot: 'Quiz · questão 1' },
   { id: 'quiz-selecionada', rot: 'Quiz · alternativa selecionada' },
-  { id: 'quiz-acertou', rot: 'Quiz · acertou (+20 pontos)' },
+  { id: 'quiz-acertou', rot: 'Quiz · acertou (+10 pontos)' },
   { id: 'quiz-errou', rot: 'Quiz · errou' },
   { id: 'quiz-solucao', rot: 'Quiz · solução (Explique melhor)' },
   { id: 'quiz-reprovado', rot: 'Quiz · modal "Vamos tentar mais uma vez?"' },
