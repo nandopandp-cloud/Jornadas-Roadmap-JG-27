@@ -34,7 +34,8 @@ const questoes = useMemo(() => sortear('matematica', 5), [])
 | `titulo` | — | motivo do prêmio; card Tópico se faltar `topico` |
 | `etiqueta` | — | (opcional) usado no card Tópico se faltar `topico` |
 | `modo` | `'treino'` | `'avaliacao'` = sem feedback até o fim (Prova Genial, Raio-x); a correção aparece na Conclusão/Revisão |
-| `pontosPorAcerto` | `20` | parcial (discursiva) vale metade |
+| `pontosPorAcerto` | `10` | parcial (discursiva) vale metade |
+| `bonusPerfeito` | `10` | somado quando acerta todas as questões |
 | `aoSair` | — | sair no meio (após confirmação) |
 | `aoTerminar(r)` | — | chamado pelo botão final da Conclusão (ou direto no fim, se `semConclusao`) |
 | `semConclusao` | `false` | pula a Conclusão do motor (o módulo mostra a sua) |

@@ -567,7 +567,7 @@ export function useEnviar() {
         a.nota = nota
       }
     })
-    premiar({ pontos: 150 + nota * 15, estrelas: Math.max(1, Math.round(nota / 2)), motivo: 'Redação enviada' })
+    premiar({ pontos: 150 + nota * 15, motivo: 'Redação enviada' })
     tela('aguardando')
     return true
   }

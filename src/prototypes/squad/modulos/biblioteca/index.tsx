@@ -15,7 +15,7 @@ const DEC = 'comparacao-decimais'
 const faixa = (n: number) => Array.from({ length: n }, (_, i) => i)
 /** progresso do tópico do Figma (Comparação e ordenação de números decimais) */
 const decimais = (lidas: number, treino?: boolean) => (m: EstadoBib) => {
-  m.topicos[DEC] = { vistas: faixa(lidas), atual: Math.min(lidas, 5), quando: Date.now(), ...(treino ? { treino: { acertos: 4, total: 5, pontos: 80 } } : {}) }
+  m.topicos[DEC] = { vistas: faixa(lidas), atual: Math.min(lidas, 5), quando: Date.now(), ...(treino ? { treino: { acertos: 4, total: 5, pontos: 40 } } : {}) }
 }
 
 /** cada atalho = tela base + parâmetros + (opcional) progresso de exemplo aplicado uma vez */

@@ -160,6 +160,7 @@ export function ArenaHome({ fechada, op = {} }: { fechada?: boolean; op?: Opcoes
 
 /* =================================================================== Sorteio (roleta) */
 const VEL = 7.5 // cartões por segundo
+const PARADA_AUTO = 5 // segundos até a roleta parar sozinha
 const mod = (a: number, n: number) => ((a % n) + n) % n
 
 function Sorteio({ aberto, inicial, onFechar, onEntrar }: { aberto: boolean; inicial: 'girando' | 'definido'; onFechar: () => void; onEntrar: (d: number) => void }) {
@@ -219,6 +220,23 @@ function Folha({ inicial, onFechar, onEntrar }: { inicial: 'girando' | 'definido
     }
     rafParar.current = requestAnimationFrame(f)
   }, [estado])
+
+  // sem clique em "Parar roleta", ela para sozinha depois de 5 segundos (contagem no botão)
+  const [restante, setRestante] = useState(PARADA_AUTO)
+  useEffect(() => {
+    if (estado !== 'girando') return
+    setRestante(PARADA_AUTO)
+    const ini = Date.now()
+    const t = window.setInterval(() => {
+      const r = PARADA_AUTO - Math.floor((Date.now() - ini) / 1000)
+      setRestante(Math.max(0, r))
+      if (r <= 0) {
+        window.clearInterval(t)
+        parar()
+      }
+    }, 250)
+    return () => window.clearInterval(t)
+  }, [estado, parar])
 
   useEffect(
     () => () => {
@@ -289,7 +307,7 @@ function Folha({ inicial, onFechar, onEntrar }: { inicial: 'girando' | 'definido
             </Botao>
           ) : (
             <Botao t="g" ic={<Pause />} onClick={parar} carregando={estado === 'parando'}>
-              {estado === 'parando' ? 'Parando…' : 'Parar roleta'}
+              {estado === 'parando' ? 'Parando…' : `Parar roleta (${restante})`}
             </Botao>
           )}
         </div>

@@ -98,7 +98,7 @@ export function Onboarding({ passoInicial = 0 }: { passoInicial?: number }) {
   )
 }
 
-/** o Traje dourado flutuando e girando (dentro da redoma) */
+/** o Traje dourado flutuando dentro da redoma (sem giro: só sobe e desce, balança de leve e brilha) */
 export function TrajeGirando({ style }: { style?: React.CSSProperties }) {
   return (
     <div className="ol-traje" style={style}>

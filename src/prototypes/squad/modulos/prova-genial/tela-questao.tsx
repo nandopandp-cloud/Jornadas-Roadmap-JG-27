@@ -44,7 +44,7 @@ export function useConcluir(prova: Prova, s: Sessao, mudar: Ctl['mudar'], irTela
   return useCallback(
     (fim: 'enviada' | 'tempo' | 'bloqueada', restanteSeg: number) => {
       const corr = corrigir(prova, s)
-      const premio = fim !== 'bloqueada' && corr.pontos > 0 ? { pontos: corr.pontos, estrelas: corr.estrelas } : undefined
+      const premio = fim !== 'bloqueada' && corr.pontos > 0 ? { pontos: corr.pontos } : undefined
       mudar((x) => {
         x.status = 'concluida'
         x.fim = fim

@@ -275,7 +275,7 @@ function Prova({ a, p }: { a: Atividade; p: P }) {
         y.nota = Math.round((bem / n) * 100) / 10
       }
     })
-    premiar({ pontos: 50 + bem * 20, estrelas: Math.max(1, Math.round((bem / n) * 3)), motivo: 'Raio-X finalizado' })
+    premiar({ pontos: 50 + bem * 20, motivo: 'Raio-X finalizado' })
     if (podeVoltar) {
       voltar()
       tela('resultado', { id: a.id })

@@ -30,7 +30,7 @@ import {
 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useSquad, useTelaCheia } from '../../nucleo/estado'
-import { Barra, Botao, Confirmar, arte, cx } from '../../nucleo/ui'
+import { Barra, Botao, Confirmar, arte, cx, useTeclasAlternativas } from '../../nucleo/ui'
 import { Folha, ModalIlustrado, Reportar, Visualizador, useFala } from '../narrativas/comum'
 import { PONTOS_ACERTO, ROTULO_TIPO, fmtTempo, hojeBr, quizVazio, topicoVazio, type Conteudo as TConteudo, type Topico } from './dados'
 import { useLicao } from './estado'
@@ -553,6 +553,15 @@ function QuizLicao({
   const certa = qz.conferida && resposta === q.correta
   const ultima = qz.i === n - 1
   const resumo = qz.aprovado && !refazendo
+  // teclas A–D marcam a alternativa
+  useTeclasAlternativas(
+    q.alternativas.length,
+    (k) =>
+      mudar((x) => {
+        x.topicos[topico].quiz.sel = q.alternativas[k].id
+      }),
+    !qz.conferida && !resumo,
+  )
 
   const zerar = () =>
     mudar((x) => {

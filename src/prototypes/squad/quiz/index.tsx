@@ -61,7 +61,8 @@ export function Quiz({
   titulo,
   etiqueta,
   modo = 'treino',
-  pontosPorAcerto = 20,
+  pontosPorAcerto = 10,
+  bonusPerfeito = 10,
   aoSair,
   aoTerminar,
   semConclusao,
@@ -134,9 +135,12 @@ export function Quiz({
         ...(lista[k]?.gravacao && { gravacao: lista[k]!.gravacao }),
         ...(lista[k]?.transcricao && { transcricao: lista[k]!.transcricao }),
       }))
-      return { acertos: respostas.filter((r) => r.certa).length, total: n, pontos: respostas.reduce((s, r) => s + r.pontos, 0), respostas }
+      const acertos = respostas.filter((r) => r.certa).length
+      // acertou todas → bônus (ex.: 5/5 = 50 + 10)
+      const bonus = n > 0 && acertos === n && pontosPorAcerto > 0 ? bonusPerfeito : 0
+      return { acertos, total: n, pontos: respostas.reduce((s, r) => s + r.pontos, 0) + bonus, bonus, respostas }
     },
-    [questoes, n, pontosDe],
+    [questoes, n, pontosDe, pontosPorAcerto, bonusPerfeito],
   )
   const res = useMemo(() => resultado(corr), [resultado, corr])
   const estado = useMemo(
@@ -272,6 +276,7 @@ export function Quiz({
           erros={n - res.acertos - parciais}
           total={n}
           pontos={res.pontos}
+          bonus={res.bonus}
           topico={topico ?? questoes[0]?.topico ?? etiqueta ?? titulo}
           rotuloFinal={rotuloFinal}
           aoFinal={() => aoTerminar(res)}

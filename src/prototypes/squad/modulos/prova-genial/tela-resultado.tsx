@@ -131,9 +131,6 @@ export function TelaResultado({ prova, s, mudar, camada0 }: Ctl) {
                 <b>
                   <Arte n="comum/sidebar/gem.svg" /> +{num(s.premio.pontos)} pontos
                 </b>
-                <b>
-                  <Star /> +{s.premio.estrelas} {s.premio.estrelas === 1 ? 'estrela' : 'estrelas'}
-                </b>
               </div>
             )}
 

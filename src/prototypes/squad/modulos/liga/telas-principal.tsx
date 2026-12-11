@@ -269,7 +269,7 @@ function CartaoMissao({ ms }: { ms: Missao }) {
     setEstouro((v) => v + 1)
     window.setTimeout(() => {
       set((x) => mudarLiga(x, (mm) => (mm.missoes[ms.id].coletada = true)))
-      premiar({ estrelas: ms.estrelas, motivo: `Missão da Liga: ${ms.titulo}` })
+      premiar({ estrelas: ms.estrelas, motivo: `Missão da Liga: ${ms.titulo}`, liga: true })
     }, 550)
   }
 

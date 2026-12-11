@@ -592,3 +592,27 @@ export function Tela({ children, chave, className }: { children: ReactNode; chav
     </motion.div>
   )
 }
+
+/**
+ * Teclado nos quizzes: A, B, C, D… marcam a alternativa de mesma posição.
+ * Ignora quando o foco está num campo de texto, com Ctrl/Cmd/Alt, ou com algum modal aberto por cima.
+ */
+export function useTeclasAlternativas(total: number, escolher: (indice: number) => void, ativo = true) {
+  const ref = useRef(escolher)
+  ref.current = escolher
+  useEffect(() => {
+    if (!ativo || total <= 0) return
+    const k = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.key.length !== 1) return
+      const alvo = e.target as HTMLElement | null
+      if (alvo && (alvo.tagName === 'INPUT' || alvo.tagName === 'TEXTAREA' || alvo.isContentEditable)) return
+      if (document.querySelector('[role="dialog"], [aria-modal="true"]')) return
+      const i = e.key.toLowerCase().charCodeAt(0) - 97
+      if (i < 0 || i >= total) return
+      e.preventDefault()
+      ref.current(i)
+    }
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [total, ativo])
+}

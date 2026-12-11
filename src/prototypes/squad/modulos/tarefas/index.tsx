@@ -224,7 +224,7 @@ function TelaTopico({ a, topico }: { a: Atividade; topico?: string }) {
         // o set roda depois (fila do React): o destino é decidido com o progresso de antes + este tópico
         const feitos = ts.filter((y) => y.id === t.id || (prog0[y.id] ?? 0) >= 100).length
         if (feitos === ts.length) {
-          premiar({ pontos: 150, estrelas: 3, motivo: 'Tarefa concluída' })
+          premiar({ pontos: 150, motivo: 'Tarefa concluída' })
           sair('resultado', { parabens: true })
         } else sair('topicos')
       }}
