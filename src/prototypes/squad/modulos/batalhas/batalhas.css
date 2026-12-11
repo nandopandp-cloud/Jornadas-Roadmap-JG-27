@@ -1343,7 +1343,9 @@
   transform: scale(1.06);
 }
 .bt-prep {
-  min-height: clamp(440px, 62vh, 680px);
+  /* como no Figma: a nave ocupa todo o espaço entre o topo e o rodapé */
+  flex: 1 0 auto;
+  min-height: max(440px, calc(100dvh - 196px));
   border-radius: 24px;
 }
 .bt-prep__placa {
@@ -1454,7 +1456,7 @@
 .bt-prep__pers {
   position: absolute;
   bottom: 9%;
-  height: 52%;
+  height: 48%;
   width: auto;
   z-index: 1;
   filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.45));
@@ -2893,7 +2895,7 @@
     min-height: 120px;
   }
   .bt-prep {
-    min-height: 520px;
+    min-height: max(460px, calc(100dvh - 222px));
   }
   .bt-cena--nave.bt-prep .bt-cena__moldura {
     display: none;

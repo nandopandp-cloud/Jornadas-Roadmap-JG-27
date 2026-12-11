@@ -2,12 +2,9 @@
 // Pontos são os da plataforma (resgate desconta no topo); avatar equipado vira o avatar do explorador.
 import { useCallback, useEffect } from 'react'
 import { LojinhaEmbutida } from '../../../lojinha'
-import { ITEM, type Item } from '../../../lojinha/data'
+import { ITEM } from '../../../lojinha/data'
 import type { State as EstadoLoja, Inicio } from '../../../lojinha/store'
 import { useSquad } from '../../nucleo/estado'
-import { nacaoItemLoja } from '../perfil/dados'
-
-const NOME_NACAO = { natuur: 'Natuur', astra: 'Astra', yugen: 'Yugen' } as const
 
 export const TELAS: { id: string; rot: string }[] = [
   { id: 'loja', rot: 'Vitrine' },
@@ -18,8 +15,8 @@ export const TELAS: { id: string; rot: string }[] = [
   { id: 'resgates', rot: 'Meus Resgates' },
   { id: 'regras', rot: 'Regras' },
   { id: 'avatares-natuur', rot: 'Avatares · explorador da Natuur' },
-  { id: 'avatares-astra', rot: 'Avatares · explorador da Astra (sem trajes no Figma)' },
-  { id: 'avatares-yugen', rot: 'Avatares · explorador da Yugen (sem trajes no Figma)' },
+  { id: 'avatares-astra', rot: 'Avatares · explorador da Astra' },
+  { id: 'avatares-yugen', rot: 'Avatares · explorador da Yugen' },
   { id: 'loja-astra', rot: 'Vitrine · explorador da Astra' },
 ]
 
@@ -50,12 +47,7 @@ export default function Lojinha() {
       }),
     [set],
   )
-  // trajes, pets e cenários da Lojinha só existem na arte da Natuur: cada explorador vê os da sua nação + itens neutros
-  const nacao = c.usuario.nacao ?? 'natuur'
-  const filtroItem = useCallback((it: Item) => {
-    const n = nacaoItemLoja(it)
-    return n === 'todas' || n === nacao
-  }, [nacao])
+  // a vitrine é a mesma da jornada da Lojinha para todas as nações (catálogo completo)
   const aoSalvar = useCallback(
     (s: EstadoLoja) =>
       set((x) => {
@@ -72,8 +64,6 @@ export default function Lojinha() {
         aoEquipar,
         aoSalvar,
         salvo: c.mods.lojinha as EstadoLoja | undefined,
-        filtroItem,
-        textoVazio: nacao === 'natuur' ? undefined : `Ainda não há itens desta categoria para a nação ${NOME_NACAO[nacao]}. Novidades chegam em breve!`,
       }}
     />
   )

@@ -279,21 +279,26 @@ export function Transicao() {
   const pl = PLANETA[String(p.planeta)] ?? PLANETAS[0]
   const g = GALAXIA[pl.galaxia]
   useEffect(() => {
-    const t = window.setTimeout(() => tela('planeta', { planeta: pl.id, chegando: true }), 1500)
+    const t = window.setTimeout(() => tela('planeta', { planeta: pl.id, chegando: true }), 1350)
     return () => window.clearTimeout(t)
   }, [pl.id, tela])
   return (
     <div className="nr-trans" aria-live="polite">
-      <div className="nr-trans__ceu">
-        <motion.img className="nr-trans__fundo" src={arte(g.banner)} alt="" initial={{ scale: 1.15 }} animate={{ scale: 1 }} transition={{ duration: 1.5, ease: 'easeOut' }} />
-        <motion.img className="nr-trans__planeta" src={arte(pl.arte)} alt="" initial={{ scale: 0.2, y: 60, opacity: 0, rotate: -30 }} animate={{ scale: 1, y: 0, opacity: 1, rotate: 0 }} transition={{ duration: 1.1, ease: [0.2, 0.8, 0.2, 1] }} />
-        <img className="nr-trans__borda" src={arte('narrativas/nuvem-base.svg')} alt="" />
-      </div>
-      <motion.div className="nr-trans__nuvens" initial={{ y: '100%' }} animate={{ y: '-8%' }} transition={{ delay: 0.5, duration: 0.9, ease: [0.5, 0, 0.3, 1] }}>
+      {/* céu da galáxia na área toda, planeta chegando ao centro e nuvens subindo até cobrir tudo */}
+      <motion.img className="nr-trans__fundo" src={arte(g.banner)} alt="" initial={{ scale: 1.2 }} animate={{ scale: 1 }} transition={{ duration: 1.6, ease: 'easeOut' }} />
+      <motion.img
+        className="nr-trans__planeta"
+        src={arte(pl.arte)}
+        alt=""
+        initial={{ scale: 0.3, opacity: 0, rotate: -25 }}
+        animate={{ scale: [0.3, 1, 1.35], opacity: 1, rotate: 0 }}
+        transition={{ duration: 1.4, times: [0, 0.55, 1], ease: 'easeInOut' }}
+      />
+      <motion.div className="nr-trans__nuvens" initial={{ y: '100vh' }} animate={{ y: '-16vh' }} transition={{ delay: 0.55, duration: 0.85, ease: [0.5, 0, 0.3, 1] }}>
         <img src={arte('narrativas/nuvem-base.svg')} alt="" />
         <div />
       </motion.div>
-      <motion.p className="nr-trans__txt" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}>
+      <motion.p className="nr-trans__txt" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
         Viajando para o <b>{pl.nome}</b>…
       </motion.p>
     </div>
@@ -312,7 +317,7 @@ export function Planeta() {
   const [chegou, setChegou] = useState(false)
   useEffect(() => {
     if (!p.chegando) return
-    const t = window.setTimeout(() => setChegou(true), 1600)
+    const t = window.setTimeout(() => setChegou(true), 1800)
     return () => window.clearTimeout(t)
   }, [p.chegando])
   const faixa = useRef<HTMLDivElement>(null)
@@ -331,7 +336,7 @@ export function Planeta() {
   return (
     <div className="nr-planeta" style={{ ['--cor' as string]: pl.cor }}>
       {!!p.chegando && !chegou && (
-        <motion.div className="nr-chegada" aria-hidden initial={{ y: 0 }} animate={{ y: '-110%' }} transition={{ duration: 0.9, ease: [0.6, 0, 0.3, 1] }} onAnimationComplete={() => setChegou(true)}>
+        <motion.div className="nr-chegada" aria-hidden initial={{ y: 0 }} animate={{ y: '-125vh' }} transition={{ duration: 0.85, ease: [0.45, 0, 0.25, 1] }} onAnimationComplete={() => setChegou(true)}>
           <div />
           <img src={arte('narrativas/nuvem-base.svg')} alt="" />
         </motion.div>

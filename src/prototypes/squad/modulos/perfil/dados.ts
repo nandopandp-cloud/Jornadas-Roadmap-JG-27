@@ -81,7 +81,8 @@ const skinLoja = (id: string): ItemAvatar => {
   const i = ITEM_LOJA[id]
   return { id: `loja-${id}`, nome: i.nome, aba: 'personagem', nacao: nacaoItemLoja(i), raridade: rarLoja(i.raridade), arte: i.img, filtro: i.filtro, loja: id }
 }
-/** Lojinha: trajes (de capuz), pets e cenários são artes da Natuur; o resto (cards, personalização, recompensas) é neutro */
+/** Lojinha: trajes (de capuz), pets e cenários são artes da Natuur; o resto (cards, personalização, recompensas) é neutro.
+ * A vitrine da Lojinha mostra tudo para todas as nações; no editor, item de outra nação só aparece depois de resgatado. */
 export function nacaoItemLoja(i: { cat: string }): Nacao | 'todas' {
   return i.cat === 'avatares' || i.cat === 'pets' || i.cat === 'backgrounds' ? 'natuur' : 'todas'
 }
@@ -175,7 +176,8 @@ export const PLATAFORMA: Record<Nacao, string> = { natuur: P('avatar-plataforma'
 /** catálogo do explorador: só itens da nação dele + neutros */
 export function catalogo(c: Conta): ItemAvatar[] {
   const n = nacaoDe(c)
-  return catalogoCompleto(c).filter((it) => it.nacao === 'todas' || it.nacao === n)
+  const loja = resgatadosLoja(c)
+  return catalogoCompleto(c).filter((it) => it.nacao === 'todas' || it.nacao === n || (!!it.loja && loja.has(it.loja)))
 }
 
 function catalogoCompleto(c: Conta): ItemAvatar[] {
@@ -284,12 +286,14 @@ export function camadas(sel: Selecao, cat: ItemAvatar[]) {
 export function selecaoDaConta(c: Conta, salvaBruta: Selecao, cat: ItemAvatar[]): Selecao {
   // itens de outra nação (ex.: trocou de nação) voltam para o visual inicial da nação atual
   const ini = SELECAO_NACAO[nacaoDe(c)]
-  const tem = (id: string, aba: AbaAvatar) => cat.some((x) => x.id === id && x.aba === aba)
+  // o padrão da Natuur só vale para a Natuur (os itens dela resgatados na Lojinha continuam no catálogo das outras nações)
+  const padraoNatuur = (id: string, k: keyof Selecao) => nacaoDe(c) !== 'natuur' && SELECAO_INICIAL[k] === id
+  const tem = (id: string, aba: AbaAvatar, k: keyof Selecao) => !padraoNatuur(id, k) && cat.some((x) => x.id === id && x.aba === aba)
   const salva: Selecao = {
-    personagem: tem(salvaBruta.personagem, 'personagem') ? salvaBruta.personagem : ini.personagem,
-    pets: tem(salvaBruta.pets, 'pets') ? salvaBruta.pets : ini.pets,
-    efeitos: tem(salvaBruta.efeitos, 'efeitos') ? salvaBruta.efeitos : ini.efeitos,
-    fundo: tem(salvaBruta.fundo, 'fundo') ? salvaBruta.fundo : ini.fundo,
+    personagem: tem(salvaBruta.personagem, 'personagem', 'personagem') ? salvaBruta.personagem : ini.personagem,
+    pets: tem(salvaBruta.pets, 'pets', 'pets') ? salvaBruta.pets : ini.pets,
+    efeitos: tem(salvaBruta.efeitos, 'efeitos', 'efeitos') ? salvaBruta.efeitos : ini.efeitos,
+    fundo: tem(salvaBruta.fundo, 'fundo', 'fundo') ? salvaBruta.fundo : ini.fundo,
   }
   const atual = c.usuario.avatar
   const eh = (x: ItemAvatar) => avatarDe(x) === atual || x.arte === atual || !!x.iguais?.includes(atual)
