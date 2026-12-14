@@ -289,12 +289,13 @@ export function QuizBatalha({
   const q = qs[i]
   const acertos = respostas.reduce((n, r, k) => n + (qs[k]?.correta === r ? 1 : 0), 0)
 
-  // cronômetro da batalha
+  // cronômetro da batalha (o Campeonato não tem cronômetro)
+  const comTempo = partida.modo !== 'campeonato'
   useEffect(() => {
-    if (sair) return
+    if (sair || !comTempo) return
     const t = window.setInterval(() => setTempo((s) => s + 1), 1000)
     return () => window.clearInterval(t)
-  }, [sair])
+  }, [sair, comTempo])
   // o oponente "respondendo" ao vivo (Solo: o Mistério joga junto)
   useEffect(() => {
     if (modoOp !== 'aovivo' || opProg >= qs.length || sair) return
@@ -341,7 +342,7 @@ export function QuizBatalha({
         i={i}
         total={qs.length}
         cores={cores}
-        tempo={tempo}
+        tempo={comTempo ? tempo : undefined}
         aoSair={() => setSair(true)}
         extra={
           <div className="bt-qmenu">
