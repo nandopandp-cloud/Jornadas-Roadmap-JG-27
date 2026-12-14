@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react'
 import { arte, cx } from '../../nucleo/ui'
 import { ModalBloqueado, ModalItem, SeletorGalaxia, Suspenso, TileBloqueado, Visualizador } from './comp'
 import { useSquad } from '../../nucleo/estado'
-import { EVENTOS, GALAXIA, deOutraNacao, planetaCompleto, type ItemColecao } from './dados'
+import { recompensasBau } from '../perfil/dados'
+import { CENARIO_BAU, EVENTOS, GALAXIA, deOutraNacao, planetaCompleto, type ItemColecao } from './dados'
 
 type Aberto = { img: string; nome: string; texto: string; especial?: boolean }
 
@@ -110,11 +111,17 @@ export function AbaCenarios({ galaxia, setGalaxia, cfg }: { galaxia: string; set
   const [tipo, setTipo] = useState<'planetas' | 'eventos'>(cfg.tipo ?? 'planetas')
   const g = GALAXIA[galaxia]
   // cenários de outra nação (Espaço, Base, Olimpíadas 2024) não aparecem para o explorador
-  const nacao = useSquad().c.usuario.nacao ?? 'natuur'
-  const eventos = EVENTOS.map((e) => {
-    const todos = e.todos.filter((x) => !deOutraNacao(x.id, nacao))
-    return { ...e, total: todos.length, itens: e.itens.filter((x) => !deOutraNacao(x.id, nacao)) }
-  })
+  const { c } = useSquad()
+  const nacao = c.usuario.nacao ?? 'natuur'
+  // o cenário do Pacote Galáctico aparece conquistado depois de coletar o baú (Liga ou Galáxia)
+  const temBau = recompensasBau(c).has(CENARIO_BAU.recompensa)
+  const eventos = [
+    { ...CENARIO_BAU.grupo, total: 1, todos: [CENARIO_BAU.item], itens: temBau ? [CENARIO_BAU.item] : [] },
+    ...EVENTOS.map((e) => {
+      const todos = e.todos.filter((x) => !deOutraNacao(x.id, nacao))
+      return { ...e, total: todos.length, itens: e.itens.filter((x) => !deOutraNacao(x.id, nacao)) }
+    }),
+  ]
   const achar = (id: string): Aberto | undefined => {
     for (const p of g.planetas) {
       const it = p.cenarios.find((x) => x.id === id)

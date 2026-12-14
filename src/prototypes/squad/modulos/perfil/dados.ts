@@ -86,9 +86,11 @@ const PERSONAGENS_DRIVE: ItemAvatar[] = (Object.keys(VARIACOES) as Nacao[]).flat
 export const SKIN_OLIMPICA: ItemAvatar = { id: 'olimpica', nome: 'Armadura Olímpica', aba: 'personagem', nacao: 'todas', raridade: 'especial', arte: 'olimpiadas/traje-dourado', evento: 'olimpiadas' }
 
 /** prêmios dos baús da Liga das Estrelas / Galáxia (c.mods.liga|galaxia.recompensas): só entram no editor depois de ganhos */
-// o traje de Halloween tem capuz e luvas/botas da Natuur; o fundo é neutro
-const SKIN_HALLOWEEN: ItemAvatar = { id: 'halloween', nome: 'Traje de Halloween', aba: 'personagem', nacao: 'natuur', raridade: 'especial', arte: 'liga-das-estrelas/traje-halloween', evento: 'liga' }
+// prêmio coletado aparece em qualquer nação (o traje tem capuz e luvas/botas da Natuur)
+const SKIN_HALLOWEEN: ItemAvatar = { id: 'halloween', nome: 'Traje de Halloween', aba: 'personagem', nacao: 'todas', raridade: 'especial', arte: 'liga-das-estrelas/traje-halloween', evento: 'liga' }
 const FUNDO_HALLOWEEN: ItemAvatar = { id: 'fundo-halloween', nome: 'Fundo Halloween', aba: 'fundo', nacao: 'todas', raridade: 'especial', arte: 'liga-das-estrelas/fundo-halloween', evento: 'liga', paisagem: true }
+/** o panorama da carta do Pacote Galáctico vira fundo do avatar */
+const FUNDO_SYLVARIS: ItemAvatar = { id: 'fundo-sylvaris-prime', nome: 'Sylvaris Prime', aba: 'fundo', nacao: 'todas', raridade: 'especial', arte: 'liga-das-estrelas/panorama-sylvaris-prime', evento: 'liga', paisagem: true }
 export function recompensasBau(c: Conta): Set<string> {
   const de = (m: string) => ((c.mods[m] as { recompensas?: string[] } | undefined)?.recompensas ?? [])
   return new Set([...de('liga'), ...de('galaxia')])
@@ -208,6 +210,7 @@ function catalogoCompleto(c: Conta): ItemAvatar[] {
     ...FUNDOS_NACAO,
     ...CENARIOS_A_VENDA,
     ...(bau.has('fundo-halloween') ? [FUNDO_HALLOWEEN] : []),
+    ...(bau.has('carta-sylvaris-prime') ? [FUNDO_SYLVARIS] : []),
     ...cenarios,
   ]
 }
