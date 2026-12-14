@@ -309,6 +309,9 @@ export const EVENTOS: GrupoEvento[] = [
   ),
 ]
 
+/** cenário do Pacote Galáctico (baús da Liga das Estrelas e da Galáxia dos Campeões): entra na coleção quando o baú é coletado */
+export const CENARIO_BAU = { recompensa: 'carta-sylvaris-prime', grupo: { id: 'liga-das-estrelas', nome: 'Liga das Estrelas' }, item: { id: 'sylvaris-prime', nome: 'Sylvaris Prime', arte: 'liga-das-estrelas/panorama-sylvaris-prime' } as ItemColecao }
+
 /** Lugares e Reinos do Drive são vendidos na Lojinha (não entram nas conquistas) */
 export const CENARIOS_LOJA: CenarioDrive[] = [...doGrupo('Lugares'), ...doGrupo('Reinos')]
 
