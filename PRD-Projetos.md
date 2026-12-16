@@ -1,12 +1,15 @@
 # PRD · Projetos (Exploradores + Educadores)
 
 **Produto:** plataforma nova dos Exploradores (Squad) e plataforma dos Educadores
-**Versão:** 1.0 · 16/12/2026
+**Versão:** 1.1 · 16/12/2026 (lado dos Educadores a partir dos Figmas de criação e de relatórios)
 **Público deste documento:** time de engenharia
-**Fontes:** navegável do Squad (módulo Projetos), Figma de Projetos (Handoff), navegável de Novos Relatórios (relatório de Projeto)
+**Fontes:**
+- Estudante: navegável do Squad (módulo Projetos) e Figma de Projetos (Handoff).
+- Educadores: Figma "Criação dos projetos" e Figma "Relatórios de Missão" (página Relatórios de Missões).
 
 Legenda usada no documento:
-- **[PROTÓTIPO]** regra já desenhada e funcionando no navegável. É a referência de comportamento.
+- **[PROTÓTIPO]** regra já desenhada e funcionando no navegável do estudante. É a referência de comportamento.
+- **[FIGMA]** regra com telas e handoff prontos nos Figmas dos Educadores.
 - **[PROPOSTA]** necessário para a funcionalidade existir, mas ainda sem tela aprovada. Precisa de validação de Produto/Design antes de virar tarefa.
 - **[EM ABERTO]** decisão pendente (lista completa na seção 10).
 
@@ -30,7 +33,7 @@ Fora do escopo desta versão: chat em tempo real com notificação push, ediçã
 | Perfil | Plataforma | O que faz em Projetos |
 |---|---|---|
 | Estudante (Explorador) | Squad | Faz as 4 tarefas, envia arquivos, usa o Ambiente do grupo |
-| Professor(a) | Educadores | Cria o projeto **[PROPOSTA]**, acompanha o mural **[PROPOSTA]**, avalia as entregas **[PROPOSTA]** e vê o relatório das suas turmas |
+| Professor(a) | Educadores | Cria o projeto (para a turma ou para 1 estudante) **[FIGMA]**, avalia as entregas e vê o relatório das suas turmas **[FIGMA]**, acompanha o Ambiente do grupo **[PROPOSTA]** |
 | Coordenador(a) | Educadores | Vê o relatório dos projetos da sua escola |
 | Gestor(a) | Educadores | Vê o relatório dos projetos da rede |
 
@@ -49,6 +52,9 @@ Relatório: as telas são as mesmas para os 3 perfis de Educadores. O seletor "O
 | Tópico avaliado | Tema do currículo ligado ao projeto. Cada tópico tem um quiz na Tarefa 4 |
 | Ambiente do grupo | Espaço do grupo: Conteúdos enviados, Mural e Tarefas do grupo |
 | Progresso | % do projeto do estudante: 25% por tarefa concluída |
+| Tipo de projeto | Individual (o estudante faz, envia e é avaliado sozinho) ou Em grupo (o grupo envia junto e é avaliado como equipe) |
+| Destinatário | Para quem o projeto é criado: a turma inteira ou um estudante específico |
+| Rubrica | Nível de proficiência que o professor dá à entrega: Insuficiente, Básico, Proficiente ou Avançado |
 
 ---
 
@@ -133,7 +139,7 @@ Envio:
 Fluxo em 3 passos, com indicador "Passo N de 3":
 
 1. **Como você se sentiu?** O estudante escolhe 1 de 5 carinhas ("Foi incrível!", "Foi bom!", "Mais ou menos", "Não gostei muito", "Foi ruim") ou arrasta o marcador do slider. "Próximo" só habilita com uma escolha.
-2. **Pergunta 1** (aberta, escrita pelo professor **[PROPOSTA]**).
+2. **Pergunta 1** (aberta; quem escreve e quantas são ainda está em aberto, ver seção 10, item 3).
 3. **Pergunta 2** (aberta).
 
 Regras das respostas abertas:
@@ -226,61 +232,218 @@ Regras:
 
 ---
 
-## 8. Educadores
+## 8. Educadores [FIGMA]
 
-### 8.1 Criar projeto [PROPOSTA]
+Fonte: Figma "Criação dos projetos" e Figma "Relatórios de Missão", página "Relatórios de Missões" (handoff "Design Pronto!"). Nesses arquivos, "Missão" e "Projeto" aparecem como sinônimos. Na interface, usar sempre **Projeto**.
 
-Não há telas aprovadas. Os campos abaixo saem do que o lado do estudante consome:
+### 8.1 Pontos de acesso
 
-| Campo | Obrigatório | Observação |
+- **Criar › Projeto:** item no menu lateral "Criar" (junto de Tarefa, Desafio Adaptativo, Prova Genial e Raio-x). Também existe o card "Projetos" na tela "O que você gostaria de criar?", com o texto "Crie projetos personalizados para sua turma ou para alunos específicos".
+- **Home:** novo card de Projetos, que leva direto à criação.
+- **Relatórios › Atividades › Projetos:** lista de relatórios de projeto (8.3).
+- **Home:** cards de relatórios de projetos: "Acesse relatórios de projetos da sua turma" e "Acesse relatórios de projetos dos seus alunos".
+
+### 8.2 Criar projeto
+
+**Passo 0 · Destinatário.** Tela "Comece definindo quem deverá receber o projeto", com 2 opções:
+
+| Opção | Texto da tela | Efeito |
 |---|---|---|
-| Título | Sim | Ex.: "Horta sustentável na escola" |
-| Disciplina(s) | Sim | Uma ou mais. Exibida no card do professor e nos tópicos |
-| Turma(s) | Sim | Define quem recebe o projeto |
-| Grupos | Sim | Formação dos grupos dentro da turma ([EM ABERTO]: manual, automática ou pelos estudantes) |
-| Início e término (data e hora) | Sim | Término posterior ao início |
-| Instruções | Sim | Texto da Tarefa 1 |
-| Passo a passo | Sim | Lista ordenada de passos (título + texto). Sugestão: de 1 a 6 |
-| Tópicos avaliados | Sim | Escolhidos no currículo da disciplina. Cada tópico precisa de banco de questões para o quiz da Tarefa 4 |
-| Perguntas da autoavaliação | Sim | 2 perguntas abertas (fixas na Tarefa 3) |
-| Tipo de projeto | Não | Ex.: "Investigação em grupo" (aparece no relatório) |
+| Turma | "Crie um projeto para todos os estudantes da turma. Garantindo que todos pratiquem os mesmos conteúdos no seu próprio ritmo." | O projeto vai para todos os estudantes da turma escolhida |
+| Estudante específico | "Crie um projeto único para um estudante, adaptando o tema e os tópicos mais adequado para praticar." | O projeto vai para 1 estudante |
 
-- A estrutura de 4 tarefas é fixa. O professor configura o conteúdo, não a ordem nem a quantidade.
-- Depois que algum estudante começar, a edição deve ficar restrita a campos que não quebrem o progresso (ex.: estender o prazo, corrigir texto). **[EM ABERTO]**
+Depois disso, o fluxo segue em 3 etapas com indicador de progresso: **Configurações iniciais › Seleção de tópico › Resumo**.
 
-### 8.2 Acompanhar [PROPOSTA]
+**Etapa 1 · Configurações iniciais**
 
-- O professor vê o Ambiente do grupo de cada grupo: conteúdos enviados, mural e tarefas do grupo. O estudante já é avisado de que "o mural é visto só pelo seu grupo e pela professora".
-- **[EM ABERTO]** se o professor pode escrever no mural ou só ler.
+| Campo | Turma | Estudante específico | Regras |
+|---|---|---|---|
+| Nome do projeto | Sim | Sim | Texto livre (placeholder "Tema da aula"). Vira o título do relatório |
+| Disciplina | Sim | Sim | Select |
+| Ano escolar | Sim | Sim | Select |
+| Turma | Sim | Sim | Select (no Figma, o placeholder da versão Turma está errado: "Escolha a metodologia") |
+| Estudante | — | Sim | Select com os estudantes da turma |
+| Data e horário de início | Sim | Sim | Date picker + hora (ex.: 04 de fevereiro de 2025, 09:00) |
+| Data e horário de término | Sim | Sim | Date picker + hora (ex.: 23:59). Posterior ao início |
+| Contexto | Sim | Sim | Texto livre com o pedido para a IA. Ex.: "Desenvolva um projeto detalhado sobre o ciclo da água, utilizando uma analogia com esportes…" |
 
-### 8.3 Avaliar [PROPOSTA]
+Botões: "Voltar" e "Próximo".
 
-- Na lista "Projetos enviados" do relatório, cada linha tem o link "Ver projeto", que abre a entrega do estudante: arquivos enviados (com visualizador), autoavaliação (emoção e respostas) e o resultado dos quizzes por tópico.
-- O professor atribui um **nível de proficiência**: Avançado, Proficiente, Básico ou Insuficiente.
-- Enquanto não avalia, o status fica "Não avaliado" e o nível, "Aguardando".
-- O professor escreve a **mensagem final** para o grupo, que o estudante vê em "Detalhes da atividade" depois de concluir.
-- **[EM ABERTO]** se a avaliação é por estudante ou por grupo (o relatório atual mostra por estudante).
+**Etapa 2 · Seleção de tópico**
 
-### 8.4 Relatório de Projeto [PROTÓTIPO · Novos Relatórios]
+- Busca: "Pesquise por unidades temáticas, tópicos…" (ex.: "Processo de independência das Américas"), com contador de resultados (ex.: "800 Resultados encontrados").
+- Filtro por ano escolar e o atalho "Acessar a Biblioteca".
+- Navegação em 2 níveis: "Selecione as unidades temáticas do N° ano" e depois "Selecione os tópicos que deseja utilizar". Seleção múltipla.
+- Cada tópico abre uma **side sheet** com os detalhes e o botão "Ver questões". O código da habilidade BNCC aparece junto (ex.: EF08HI04).
+- Os tópicos escolhidos alimentam o quiz da Tarefa 4 do estudante. Cada tópico precisa ter banco de questões.
 
-Caminho: Relatórios › Atividades › Projeto › <projeto>.
+**Geração por IA**
 
-Cabeçalho: seletor de atividade, seletor "Onde" (turmas) e a faixa com turmas, escola, disciplina, período, autor e status (ex.: "Em progresso").
+- Ao avançar, aparece um carregamento ("Gerando missão…", com percentual) e a dica: "Quanto mais detalhes, melhor! Para que o projeto atenda exatamente às suas expectativas, descreva o contexto com o máximo de informações possível. Assim, a inteligência artificial consegue gerar algo mais alinhado às suas necessidades!"
+- A IA gera, a partir do contexto e dos tópicos: a **introdução** ("Introdução à sua missão"), os **passos** (5 no exemplo) e o **entregável**, que é o último passo e diz o que o estudante precisa enviar.
 
-Abas: **Visão geral · Projetos enviados · Engajamento · Aprendizagem**, mais o link Glossário.
+**Etapa 3 · Resumo**
 
-| Aba | Conteúdo |
+- Card "Introdução à sua missão" (texto gerado).
+- Um card por passo (Passo 1…N).
+- Card "Configurações do projeto": definição (Turma ou Estudante específico), nome, disciplina, ano escolar, turma, estudante (quando houver), data e horário ("04/02 às 14:00 - 11/02 às 23:59") e contexto.
+- Card "Tópicos e habilidades do projeto", com chips de tópicos e de habilidades.
+- Cada card tem o botão **"Editar"**. Editar um passo abre o texto em modo de edição, com "Cancelar" e "Confirmar edição".
+- "Concluir" cria o projeto e mostra o modal de confirmação "Sucesso! O projeto foi criado com sucesso!".
+
+O que a criação **não** cobre (ver seção 10):
+- A escolha entre projeto **Individual** e **Em grupo**, que o relatório mostra.
+- A formação dos grupos.
+- As perguntas da autoavaliação. No relatório aparecem 3 perguntas; o estudante do Squad responde 2.
+
+### 8.3 Lista de relatórios de projetos
+
+Caminho: Relatórios › Atividades › Projetos.
+
+**Tabela:** nome do projeto, turma, data de início, data de término, estudantes ativos (%), desempenho (%) e status.
+
+| Status | Significado |
 |---|---|
-| Visão geral | Quadrante desempenho × engajamento (um ponto por estudante). Tabela de engajamento: estudante, turma, status (Finalizada / Em progresso / Não iniciada), data de envio, conclusão dos quizzes, interações de aprendizado, tempo de estudo |
-| Projetos enviados | KPIs: projetos enviados (de N estudantes), avaliados, não avaliados ("aguardando a professora"), arquivos enviados. "Detalhes do projeto" (nome, tipo, enunciado). "Perguntas feitas ao aluno". Tabela: estudante, turma, enviado em, nº de arquivos, autoavaliação, nível de proficiência, status (Avaliado / Não avaliado), "Ver projeto" |
-| Engajamento | KPIs: estudantes ativos (iniciaram), estudantes que finalizaram (enviaram), média de interações por estudante ativo. Progresso da turma. Ranking de tópicos (% de acerto e nº de respostas) |
-| Aprendizagem | KPIs: estudantes com aprendizado adequado (Proficiente + Avançado, meta 60%) e taxa de acurácia (acertos nos quizzes ÷ respostas). Distribuição por rubrica de proficiência. Questões mais erradas (com tópico e nº de respostas). Ranking de estudantes por desempenho |
+| Agendado | O projeto ainda não começou |
+| Em andamento | O projeto está dentro do prazo |
+| Finalizado | O prazo terminou |
 
-Definições para o cálculo:
-- **Estudante ativo:** concluiu pelo menos a Tarefa 1.
-- **Finalizou/enviou:** Tarefa 2 enviada. **[EM ABERTO]** ou projeto concluído (100%)?
-- **Desempenho:** acurácia nos quizzes da Tarefa 4.
-- **Faixas de proficiência:** Avançado ≥ 85, Proficiente ≥ 60, Básico ≥ 30, Insuficiente < 30.
+**Comportamento:**
+- Busca ("Pesquisar pelo nome…") e paginação ("1 - 10 de 100 itens").
+- Clicar na linha abre o relatório do projeto.
+- Hover de linha padrão, igual em todas as tabelas.
+
+**Seleção múltipla, para exportar ou excluir:**
+- O checkbox do cabeçalho seleciona os 10 itens da página.
+- Depois aparece a faixa "Todos os 10 relatórios nesta página foram selecionados", com a opção "Selecionar todos os 100 relatórios dos Projetos". Essa seleção vale por status, não só pela página.
+- Com tudo selecionado, a faixa troca para "Limpar seleção".
+
+**Excluir:**
+- O botão só aparece com 1 ou mais relatórios selecionados.
+- Só exclui relatórios com status **Agendado** ou **Finalizado**.
+- Modal: "Tem certeza de que deseja excluir este relatório? Esta ação é permanente e não poderá ser desfeita. Ao confirmar, o relatório e a atividade associada serão excluídos." ("Cancelar" / "Excluir").
+- Por enquanto a exclusão é definitiva. No futuro haverá rascunhos, com retenção de 30 dias.
+
+**Estados vazios:**
+- Sem dados: "Nenhum dado disponível no momento."
+- Erro: "Ops! Alguma coisa deu errado, por favor tente novamente." (botão "Tentar novamente").
+
+### 8.4 Relatório do projeto
+
+**Cabeçalho:**
+- Nome do projeto, como o educador o definiu na criação.
+- Período, no formato "DD/MM às 00:00 - DD/MM às 00:00".
+- Status (Agendado, Em progresso ou Finalizado).
+- Ações:
+  - **Compartilhar/Baixar:** só fica habilitado com status Finalizado. Antes disso, tooltip: "O compartilhamento estará disponível após a conclusão da atividade relacionada a este relatório."
+  - **Excluir:** mesmas regras de 8.3.
+
+**Exportar:**
+- O usuário escolhe "O que deseja exportar?" por blocos (indicadores, progresso, ranking de tópicos, rubricas etc.).
+- Formatos: PDF, PPT, JPG ou PNG. As tabelas saem em CSV.
+- Envio: download, link público ("Qualquer um com esse link poderá visualizar ou baixar o arquivo") ou WhatsApp.
+
+**Abas:** Visão geral · Projetos enviados · Engajamento · Aprendizagem · Glossário.
+
+A base é o relatório de "Aula Invertida" (De > Para), com as adições de Projetos.
+
+**Visão geral**
+- Gráfico Desempenho × Engajamento, com quadrantes Alto/Baixo desempenho × Alto/Baixo engajamento, filtro por quadrante e o botão "Explique para mim".
+  - Eixo Y: % de acertos.
+  - Eixo X: média de interações realizadas.
+- Tabela com estudante, status, data de envio, data de avaliação, data de conclusão dos quizzes, interações de aprendizado e tempo de estudo.
+  - Status do estudante: Em progresso / Aguardando avaliação / Avaliado.
+- Bloco "Análises e Intervenções", com insights gerados por IA.
+
+**Projetos enviados** (onde o professor avalia)
+
+Tooltip da aba: "Visualize aqui todos os arquivos enviados pelos alunos ou grupos durante o projeto. Avalie os materiais enviados para acompanhar o progresso."
+
+1. **Contexto para avaliar:** nome do projeto, "O que precisa ser feito" (o entregável) e o tipo de projeto (Individual ou Em grupo).
+   - Os tipos têm tooltip:
+     - Individual: "o aluno realiza as atividades, envia os arquivos e é avaliado de forma individualizada".
+     - Em grupo: "os alunos realizam atividades juntos, enviam os arquivos coletivamente e são avaliados como equipe".
+2. **Filtro em acordeão:** "Avaliados (N)" e "Não avaliados (N)".
+   - Mostra a contagem em cada grupo.
+   - A lista de estudantes (ou grupos) vem em ordem alfabética.
+   - Grupo sem itens fica desabilitado.
+3. **Visualizador de arquivos:** Arquivo 1, Arquivo 2… (mais "+N" quando houver mais), com variações para imagem e PDF.
+4. **Autoavaliação do aluno:**
+   - Mostra a emoção escolhida (Foi incrível! … Foi ruim), com tooltip "O que isso significa?" explicando cada emoção ao professor.
+   - Também mostra a resposta, com "Ver mais"/"Ver menos".
+   - "Ver mais" abre um modal com as perguntas feitas ao aluno e as respostas (Autoavaliação 1, 2, 3).
+5. **Avaliação do professor:** "Avalie o projeto enviado"
+   - Chips de rubrica: **Insuficiente · Básico · Proficiente · Avançado**, com tooltip do significado de cada nível. Ex. Proficiente: "O arquivo enviado indica que o estudante tem bom domínio dos conceitos e conseguiu aplicá-los corretamente."
+   - Comentário opcional, com até **280 caracteres** e contador ("207/280").
+   - Botão "Avaliar".
+   - Depois de avaliado, o item passa para "Avaliados" e o card muda de visual, mostrando a rubrica e o comentário.
+6. Ações extras: "Compartilhar" e "Reportar".
+
+**Engajamento**
+- KPIs:
+  - **Estudantes que completaram (%):** finalizaram todos os quizzes.
+  - **Estudantes ativos:** quantidade de estudantes ativos no projeto.
+  - **Média de interações realizadas:** respostas, tentativas e envios de material por aluno.
+- Gráfico "Progresso na atividade", com 3 faixas: **Não iniciado**, **Material enviado** (depois do envio do arquivo) e **Finalizado** (depois de todos os quizzes).
+  - Hover com a contagem, ex.: "16 estudantes enviaram o material".
+- Ranking de tópicos: pontuação por tópico, em barras horizontais.
+- Ranking de engajamento da escola / ano escolar.
+
+**Aprendizagem**
+- KPIs:
+  - % de estudantes com **aprendizado adequado** (Proficiente + Avançado, meta 60%).
+  - **Taxa de acurácia.**
+- Distribuição de rubricas de proficiência (quantidade de alunos em cada nível).
+- Ranking por tópicos ou habilidades (desempenho médio, com código BNCC).
+- Questões mais erradas/acertadas, com ordenação e modal da questão mostrando a distribuição de respostas.
+- Ranking de estudantes por desempenho, com a rubrica.
+- Pontos de aprendizado dos estudantes.
+
+**Glossário**
+
+| Termo | Definição |
+|---|---|
+| Interação de Aprendizado | Qualquer interação com conteúdo: questões, flashcards, vídeos, teoria, chatbot de IA, simulações |
+| Desempenho | Taxa de acertos (ex.: 8 de 10 = 80%) |
+| Proficiência | Insuficiente, Básico, Proficiente ou Avançado, definida pelo desempenho |
+| Aprendizado Adequado | Estudante em Proficiente ou Avançado |
+| Tópico Dominado | Tópico em que o estudante tem Aprendizado Adequado |
+| Ponto de Aprendizado JG | +1 a cada Tópico Dominado |
+
+Filtros de período do glossário: 7d / 30d / 60d / 90d.
+
+### 8.5 Relatório do estudante dentro do projeto
+
+**Steps do estudante:**
+
+| Step | Fase | Descrição |
+|---|---|---|
+| 0 | Pendente | Não acessou o conteúdo nem iniciou nenhuma etapa |
+| 1 | Enviando arquivo | 1ª fase. Professor: "Avalie o conteúdo desenvolvido pelo seu estudante. Verifique se o conteúdo está condizente com o tópico abordado" |
+| 2 | Autoavaliação | 2ª fase. "O estudante realiza uma autoavaliação, refletindo sobre seu desempenho e como se sente em relação ao arquivo enviado" |
+| 3 | Fazendo quiz | 3ª fase. "Responde quizzes relacionados aos tópicos abordados na atividade" |
+| 4 | Completou | 4ª fase. "Concluiu a atividade ao completar todos os quizzes com sucesso" |
+
+**Abas:**
+- **Visão geral:** gráfico Desempenho × Engajamento com o ponto do estudante em destaque entre os demais, e insights específicos do estudante gerados pelo Assistente IA Edu.
+- **Projetos enviados:** mesmo comportamento da avaliação geral (8.4).
+- **Engajamento:** % completo e média de interações, mais a completude por tópico em barras.
+- **Aprendizagem:** desempenho na atividade, ranking de tópicos/habilidades e as questões da atividade.
+  - Vazio: "Ainda não há questões por aqui! Elas aparecerão assim que os estudantes começarem a responder."
+
+Mapeamento com o lado do estudante (Squad):
+
+| Step do relatório | Tarefa no Squad |
+|---|---|
+| Pendente | Nenhuma tarefa iniciada |
+| Enviando arquivo | Tarefas 1 e 2 (a Tarefa 1, de instruções, não tem step próprio no relatório) |
+| Autoavaliação | Tarefa 3 |
+| Fazendo quiz | Tarefa 4 |
+| Completou | Projeto concluído (100%) |
+
+### 8.6 Ambiente do grupo, visão do professor [PROPOSTA]
+
+O estudante é avisado de que "o mural é visto só pelo seu grupo e pela professora", mas os Figmas de Educadores não têm tela para o professor ver o mural nem as tarefas do grupo. Precisa de design (seção 10).
 
 ---
 
@@ -288,7 +451,7 @@ Definições para o cálculo:
 
 ### Entidades
 
-- **Projeto:** id, título, disciplinas[], turmas[], início, término, instruções, passos[{título, texto}], tópicos[{id, título, bancoDeQuestões}], perguntasAutoavaliação[2], tipo, autor, status.
+- **Projeto:** id, nome, disciplina, anoEscolar, turmaId, destinatário (turma | estudante) + estudanteId, tipo (individual | grupo), início, término, contexto (pedido para a IA), introdução, passos[{texto}] (o último é o entregável), tópicos[], habilidades[] (BNCC), perguntasAutoavaliação[], autor, status (agendado | em_andamento | finalizado).
 - **Grupo:** id, projetoId, turmaId, membros[estudanteId].
 - **ProgressoEstudante:** projetoId, estudanteId e o estado de cada tarefa:
   - t1: {passos: bool[], concluídaEm}
@@ -300,7 +463,7 @@ Definições para o cálculo:
 - **MensagemMural:** id, grupoId, autorId, texto (≤ 280), criadaEm.
 - **TarefaGrupo:** id, grupoId, texto (≤ 80), responsávelId, feita, criadaPor.
 - **TentativaQuiz:** id, estudanteId, projetoId, tópicoId, questões[], respostas[], acertos, pontos, data.
-- **Avaliação:** projetoId, estudanteId (ou grupoId), nível de proficiência, mensagem, avaliadorId, data.
+- **Avaliação:** projetoId, estudanteId (individual) ou grupoId (em grupo), rubrica (insuficiente | básico | proficiente | avançado), comentário (≤ 280, opcional), avaliadorId, avaliadoEm.
 
 ### Regras técnicas
 
@@ -310,6 +473,8 @@ Definições para o cálculo:
 - **Mural e tarefas do grupo:** atualizar ao abrir a aba. Polling ou tempo real é decisão técnica (seção 10).
 - **Prazo:** usar a data e hora no fuso da escola e validar no servidor (seção 6).
 - **Pontos:** conceder no servidor, de forma idempotente por evento (seção 7).
+- **Geração por IA (criação):** o serviço recebe contexto, disciplina, ano e tópicos e devolve introdução + passos + entregável. Precisa de estado de carregamento com progresso, de tratamento de erro com nova tentativa e de edição livre do texto gerado antes de concluir.
+- **Relatórios:** status do relatório derivado das datas (agendado antes do início, em andamento até o término, finalizado depois). Exclusão só em agendado ou finalizado, apagando também a atividade. Exportação em PDF/PPT/JPG/PNG, tabelas em CSV, link público e WhatsApp.
 - **Telas:** responsivas em desktop, tablet e celular (o navegável cobre 1280 e 390 px).
 - **Acessibilidade:**
   - Navegação por teclado e rótulos nos botões de ícone (Visualizar, Excluir, Cancelar envio, Tentar de novo).
@@ -320,18 +485,26 @@ Definições para o cálculo:
 
 ## 10. Pontos em aberto e inconsistências
 
-1. **Entrega individual ou do grupo?** No protótipo, cada estudante envia os próprios arquivos e o relatório lista por estudante. Confirmar se o projeto do grupo é a soma das entregas individuais ou se existe uma entrega única do grupo.
-2. **Autoavaliação no relatório:** o estudante responde 1 emoção (5 carinhas) e 2 perguntas abertas, mas o relatório mostra "Autoavaliação 5 de 5" e "Como você avalia a sua participação? (1 a 5)". É preciso definir o mapeamento (ex.: carinha → nota de 1 a 5) ou ajustar o relatório.
-3. **Vídeo:** o relatório fala em "fotos, relatórios e vídeos", mas o upload aceita só JPG, PNG, PDF e DOCX. Decidir se vídeo entra (e com qual limite) ou corrigir o texto do relatório.
-4. **Formação dos grupos:** manual pelo professor, automática ou escolhida pelos estudantes? Tamanho mínimo e máximo? O que acontece com estudante sem grupo ou transferido de turma?
-5. **Edição do projeto depois de iniciado:** quais campos podem mudar?
-6. **Professor no mural:** só lê ou também escreve? Pode moderar (apagar) mensagens?
-7. **Permissões nas tarefas do grupo:** qualquer membro remove qualquer item, ou só quem criou?
-8. **Avaliação por estudante ou por grupo** (seção 8.3), e se a avaliação do professor gera pontos ou só aparece no relatório.
-9. **"Finalizou":** é o envio da Tarefa 2 ou a conclusão das 4 tarefas? Hoje o relatório usa "enviaram o projeto".
-10. **Notificações:** avisar o estudante sobre novo projeto, prazo perto do fim, mensagem nova no mural e avaliação publicada?
-11. **Mural em tempo real:** polling ou websocket. O protótipo só simula respostas dos colegas.
-12. **Banco de questões por tópico:** de onde vem (currículo da plataforma) e o mínimo de questões por tópico para sortear 5 sem repetir demais.
+**Resolvidos pelos Figmas dos Educadores:**
+- Avaliação por estudante ou por grupo: depende do **tipo de projeto**. Individual é avaliado por estudante; Em grupo, como equipe.
+- Avaliação do professor: rubrica de 4 níveis + comentário opcional de até 280 caracteres. Não gera pontos para o estudante (os Figmas não falam em pontos).
+- "Completou/Finalizou": o estudante que **finalizou todos os quizzes**. "Material enviado" é um estado intermediário.
+
+**Ainda em aberto:**
+1. **Como o projeto vira "Em grupo".** A criação só oferece Turma ou Estudante específico, mas o relatório tem os tipos Individual e Em grupo. Falta a etapa que define o tipo e forma os grupos: manual, automática ou pelos estudantes? Qual o tamanho mínimo e máximo? O que acontece com estudante sem grupo ou transferido?
+2. **Entrega do grupo.** No Squad, cada membro envia os próprios arquivos e a seção "Conteúdos enviados" separa por membro. O relatório diz que, em grupo, os alunos "enviam os arquivos coletivamente". Definir se a entrega é única do grupo (qualquer membro envia e vale para todos) ou se é a soma das entregas.
+3. **Perguntas da autoavaliação.** O relatório mostra 3 perguntas e o Squad tem 2. A criação não tem campo para elas. Definir quem escreve (IA ou professor), quantas são e onde aparecem na criação.
+4. **Tarefa 1 (Instruções) no relatório.** Os steps do relatório começam em "Enviando arquivo". Decidir se marcar os passos da Tarefa 1 tira o estudante de "Pendente".
+5. **Passos gerados × checklist do estudante.** A criação gera 5 passos, sendo o último o entregável. No Squad, os passos viram o checklist da Tarefa 1 e o entregável orienta a Tarefa 2. Confirmar esse mapeamento.
+6. **Formato da entrega.** O exemplo do Figma pede "na plataforma, escreva um pequeno resumo" (texto), mas a Tarefa 2 do Squad aceita só arquivos (JPG, PNG, PDF e DOCX, até 10 MB). Decidir se entra uma entrega em texto e se vídeo é aceito.
+7. **Professor no Ambiente do grupo.** Os Figmas dos Educadores não têm tela para isso (seção 8.6). Falta definir se o professor só lê ou também escreve e modera.
+8. **Permissões nas tarefas do grupo.** Qualquer membro remove qualquer item, ou só quem criou?
+9. **Edição do projeto depois de criado.** Quais campos podem mudar depois que o projeto está "Em andamento"?
+10. **Mensagem final do professor.** No Squad, o estudante vê uma mensagem do professor em "Detalhes da atividade" depois de concluir. Confirmar se é o **comentário da avaliação** (8.4) e se ele só aparece para o estudante depois de avaliado.
+11. **Notificações.** Avisar o estudante sobre novo projeto, prazo perto do fim, mensagem no mural e avaliação publicada?
+12. **Mural em tempo real.** Polling ou websocket? O protótipo só simula as respostas dos colegas.
+13. **Nomenclatura.** Os Figmas dos Educadores misturam "Missão" e "Projeto". Padronizar como **Projeto** na interface e no código.
+14. **Relatório de Projeto em Novos Relatórios.** O navegável de Novos Relatórios tem uma versão anterior deste relatório: autoavaliação "de 1 a 5" e arquivos "fotos, relatórios e vídeos". Prevalecem os Figmas dos Educadores, que mostram a emoção do estudante.
 
 ---
 
@@ -343,7 +516,16 @@ Definições para o cálculo:
   - Tarefas: `t1…`, `t2`, `t2-erro`, `t2-confirmar`, `t2-entregue`, `t3…`, `t4…`, `t4-quiz`.
   - Prazo: `expirado`, `expirado-sem-resposta`.
   - Ambiente do grupo: `grupo-aberto`, `grupo-mural`, `grupo-tarefas`.
-- **Relatório de Projeto (Educadores):** jornada Novos Relatórios, em Relatórios › Atividades › Projeto.
+- **Criação de projetos (Educadores):** https://www.figma.com/design/ArF7V6xdF54Ev4bfMZa970 (página Handoff, section "Fluxo de criação").
+- **Relatórios de projetos (Educadores):** https://www.figma.com/design/HuUnWKGMFJlkpSdiyMn8pJ (página "Relatórios de Missões").
+  Seções:
+  - Acesso ao Relatório.
+  - Abas: Visão geral, Projetos enviados, Engajamento, Aprendizagem e Glossário.
+  - Fluxo de Avaliação de Arquivos enviados.
+  - Relatórios Individuais e Relatórios em grupo.
+  - Relatório do Estudante.
+  - Empty state.
+- **PRDs originais (ClickUp, acesso interno):** linkados na página "Informação da Tarefa (PRD)" do Figma de relatórios.
 - **Figma (estudante, com Handoff e Tooltips):** https://www.figma.com/design/le4x2xTtaCD0i7tAukw5cj
 - **Código de referência do protótipo:** `src/prototypes/squad/modulos/projetos/`
   - `dados.ts`: conteúdo de exemplo e banco de questões.
