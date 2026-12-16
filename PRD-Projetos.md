@@ -1,7 +1,7 @@
 # PRD · Projetos (Exploradores + Educadores)
 
 **Produto:** plataforma nova dos Exploradores (Squad) e plataforma dos Educadores
-**Versão:** 1.1 · 16/12/2026 (lado dos Educadores a partir dos Figmas de criação e de relatórios)
+**Versão:** 1.2 · 16/12/2026 (lado dos Educadores a partir dos Figmas; projeto sempre entregue e avaliado por estudante)
 **Público deste documento:** time de engenharia
 **Fontes:**
 - Estudante: navegável do Squad (módulo Projetos) e Figma de Projetos (Handoff).
@@ -17,14 +17,21 @@ Legenda usada no documento:
 
 ## 1. Contexto e objetivo
 
-Projeto é uma atividade em grupo criada pelo professor. Os estudantes de um grupo trabalham juntos num tema (ex.: "Horta sustentável na escola"), cada um passa por 4 tarefas em sequência e o grupo tem um espaço próprio para trocar arquivos, conversar e dividir o trabalho. O professor acompanha, avalia e vê os resultados no relatório de atividades.
+Projeto é uma atividade criada pelo professor em uma de duas modalidades: para **um estudante específico** ou para **a turma inteira**. O estudante trabalha num tema (ex.: "Horta sustentável na escola") passando por 4 tarefas em sequência: entender, produzir e enviar, refletir e mostrar o que aprendeu. O professor acompanha, avalia e vê os resultados no relatório de atividades.
+
+| Modalidade | Quem recebe | Como o estudante trabalha | O que o professor recebe |
+|---|---|---|---|
+| Estudante específico | 1 estudante | Sozinho | A entrega desse estudante |
+| Turma | Todos os estudantes da turma | Sozinho ou em grupo, fora da plataforma, se o professor orientar | Uma entrega por estudante |
+
+**Regra central: no sistema, o projeto é sempre individual.** Não existe modalidade "em grupo". O professor pode orientar os estudantes a se organizarem em grupos fora da plataforma, mas cada estudante faz as próprias tarefas e **envia o próprio projeto**, e o professor recebe e avalia **uma entrega por estudante**.
 
 Objetivos:
 1. Dar ao estudante um roteiro claro de projeto: entender → produzir e enviar → refletir → mostrar o que aprendeu.
-2. Estimular a colaboração do grupo dentro da plataforma (arquivos, mural e tarefas do grupo).
+2. Permitir que o professor proponha projetos para um estudante (personalizado) ou para a turma toda, sem perder o acompanhamento individual de cada estudante.
 3. Dar ao professor visibilidade de engajamento, entregas e aprendizagem, com avaliação por rubrica de proficiência.
 
-Fora do escopo desta versão: chat em tempo real com notificação push, edição colaborativa de documentos, vídeo como formato de entrega (ver seção 10).
+Fora do escopo desta versão: grupos no sistema (formação, entrega ou avaliação em grupo), o Ambiente do grupo (seção 5.7), edição colaborativa de documentos e vídeo como formato de entrega (ver seção 10).
 
 ---
 
@@ -32,8 +39,8 @@ Fora do escopo desta versão: chat em tempo real com notificação push, ediçã
 
 | Perfil | Plataforma | O que faz em Projetos |
 |---|---|---|
-| Estudante (Explorador) | Squad | Faz as 4 tarefas, envia arquivos, usa o Ambiente do grupo |
-| Professor(a) | Educadores | Cria o projeto (para a turma ou para 1 estudante) **[FIGMA]**, avalia as entregas e vê o relatório das suas turmas **[FIGMA]**, acompanha o Ambiente do grupo **[PROPOSTA]** |
+| Estudante (Explorador) | Squad | Faz as 4 tarefas e envia o próprio projeto |
+| Professor(a) | Educadores | Cria o projeto para a turma ou para 1 estudante, avalia a entrega de cada estudante e vê o relatório das suas turmas **[FIGMA]** |
 | Coordenador(a) | Educadores | Vê o relatório dos projetos da sua escola |
 | Gestor(a) | Educadores | Vê o relatório dos projetos da rede |
 
@@ -45,16 +52,14 @@ Relatório: as telas são as mesmas para os 3 perfis de Educadores. O seletor "O
 
 | Termo | Definição |
 |---|---|
-| Projeto | Atividade do tipo `projeto`, com prazo, turma(s), grupos e 4 tarefas fixas |
-| Grupo | Conjunto de estudantes da mesma turma que fazem o projeto juntos |
+| Projeto | Atividade do tipo `projeto`, com prazo, modalidade e 4 tarefas fixas |
+| Modalidade | Para quem o projeto é criado: **Turma** (todos os estudantes da turma) ou **Estudante específico** (1 estudante). Não existe modalidade em grupo |
 | Tarefa 1 a 4 | Etapas fixas do projeto (seção 5), feitas em ordem |
 | Passo | Item do "Passo a passo" da Tarefa 1, escrito pelo professor |
 | Tópico avaliado | Tema do currículo ligado ao projeto. Cada tópico tem um quiz na Tarefa 4 |
-| Ambiente do grupo | Espaço do grupo: Conteúdos enviados, Mural e Tarefas do grupo |
 | Progresso | % do projeto do estudante: 25% por tarefa concluída |
-| Tipo de projeto | Individual (o estudante faz, envia e é avaliado sozinho) ou Em grupo (o grupo envia junto e é avaliado como equipe) |
-| Destinatário | Para quem o projeto é criado: a turma inteira ou um estudante específico |
-| Rubrica | Nível de proficiência que o professor dá à entrega: Insuficiente, Básico, Proficiente ou Avançado |
+| Entrega | O(s) arquivo(s) que **cada estudante** envia na Tarefa 2. Sempre individual, mesmo quando o trabalho foi feito em grupo fora da plataforma |
+| Rubrica | Nível de proficiência que o professor dá à entrega de cada estudante: Insuficiente, Básico, Proficiente ou Avançado |
 
 ---
 
@@ -87,7 +92,7 @@ Conteúdo:
 | Futura | "Bloqueado" com cadeado, desabilitado | — |
 
 - Rodapé: "Voltar" (volta para Escolas) e o botão principal ("Começar projeto"/"Continuar"), que leva à tarefa atual.
-- Botão "Ambiente do grupo", disponível em qualquer momento.
+- O navegável ainda mostra o botão "Ambiente do grupo". Ele sai do escopo (seção 5.7).
 
 Regras:
 - As tarefas são **sequenciais**: só a primeira não concluída fica liberada.
@@ -132,7 +137,8 @@ Envio:
 - Confirmação: "Quer mesmo enviar este projeto? Depois de enviar, você não poderá adicionar novos arquivos nem excluir os que já enviou."
 - Ao confirmar: os arquivos recebem a data de envio, a tarefa fica concluída (+25%) e o estudante ganha **+100 pontos**.
 - Depois do envio, a tarefa fica em modo leitura ("Arquivos já enviados! Não é possível adicionar novos arquivos ou remover os que já estão aqui."). Só é possível visualizar.
-- Os arquivos enviados aparecem em "Conteúdos enviados", no Ambiente do grupo.
+- A entrega é **individual**: cada estudante envia o próprio projeto, mesmo que tenha trabalhado em grupo fora da plataforma. Não existe envio em nome de outros estudantes, e o envio de um estudante não conclui a Tarefa 2 de mais ninguém.
+- Os arquivos enviados vão para a aba "Projetos enviados" do relatório do professor (seção 8.4), na linha daquele estudante.
 
 ### 5.4 Tarefa 3 · Autoavaliação
 
@@ -173,32 +179,14 @@ Finalizar:
 ### 5.6 Projeto concluído
 
 - A visão geral mostra "Finalizado em dd/mm/aaaa" e o chip "Detalhes da atividade".
-- A gaveta de detalhes mostra o card do professor com a **mensagem final do professor** para o grupo e o acesso aos tópicos avaliados.
+- A gaveta de detalhes mostra o card do professor com a **mensagem final do professor** para o estudante e o acesso aos tópicos avaliados.
 - As tarefas 1, 2 e 4 reabrem só para consulta.
 
-### 5.7 Ambiente do grupo
+### 5.7 Ambiente do grupo · FORA DO ESCOPO
 
-Texto de apoio: "Esse é o espaço em que você e seus amigos podem ver seus conteúdos, conversar e combinar as tarefas."
+O Figma do estudante e o navegável do Squad têm um "Ambiente do grupo", com as abas Conteúdos enviados (por membro), Mural e Tarefas do grupo. Como **o sistema não tem grupos**, essa tela **não deve ser implementada**. Ela precisa sair do Figma do estudante e do navegável (seção 10, item 1).
 
-Abas:
-
-1. **Conteúdos enviados**
-   - Um acordeão por membro do grupo, com a lista dos arquivos que ele enviou e o botão "Visualizar".
-   - Membro sem arquivos: "Nenhum arquivo enviado."
-2. **Mural (N)**
-   - Mensagens do grupo com autor, avatar, data e hora.
-   - Mensagem de até **280 caracteres**.
-   - Aviso fixo: "O mural é visto só pelo seu grupo e pela professora."
-3. **Tarefas (N pendentes)**
-   - Lista de combinados do grupo: texto de até **80 caracteres** e um responsável (um membro do grupo ou "você").
-   - Cada item pode ser marcado como feito ou removido.
-   - Barra "N de M tarefas feitas".
-   - Ao adicionar: toast "Tarefa adicionada · Fulano ficou responsável."
-   - Vazio: "Nenhuma tarefa ainda. Que tal combinar a primeira?"
-
-Regras:
-- Os dados de mural e tarefas são **do grupo**: todos os membros veem e editam a mesma lista.
-- **[EM ABERTO]** se qualquer membro pode remover qualquer tarefa, ou só quem criou.
+O trabalho em grupo, quando existir, acontece fora da plataforma, por orientação do professor. Dentro da plataforma, cada estudante faz e envia o próprio projeto.
 
 ---
 
@@ -291,10 +279,12 @@ Botões: "Voltar" e "Próximo".
 - Cada card tem o botão **"Editar"**. Editar um passo abre o texto em modo de edição, com "Cancelar" e "Confirmar edição".
 - "Concluir" cria o projeto e mostra o modal de confirmação "Sucesso! O projeto foi criado com sucesso!".
 
-O que a criação **não** cobre (ver seção 10):
-- A escolha entre projeto **Individual** e **Em grupo**, que o relatório mostra.
-- A formação dos grupos.
-- As perguntas da autoavaliação. No relatório aparecem 3 perguntas; o estudante do Squad responde 2.
+Regras:
+- **Estudante específico** (o caso mais simples): o educador cria o projeto para um único estudante, que desenvolve tudo sozinho e envia para o professor pela plataforma.
+- **Turma:** o projeto é atribuído a cada estudante da turma. O professor pode orientar a turma a se organizar em grupos fora da plataforma, mas cada estudante faz as próprias tarefas e envia o próprio projeto. O professor recebe e avalia uma entrega por estudante.
+- Não existe etapa de grupos na criação, e não deve existir.
+
+O que a criação ainda **não** cobre: as perguntas da autoavaliação. No relatório aparecem 3 perguntas e o estudante do Squad responde 2 (seção 10).
 
 ### 8.3 Lista de relatórios de projetos
 
@@ -357,16 +347,14 @@ A base é o relatório de "Aula Invertida" (De > Para), com as adições de Proj
 
 **Projetos enviados** (onde o professor avalia)
 
-Tooltip da aba: "Visualize aqui todos os arquivos enviados pelos alunos ou grupos durante o projeto. Avalie os materiais enviados para acompanhar o progresso."
+Tooltip da aba: "Visualize aqui todos os arquivos enviados pelos alunos durante o projeto. Avalie os materiais enviados para acompanhar o progresso." O texto do Figma fala em "alunos ou grupos": tirar "ou grupos".
 
-1. **Contexto para avaliar:** nome do projeto, "O que precisa ser feito" (o entregável) e o tipo de projeto (Individual ou Em grupo).
-   - Os tipos têm tooltip:
-     - Individual: "o aluno realiza as atividades, envia os arquivos e é avaliado de forma individualizada".
-     - Em grupo: "os alunos realizam atividades juntos, enviam os arquivos coletivamente e são avaliados como equipe".
+1. **Contexto para avaliar:** nome do projeto, "O que precisa ser feito" (o entregável) e a modalidade (Turma ou Estudante específico).
+   - O Figma mostra um campo "Tipo de Projeto: Individual / Em grupo", com tooltip para cada tipo. Ele **não deve ser implementado** como está: no lugar, mostrar a modalidade.
 2. **Filtro em acordeão:** "Avaliados (N)" e "Não avaliados (N)".
-   - Mostra a contagem em cada grupo.
-   - A lista de estudantes (ou grupos) vem em ordem alfabética.
-   - Grupo sem itens fica desabilitado.
+   - Mostra a contagem em cada filtro.
+   - A lista é **sempre de estudantes** (uma entrega por estudante), em ordem alfabética.
+   - Filtro sem itens fica desabilitado.
 3. **Visualizador de arquivos:** Arquivo 1, Arquivo 2… (mais "+N" quando houver mais), com variações para imagem e PDF.
 4. **Autoavaliação do aluno:**
    - Mostra a emoção escolhida (Foi incrível! … Foi ruim), com tooltip "O que isso significa?" explicando cada emoção ao professor.
@@ -441,18 +429,13 @@ Mapeamento com o lado do estudante (Squad):
 | Fazendo quiz | Tarefa 4 |
 | Completou | Projeto concluído (100%) |
 
-### 8.6 Ambiente do grupo, visão do professor [PROPOSTA]
-
-O estudante é avisado de que "o mural é visto só pelo seu grupo e pela professora", mas os Figmas de Educadores não têm tela para o professor ver o mural nem as tarefas do grupo. Precisa de design (seção 10).
-
 ---
 
 ## 9. Dados e integrações (sugestão para a engenharia)
 
 ### Entidades
 
-- **Projeto:** id, nome, disciplina, anoEscolar, turmaId, destinatário (turma | estudante) + estudanteId, tipo (individual | grupo), início, término, contexto (pedido para a IA), introdução, passos[{texto}] (o último é o entregável), tópicos[], habilidades[] (BNCC), perguntasAutoavaliação[], autor, status (agendado | em_andamento | finalizado).
-- **Grupo:** id, projetoId, turmaId, membros[estudanteId].
+- **Projeto:** id, nome, disciplina, anoEscolar, turmaId, modalidade (turma | estudante) + estudanteId quando for estudante específico, início, término, contexto (pedido para a IA), introdução, passos[{texto}] (o último é o entregável), tópicos[], habilidades[] (BNCC), perguntasAutoavaliação[], autor, status (agendado | em_andamento | finalizado).
 - **ProgressoEstudante:** projetoId, estudanteId e o estado de cada tarefa:
   - t1: {passos: bool[], concluídaEm}
   - t2: {arquivos[], enviadaEm}
@@ -460,19 +443,17 @@ O estudante é avisado de que "o mural é visto só pelo seu grupo e pela profes
   - t4: {pontosPorTópico{}, concluídaEm}
   - concluídoEm, expirado.
 - **Arquivo:** id, nome, bytes, tipo MIME, url (storage), enviadoEm, estudanteId.
-- **MensagemMural:** id, grupoId, autorId, texto (≤ 280), criadaEm.
-- **TarefaGrupo:** id, grupoId, texto (≤ 80), responsávelId, feita, criadaPor.
 - **TentativaQuiz:** id, estudanteId, projetoId, tópicoId, questões[], respostas[], acertos, pontos, data.
-- **Avaliação:** projetoId, estudanteId (individual) ou grupoId (em grupo), rubrica (insuficiente | básico | proficiente | avançado), comentário (≤ 280, opcional), avaliadorId, avaliadoEm.
+- **Avaliação:** projetoId, estudanteId (sempre por estudante), rubrica (insuficiente | básico | proficiente | avançado), comentário (≤ 280, opcional), avaliadorId, avaliadoEm.
 
 ### Regras técnicas
 
-- **Upload:** validar formato (por extensão e MIME) e tamanho (≤ 10 MB) no cliente **e** no servidor. Mostrar o progresso real. Permitir tentar de novo após falha. Os arquivos ficam no storage com acesso restrito a: o próprio estudante, o grupo e os educadores com acesso à turma.
+- **Upload:** validar formato (por extensão e MIME) e tamanho (≤ 10 MB) no cliente **e** no servidor. Mostrar o progresso real. Permitir tentar de novo após falha. Os arquivos ficam no storage com acesso restrito a: o próprio estudante e os educadores com acesso à turma.
 - **Autoavaliação:** o ditado usa a Web Speech API (pt-BR) no navegador. Nenhum áudio é gravado nem enviado. O rascunho é salvo automaticamente.
 - **Quiz:** sortear 5 questões do banco do tópico a cada tentativa e evitar repetir a tentativa anterior quando o banco permitir. A pontuação usa a regra única de quiz da plataforma.
-- **Mural e tarefas do grupo:** atualizar ao abrir a aba. Polling ou tempo real é decisão técnica (seção 10).
 - **Prazo:** usar a data e hora no fuso da escola e validar no servidor (seção 6).
 - **Pontos:** conceder no servidor, de forma idempotente por evento (seção 7).
+- **Atribuição:** ao criar o projeto na modalidade Turma, gerar um ProgressoEstudante para cada estudante da turma. Estudante que entra na turma depois de criado o projeto: ver seção 10.
 - **Geração por IA (criação):** o serviço recebe contexto, disciplina, ano e tópicos e devolve introdução + passos + entregável. Precisa de estado de carregamento com progresso, de tratamento de erro com nova tentativa e de edição livre do texto gerado antes de concluir.
 - **Relatórios:** status do relatório derivado das datas (agendado antes do início, em andamento até o término, finalizado depois). Exclusão só em agendado ou finalizado, apagando também a atividade. Exportação em PDF/PPT/JPG/PNG, tabelas em CSV, link público e WhatsApp.
 - **Telas:** responsivas em desktop, tablet e celular (o navegável cobre 1280 e 390 px).
@@ -485,26 +466,30 @@ O estudante é avisado de que "o mural é visto só pelo seu grupo e pela profes
 
 ## 10. Pontos em aberto e inconsistências
 
-**Resolvidos pelos Figmas dos Educadores:**
-- Avaliação por estudante ou por grupo: depende do **tipo de projeto**. Individual é avaliado por estudante; Em grupo, como equipe.
-- Avaliação do professor: rubrica de 4 níveis + comentário opcional de até 280 caracteres. Não gera pontos para o estudante (os Figmas não falam em pontos).
-- "Completou/Finalizou": o estudante que **finalizou todos os quizzes**. "Material enviado" é um estado intermediário.
+**Decisões já tomadas:**
+- **Modalidades:** só Turma ou Estudante específico. **Não existe projeto em grupo no sistema.**
+- **Entrega e avaliação:** sempre por estudante, mesmo quando o trabalho foi feito em grupo fora da plataforma. Cada membro envia o próprio projeto.
+- **Avaliação do professor:** rubrica de 4 níveis + comentário opcional de até 280 caracteres. Não gera pontos para o estudante.
+- **"Completou/Finalizou":** o estudante que finalizou todos os quizzes. "Material enviado" é um estado intermediário.
+
+**Ajustes nos artefatos por causa dessas decisões:**
+1. **Ambiente do grupo** (Figma do estudante e navegável do Squad): sai do escopo. Remover a tela, o botão na visão geral e o aviso "O mural é visto só pelo seu grupo e pela professora".
+2. **Figma de relatórios:**
+   - Desconsiderar a section "Relatórios em grupo" e o campo "Tipo de Projeto: Individual / Em grupo" (com os tooltips de cada tipo).
+   - Tirar "ou grupos" do tooltip da aba Projetos enviados.
+   - O exemplo de autoavaliação "Como foi trabalhar em grupo nesta Missão…" pode continuar como pergunta, porque trabalhar em grupo fora da plataforma é permitido.
 
 **Ainda em aberto:**
-1. **Como o projeto vira "Em grupo".** A criação só oferece Turma ou Estudante específico, mas o relatório tem os tipos Individual e Em grupo. Falta a etapa que define o tipo e forma os grupos: manual, automática ou pelos estudantes? Qual o tamanho mínimo e máximo? O que acontece com estudante sem grupo ou transferido?
-2. **Entrega do grupo.** No Squad, cada membro envia os próprios arquivos e a seção "Conteúdos enviados" separa por membro. O relatório diz que, em grupo, os alunos "enviam os arquivos coletivamente". Definir se a entrega é única do grupo (qualquer membro envia e vale para todos) ou se é a soma das entregas.
 3. **Perguntas da autoavaliação.** O relatório mostra 3 perguntas e o Squad tem 2. A criação não tem campo para elas. Definir quem escreve (IA ou professor), quantas são e onde aparecem na criação.
 4. **Tarefa 1 (Instruções) no relatório.** Os steps do relatório começam em "Enviando arquivo". Decidir se marcar os passos da Tarefa 1 tira o estudante de "Pendente".
 5. **Passos gerados × checklist do estudante.** A criação gera 5 passos, sendo o último o entregável. No Squad, os passos viram o checklist da Tarefa 1 e o entregável orienta a Tarefa 2. Confirmar esse mapeamento.
 6. **Formato da entrega.** O exemplo do Figma pede "na plataforma, escreva um pequeno resumo" (texto), mas a Tarefa 2 do Squad aceita só arquivos (JPG, PNG, PDF e DOCX, até 10 MB). Decidir se entra uma entrega em texto e se vídeo é aceito.
-7. **Professor no Ambiente do grupo.** Os Figmas dos Educadores não têm tela para isso (seção 8.6). Falta definir se o professor só lê ou também escreve e modera.
-8. **Permissões nas tarefas do grupo.** Qualquer membro remove qualquer item, ou só quem criou?
-9. **Edição do projeto depois de criado.** Quais campos podem mudar depois que o projeto está "Em andamento"?
-10. **Mensagem final do professor.** No Squad, o estudante vê uma mensagem do professor em "Detalhes da atividade" depois de concluir. Confirmar se é o **comentário da avaliação** (8.4) e se ele só aparece para o estudante depois de avaliado.
-11. **Notificações.** Avisar o estudante sobre novo projeto, prazo perto do fim, mensagem no mural e avaliação publicada?
-12. **Mural em tempo real.** Polling ou websocket? O protótipo só simula as respostas dos colegas.
-13. **Nomenclatura.** Os Figmas dos Educadores misturam "Missão" e "Projeto". Padronizar como **Projeto** na interface e no código.
-14. **Relatório de Projeto em Novos Relatórios.** O navegável de Novos Relatórios tem uma versão anterior deste relatório: autoavaliação "de 1 a 5" e arquivos "fotos, relatórios e vídeos". Prevalecem os Figmas dos Educadores, que mostram a emoção do estudante.
+7. **Estudante que entra na turma depois.** Na modalidade Turma, o projeto é atribuído a quem entrar na turma durante o prazo?
+8. **Edição do projeto depois de criado.** Quais campos podem mudar depois que o projeto está "Em andamento"?
+9. **Mensagem final do professor.** No Squad, o estudante vê uma mensagem do professor em "Detalhes da atividade" depois de concluir. Confirmar se é o **comentário da avaliação** (8.4) e se ele só aparece para o estudante depois de avaliado.
+10. **Notificações.** Avisar o estudante sobre novo projeto, prazo perto do fim e avaliação publicada?
+11. **Nomenclatura.** Os Figmas dos Educadores misturam "Missão" e "Projeto". Padronizar como **Projeto** na interface e no código.
+12. **Relatório de Projeto em Novos Relatórios.** O navegável de Novos Relatórios tem uma versão anterior deste relatório: autoavaliação "de 1 a 5" e arquivos "fotos, relatórios e vídeos". Prevalecem os Figmas dos Educadores, com os ajustes do item 2.
 
 ---
 
@@ -515,14 +500,14 @@ O estudante é avisado de que "o mural é visto só pelo seu grupo e pela profes
   - Visão geral: `visao`, `visao-25`, `visao-50`, `visao-75`, `concluido`, `conclusao`.
   - Tarefas: `t1…`, `t2`, `t2-erro`, `t2-confirmar`, `t2-entregue`, `t3…`, `t4…`, `t4-quiz`.
   - Prazo: `expirado`, `expirado-sem-resposta`.
-  - Ambiente do grupo: `grupo-aberto`, `grupo-mural`, `grupo-tarefas`.
+  - Ambiente do grupo (fora do escopo, ver seção 5.7): `grupo-aberto`, `grupo-mural`, `grupo-tarefas`.
 - **Criação de projetos (Educadores):** https://www.figma.com/design/ArF7V6xdF54Ev4bfMZa970 (página Handoff, section "Fluxo de criação").
 - **Relatórios de projetos (Educadores):** https://www.figma.com/design/HuUnWKGMFJlkpSdiyMn8pJ (página "Relatórios de Missões").
   Seções:
   - Acesso ao Relatório.
   - Abas: Visão geral, Projetos enviados, Engajamento, Aprendizagem e Glossário.
   - Fluxo de Avaliação de Arquivos enviados.
-  - Relatórios Individuais e Relatórios em grupo.
+  - Relatórios Individuais (a section "Relatórios em grupo" deve ser desconsiderada).
   - Relatório do Estudante.
   - Empty state.
 - **PRDs originais (ClickUp, acesso interno):** linkados na página "Informação da Tarefa (PRD)" do Figma de relatórios.
@@ -530,5 +515,5 @@ O estudante é avisado de que "o mural é visto só pelo seu grupo e pela profes
 - **Código de referência do protótipo:** `src/prototypes/squad/modulos/projetos/`
   - `dados.ts`: conteúdo de exemplo e banco de questões.
   - `comum.tsx`: estado e progresso.
-  - `telas-visao.tsx`: visão geral e Ambiente do grupo.
+  - `telas-visao.tsx`: visão geral (e o Ambiente do grupo, que sai do escopo).
   - `telas-tarefas.tsx`: as 4 tarefas e o quiz.
